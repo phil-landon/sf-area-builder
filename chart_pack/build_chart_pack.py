@@ -38,7 +38,7 @@ Output format (.sfchart version 2, little-endian):
             like the land grid. 0 = no data, 1 = dries or under 0.1 m,
             2..254 = depth in 0.1 m, 255 = 25.5 m or deeper.
 
-Usage: python3 build_chart_pack.py OUT.sfchart [--area solent] [--sources emodnet,gebco]
+Usage: python3 build_chart_pack.py OUT.sfchart [--area n50w002] [--sources emodnet,gebco]
        [--low-water 3.0]
 (Areas are listed in ../area_pack/areas.py. Normally the area pack builder,
 ../area_pack/build_area_pack.py, calls build() and puts the chart pack inside
@@ -193,7 +193,7 @@ def build(area, keys, low_water_m=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    ap.add_argument("--area", default="solent", help="a key from areas.py")
+    ap.add_argument("--area", default="n50w002", help="a key from areas.py")
     ap.add_argument("--sources", default="",
                     help="comma-separated keys from depth_sources.SOURCES "
                          "(default: every source covering the area)")

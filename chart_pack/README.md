@@ -35,8 +35,8 @@ The chart pack now travels inside an area pack, with the offline map
 reach EMODnet. To build a chart pack alone by hand:
 
     pip install pyarrow shapely rasterio scipy numpy
-    python3 build_chart_pack.py solent.sfchart --area solent --sources emodnet,gebco
-    python3 check_pack.py solent.sfchart
+    python3 build_chart_pack.py n50w002.sfchart --area n50w002 --sources emodnet,gebco
+    python3 check_pack.py n50w002.sfchart
 
 `check_pack.py` prints what each layer says at well-known Solent spots.
 

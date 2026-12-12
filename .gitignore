@@ -3,3 +3,6 @@ __pycache__/
 /site/
 /built/
 /out/
+# Worked out by the Area packs job and kept in the bucket (build/), not here
+/tide_pack/constants/*.sftide
+/tide_pack/currents/*.json

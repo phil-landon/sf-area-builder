@@ -53,7 +53,7 @@ Output format (.sftide version 1, little-endian):
   The area pack builder then appends a finer grid of streams for narrow
   channels and harbours (meta "detail"); narrow_streams.py describes it.
 
-Usage: python3 build_tides.py OUT.sftide [--area solent] [--if-stale]
+Usage: python3 build_tides.py OUT.sftide [--area n50w002] [--if-stale]
            [--source nws|ibi|global]
        python3 build_tides.py OUT.sftide --from-netcdf ssh.nc cur.nc
 --if-stale skips the build when OUT exists and was made by this version of
@@ -361,7 +361,7 @@ def stale(path, area_key, source_key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
-    ap.add_argument("--area", default="solent")
+    ap.add_argument("--area", default="n50w002")
     ap.add_argument("--if-stale", action="store_true")
     ap.add_argument("--source", choices=sorted(TIDE_SOURCES))
     ap.add_argument("--from-netcdf", nargs=2, metavar=("SSH", "CUR"))

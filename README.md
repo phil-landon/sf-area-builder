@@ -1,7 +1,14 @@
 # Area pack builder
 
-Builds **area packs**: one file per sailing area holding everything a
-sailing app needs there with no signal, made from open data.
+Builds **area packs** for the world's coasts: everything a sailing app
+needs there with no signal, made from open data.
+
+The coasts are cut into about 4,000 **squares**, one degree tall and about
+100 km wide (`area_pack/grid.csv`), each built as its own small file
+(about 2 MB). Neighbouring squares on one stretch of coast in one country
+are grouped into about 1,000 **packs** of up to about 20 MB, which is what
+people download (`area_pack/grid_packs.csv`). Both are made by
+`area_pack/make_grid.py` from Natural Earth. Each square holds:
 
 - a **chart**: where the land is and how deep the water is, for a route
   planner (`chart_pack/`);
@@ -17,25 +24,31 @@ sailing app needs there with no signal, made from open data.
 | Depths | EMODnet + GEBCO | NOAA BlueTopo + GEBCO | GEBCO |
 | Tides | Copernicus Marine North West Shelf or Iberia-Biscay-Ireland | Copernicus Marine global tide + NOAA current stations | Copernicus Marine global tide |
 
-The areas are listed in `area_pack/areas.py`. Formats are described at the
+`area_pack/areas.py` reads the grid and works out each square's sources. Formats are described at the
 top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 `chart_pack/build_chart_pack.py` and `tide_pack/build_tides.py`.
 
 ## Where the packs go
 
 The "Area packs" workflow (`.github/workflows/area-packs.yml`) builds every
-area on the 1st of each month, or by hand, and publishes them to a public
-Cloudflare R2 bucket:
+square on the 1st of each month (about 10 hours), or by hand a batch
+("popular", "coasts", "arctic"), a pack or some squares, and publishes them
+to a public Cloudflare R2 bucket:
 
 ```
-areas.json                       the list: each area's version, size, SHA-256, place
+areas.json                       the list: every square (version, size, SHA-256,
+                                 its pack) and every pack (name, place, squares)
 index.html, odbl.html            credits, and the offer of the OpenStreetMap layers (ODbL)
-gb/solent-<version>.sfarea.gz    a folder per country; the version is in the name,
-us/puget_sound-<version>.sfarea.gz   so a published file never changes
+gb/n50w002-<version>.sfarea.gz   a folder per country; the version is in the name,
+                                 so a published file never changes
+build/tides/, build/currents/    tide constants and NOAA stations worked out before,
+                                 so they aren't worked out again
 ```
 
-New packs are uploaded first and the list last; old pack files are deleted
-a week after no list names them (`area_pack/publish.py`).
+GitHub allows 256 jobs a run, so the squares are shared out into at most
+250 jobs (`area_pack/plan.py`, `area_pack/build_group.py`). Each job
+uploads its packs as it goes and the list goes up last; old pack files
+are deleted two days after no list names them (`area_pack/publish.py`).
 
 Settings it needs, under Settings → Secrets and variables → Actions:
 
@@ -51,7 +64,7 @@ Settings it needs, under Settings → Secrets and variables → Actions:
 
 ```
 pip install -r requirements.txt
-python3 area_pack/build_area_pack.py site --areas solent
+python3 area_pack/build_area_pack.py site --areas n50w002
 python3 area_pack/areas.py          # every area and the sources it gets
 python3 -m unittest discover tests  # the tests (no downloads)
 ```

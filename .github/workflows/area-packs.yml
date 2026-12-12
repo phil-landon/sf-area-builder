@@ -1,46 +1,47 @@
 # Builds the area packs (chart, depths, tides and offline map for each
-# sailing area) and puts them in a public Cloudflare R2 bucket for the app
-# to download.
+# square of coast) and puts them in a public Cloudflare R2 bucket for the
+# app to download.
 #
-# Plain English: area_pack/build_area_pack.py makes one pack per area
-# listed in area_pack/areas.py, from OpenStreetMap (via Overture Maps),
-# OpenSeaMap buoys and lights, the depth sources in
+# Plain English: the world's coasts are cut into about 4,000 squares (one
+# degree tall, about 100 km wide; area_pack/grid.csv, made by
+# area_pack/make_grid.py), grouped into about 1,000 packs of up to about
+# 20 MB that people download (area_pack/grid_packs.csv). Each square is
+# built on its own by area_pack/build_area_pack.py, from OpenStreetMap
+# (via Overture Maps), OpenSeaMap buoys and lights, the depth sources in
 # chart_pack/depth_sources.py (EMODnet in Europe, NOAA BlueTopo in the US,
 # GEBCO everywhere) and the tide constants.
 #
-# Each area is built in its own job, side by side, so one area failing
-# doesn't stop the others; a last job lists them all in areas.json and
-# publishes. If an area fails on main, the version already online is kept.
+# GitHub allows 256 jobs a run, so the plan job shares the squares out
+# into at most 250 groups and each job builds its group one square after
+# another (area_pack/build_group.py). One square failing doesn't stop the
+# others; a last job lists them all in areas.json and publishes. If a
+# square fails on main, the version already online is kept.
 #
 # Tides: tide_pack/build_tides.py works out tide constants (heights and
 # streams) from a year of a Copernicus Marine ocean model: the North West
-# Shelf model around the UK, Iberia-Biscay-Ireland further south, the global
-# tide elsewhere (tide_pack/tide_sources.py). That needs a free Copernicus
-# Marine account in the repository secrets
+# Shelf model around the UK, Iberia-Biscay-Ireland further south, the
+# global tide elsewhere (tide_pack/tide_sources.py). That needs a free
+# Copernicus Marine account in the repository secrets
 # COPERNICUSMARINE_SERVICE_USERNAME and COPERNICUSMARINE_SERVICE_PASSWORD.
-# The constants hardly ever change, so they are only worked out when missing
-# or out of date, on a working branch, and committed to it
-# (tide_pack/constants/), so main already has them.
-#
-# US areas also get NOAA's tidal current stations (official predictions,
-# public domain) on top of the model's streams: downloaded once by
-# tide_pack/noaa_currents.py into tide_pack/currents/ and committed to the
-# branch, like the tide constants.
+# The constants hardly ever change, so they are kept in the bucket's
+# build/tides/ folder and only worked out when missing or out of date.
+# US squares also get NOAA's tidal current stations (public domain), kept
+# the same way in build/currents/.
 #
 # What gets built:
-# - On a working branch (not main), when the builders change: any area
-#   whose tide constants are missing or out of date, or whose NOAA stations
-#   haven't been fetched. Nothing is published from a branch.
-# - On main, by hand from the Actions tab, and once a month (to pick up map
-#   and survey updates): every area, published to the bucket.
-# - By hand ("Run workflow"), you can name areas, e.g. "clyde,solent", or
-#   "all"; on a branch that builds and checks them without publishing.
+# - By hand ("Run workflow") on main: the squares, packs or batches named,
+#   e.g. "popular", "coasts", "arctic", "all", a pack such as gb_n50e000,
+#   or squares such as n50w002,n50w003. Published to the bucket; squares
+#   not named keep their live versions.
+# - Once a month on main: every square (about 10 hours).
+# - On a working branch, when the builders change: three check squares
+#   (or the ones named by hand). Nothing is published from a branch.
 #
-# The bucket (area_pack/publish.py): a folder per country, each pack named
-# with its version (gb/solent-<version>.sfarea.gz) so a published file
-# never changes, and areas.json, the list, at the top. New packs go up
-# first and the list last; pack files no list names are deleted once they
-# are a week old.
+# The bucket (area_pack/publish.py): a folder per country, each square's
+# pack named with its version (gb/n50w002-<version>.sfarea.gz) so a
+# published file never changes, and areas.json, the list, at the top. Each
+# job uploads its packs as it goes and the list goes up last; pack files
+# no list names are deleted once they are two days old.
 #
 # Repository settings:
 #   secrets   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (an R2 API token with
@@ -59,12 +60,13 @@ on:
   workflow_dispatch:
     inputs:
       areas:
-        description: 'Areas to build, comma-separated keys from areas.py, or "all"'
+        description: 'What to build: popular, coasts, arctic or all, or comma-separated packs or squares'
         required: false
         default: ""
   schedule:
     - cron: "30 3 1 * *"
   push:
+    branches-ignore: [main]
     paths:
       - "area_pack/**"
       - "chart_pack/**"
@@ -72,9 +74,10 @@ on:
       - "requirements.txt"
       - ".github/workflows/area-packs.yml"
 
+# A run on main can take hours; a second one waits rather than cancel it.
 concurrency:
   group: area-packs-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: write
@@ -88,7 +91,7 @@ jobs:
     name: Decide which areas to build
     runs-on: ubuntu-latest
     outputs:
-      areas: ${{ steps.plan.outputs.areas }}
+      groups: ${{ steps.plan.outputs.groups }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -99,25 +102,34 @@ jobs:
           AREAS: ${{ github.event.inputs.areas }}
           BRANCH_BUILD: ${{ github.ref != 'refs/heads/main' && '1' || '0' }}
         run: |
-          pip install numpy
-          areas=$(python3 area_pack/plan.py)
-          echo "areas=$areas" >> "$GITHUB_OUTPUT"
-          { echo '### Areas to build'; echo "$areas"; } >> "$GITHUB_STEP_SUMMARY"
+          groups=$(python3 area_pack/plan.py)
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+          n=$(echo "$groups" | python3 -c "import json,sys; g=json.load(sys.stdin); print(sum(len(x.split(',')) for x in g), 'squares in', len(g), 'jobs')")
+          { echo '### Squares to build'; echo "$n"; } >> "$GITHUB_STEP_SUMMARY"
           if [ "$BRANCH_BUILD" = "0" ] && [ -z "$PACK_URL" ]; then
             echo "::warning::The PACK_URL variable is not set, so the packs' ODbL notice names a placeholder address and nothing will be published."
           fi
 
   area:
-    name: ${{ matrix.area }}
+    name: ${{ strategy.job-index }} ${{ matrix.group }}
     needs: plan
-    if: needs.plan.outputs.areas != '[]'
+    if: needs.plan.outputs.groups != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 20
       matrix:
-        area: ${{ fromJSON(needs.plan.outputs.areas) }}
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
+      COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
     steps:
       - uses: actions/checkout@v6
 
@@ -130,57 +142,39 @@ jobs:
       - name: Install the map tools
         run: pip install -r requirements.txt
 
-      - name: Work out tide constants (only if missing or out of date)
-        env:
-          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUSMARINE_SERVICE_USERNAME }}
-          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUSMARINE_SERVICE_PASSWORD }}
+      - name: Build the squares
         run: |
-          area=${{ matrix.area }}
-          python3 -u tide_pack/build_tides.py tide_pack/constants/$area.sftide --area $area --if-stale 2>&1 | tee tides.log \
-            || echo "::warning::Tide constants for $area could not be built; the pack is built without new tides."
-          { echo "### Tides: $area"; echo '```'; grep -E 'tides from|hours|fit|constants|sea squares|WARNING|up to date|No Copernicus|no tides|corrected' tides.log || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Download NOAA tidal current stations (US areas, only if missing)
-        run: |
-          area=${{ matrix.area }}
-          if python3 -c "import sys; sys.path.insert(0, 'area_pack'); from areas import currents_source; sys.exit(0 if currents_source('$area') else 1)"; then
-            python3 -u tide_pack/noaa_currents.py fetch $area --if-missing --check 2>&1 | tee currents.log \
-              || echo "::warning::NOAA current stations for $area could not be downloaded; the pack is built with the model's streams only."
-            { echo "### NOAA current stations: $area"; echo '```'; cat currents.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$R2_ACCOUNT_ID" ]; then
+            export AWS_ENDPOINT_URL="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
           fi
+          # Packs go straight to the bucket on main; branches only check.
+          if [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$PACK_URL" ]; then
+            export UPLOAD_PACKS=1
+          fi
+          python3 -u area_pack/build_group.py site --areas "${{ matrix.group }}"
 
-      - name: Build the pack
+      - name: Hand the list entries to the publishing job
+        if: always()
         run: |
-          set -o pipefail
-          mkdir -p site
-          python3 -u area_pack/build_area_pack.py site --areas ${{ matrix.area }} | tee build.log
-          {
-            echo '### Area pack: ${{ matrix.area }}'
-            echo '```'
-            grep -E '^(chart pack|map:|overture|seamarks|tides:|NOAA currents|BlueTopo|[a-z_]+: [0-9]+ KB|::warning)' build.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Hand the pack to the publishing job
-        run: |
-          mkdir -p out/constants out/currents
-          rm -f site/areas.json
-          cp -r site out/site
-          cp tide_pack/constants/${{ matrix.area }}.sftide out/constants/ 2>/dev/null || true
-          cp tide_pack/currents/${{ matrix.area }}.json out/currents/ 2>/dev/null || true
-          if grep -q '^seamarks: skipped' build.log; then
-            echo "::warning::Buoys and lights could not be downloaded for ${{ matrix.area }}."
+          mkdir -p out
+          cp -r site/areas out/areas 2>/dev/null || true
+          # Branch runs keep the packs too, to look at (nothing is
+          # uploaded from a branch).
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            cp -r site out/site 2>/dev/null || true
           fi
 
       - uses: actions/upload-artifact@v5
+        if: always()
         with:
-          name: pack-${{ matrix.area }}
+          name: list-${{ strategy.job-index }}
           path: out
+          retention-days: 7
 
   publish:
     name: List and publish the packs
     needs: [plan, area]
-    if: always() && needs.plan.result == 'success' && needs.plan.outputs.areas != '[]'
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]'
     runs-on: ubuntu-latest
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -199,7 +193,7 @@ jobs:
 
       - uses: actions/download-artifact@v5
         with:
-          pattern: pack-*
+          pattern: list-*
           path: built
           merge-multiple: true
 
@@ -226,6 +220,10 @@ jobs:
           echo "$(wc -l < objects.txt) files in the bucket"
           if grep -qE ' areas\.json$' objects.txt; then
             aws s3 cp "s3://$R2_BUCKET/areas.json" live.json
+            # It is stored compressed.
+            if [ "$(head -c2 live.json | od -An -tx1 | tr -d ' ')" = "1f8b" ]; then
+              mv live.json live.json.gz && gunzip live.json.gz
+            fi
           fi
 
       - name: Make the list
@@ -233,7 +231,7 @@ jobs:
           pip install numpy shapely pyarrow rasterio scipy
           mkdir -p site/areas
           cp area_pack/site/* site/
-          cp -r built/site/. site/ 2>/dev/null || true
+          cp built/areas/*.json site/areas/ 2>/dev/null || true
           set -o pipefail # a failed list stops the publish (tee hides it otherwise)
           live=""
           if [ "${{ steps.where.outputs.publish }}" = "1" ]; then
@@ -243,36 +241,17 @@ jobs:
           python3 -u area_pack/build_area_pack.py site --index $live | tee index.log
           { echo '### Area list'; echo '```'; cat index.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Keep the packs with this run
+      - name: Keep the list with this run
         uses: actions/upload-artifact@v5
         with:
-          name: area-packs
+          name: area-list
           path: site
-
-      - name: Commit new tide constants and NOAA stations to this branch
-        if: github.ref != 'refs/heads/main'
-        run: |
-          cp built/constants/*.sftide tide_pack/constants/ 2>/dev/null || true
-          mkdir -p tide_pack/currents
-          cp built/currents/*.json tide_pack/currents/ 2>/dev/null || true
-          git config user.name "Pack builder"
-          git config user.email "noreply@example.invalid"
-          git add tide_pack/constants/ tide_pack/currents/
-          if git diff --cached --quiet; then echo "Nothing new to commit"; exit 0; fi
-          git commit -m "Rebuild tide constants and NOAA current stations"
-          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
-          git push
 
       - name: Publish to the bucket
         if: steps.where.outputs.publish == '1'
         run: |
           set -o pipefail
-          # 1. The new packs. Their names carry their versions, so phones
-          #    can keep them for a year.
-          aws s3 cp site "s3://$R2_BUCKET" --recursive --only-show-errors \
-            --exclude "*" --include "*.sfarea.gz" \
-            --content-type application/gzip \
-            --cache-control "public, max-age=31536000, immutable"
+          # 1. The packs went up from each job as they were built.
           # 2. The web pages (credits and the ODbL offer).
           for page in index.html odbl.html; do
             aws s3 cp "site/$page" "s3://$R2_BUCKET/$page" --only-show-errors \
@@ -280,22 +259,25 @@ jobs:
           done
           # 3. The list, last, so it never names a pack that isn't there.
           #    Phones check it again after 10 minutes.
-          aws s3 cp site/areas.json "s3://$R2_BUCKET/areas.json" --only-show-errors \
-            --content-type application/json --cache-control "public, max-age=600"
+          #    Compressed (about 4,000 squares is a few MB of text); phones
+          #    and browsers unpack it as they download it.
+          gzip -9 -n -c site/areas.json > areas.json.gz
+          aws s3 cp areas.json.gz "s3://$R2_BUCKET/areas.json" --only-show-errors \
+            --content-type application/json --content-encoding gzip \
+            --cache-control "public, max-age=600"
           echo "### Area packs published: ${PACK_URL}areas.json" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Delete packs no list names any more (a week after)
+      - name: Delete packs no list names any more (two days after)
         if: steps.where.outputs.publish == '1'
         run: |
           set -o pipefail
-          python3 area_pack/publish.py stale --list site/areas.json --objects objects.txt > stale.txt
+          python3 area_pack/publish.py stale --list site/areas.json --objects objects.txt --days 2 > stale.txt
           while IFS= read -r name; do
             [ -n "$name" ] || continue
             aws s3 rm "s3://$R2_BUCKET/$name" --only-show-errors
-            echo "deleted $name"
           done < stale.txt
           echo "$(grep -c . stale.txt || true) old pack files deleted"
 
       - name: Note when nothing was published
         if: github.ref == 'refs/heads/main' && steps.where.outputs.publish != '1'
-        run: echo "::warning::The R2 secrets or the R2_BUCKET / PACK_URL variables are not set, so the area packs were built but not put online. Download them from this run's area-packs file."
+        run: echo "::warning::The R2 secrets or the R2_BUCKET / PACK_URL variables are not set, so the area packs were built but not put online. The squares' packs are in the list-* files of a branch run only."
