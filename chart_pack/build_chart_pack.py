@@ -1,0 +1,211 @@
+"""Build a chart pack: where the land is, and how deep the water is.
+
+Plain English: we lay a grid of small squares (about 55 m) over the area and
+mark every square that touches land. Then, for each depth source (EMODnet,
+GEBCO, ...), we store that source's depths on its OWN grid as a separate
+layer. The app combines the layers when it loads the pack, using a rule
+(by default: the finest data wins where it has data, coarser data fills the
+gaps), so new sources and new rules don't need a new pack format.
+
+Sources live in depth_sources.py. Coastline (free, credit required):
+  OpenStreetMap, via the Overture Maps "base/land" data (land, islets,
+  rocks, sand, beaches and tidal flats). (c) OpenStreetMap contributors, ODbL.
+
+Depth layers measured from mean sea level (GEBCO, NOAA BlueTopo) have the
+area's low-water drop taken off (how far the lowest tide falls below mean
+sea level there; see build(low_water_m=...)), so every layer is below LAT.
+
+Safety choices (all conservative):
+  * A square counts as land if land touches any part of it, and land is then
+    grown by one more square, so routes keep at least ~55 m off the shore.
+  * Depths are stored as metres at the lowest astronomical tide (LAT), in
+    tenths of a metre, rounded to the nearest tenth. When the app works out
+    a square's depth from a layer it takes the SHALLOWEST of the four layer
+    points around it.
+
+Output format (.sfchart version 2, little-endian):
+  magic   "SFCHART2"
+  float64 west, south, east, north     the land grid (and the router's grid)
+  int32   cols, rows
+  uint32  n, then n bytes of UTF-8 JSON  {area, built, coastlineCredit}
+  uint32  n, then n bytes: land grid, south row first, run-length encoded
+          as (uint8 value, uint16 count) pairs; 1 = land, 0 = not land
+  uint8   number of depth layers, then for each layer:
+    uint32  n, then n bytes of UTF-8 JSON  (DepthSource.info())
+    float64 west, south, east, north     outer edges of the layer's grid
+    int32   cols, rows
+    uint32  n, then n bytes: depths, south row first, run-length encoded
+            like the land grid. 0 = no data, 1 = dries or under 0.1 m,
+            2..254 = depth in 0.1 m, 255 = 25.5 m or deeper.
+
+Usage: python3 build_chart_pack.py OUT.sfchart [--area solent] [--sources emodnet,gebco]
+       [--low-water 3.0]
+(Areas are listed in ../area_pack/areas.py. Normally the area pack builder,
+../area_pack/build_area_pack.py, calls build() and puts the chart pack inside
+an area pack with the offline map.)
+Needs: pip install pyarrow shapely rasterio scipy numpy
+"""
+
+import argparse
+import datetime
+import json
+import struct
+
+import numpy as np
+import pyarrow.compute as pc
+import pyarrow.dataset as ds
+import pyarrow.fs as fs
+from rasterio.features import rasterize
+from rasterio.transform import from_bounds
+from scipy.ndimage import binary_dilation
+from shapely import wkb
+
+import os
+import sys
+
+from depth_sources import SOURCES
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "area_pack"))
+from areas import AREAS, depth_sources  # noqa: E402
+
+CELL_LAT = 0.0005  # ~55 m
+# Low-water drop for "msl" depth sources when nothing better is known.
+DEFAULT_LOW_WATER_M = 3.0
+
+
+def cell_lon(bounds):
+    """Width of a square in degrees of longitude, so squares are about 55 m
+    across at the area's latitude (0.0008 in the Solent)."""
+    import math
+    mid = math.radians((bounds[1] + bounds[3]) / 2)
+    return round(CELL_LAT * 110540 / (111320 * math.cos(mid)), 4)
+
+OVERTURE = "overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/"
+NO_GO_SUBTYPES = {"land", "rock", "sand", "wetland"}
+COASTLINE_CREDIT = ("Coastline: (c) OpenStreetMap contributors, available "
+                    "under the Open Database Licence (ODbL), via Overture Maps.")
+
+
+def land_shapes(bounds):
+    WEST, SOUTH, EAST, NORTH = bounds
+    s3 = fs.S3FileSystem(anonymous=True, region="us-west-2")
+    d = ds.dataset(OVERTURE, filesystem=s3, format="parquet")
+    f = ((pc.field("bbox", "xmin") < EAST) & (pc.field("bbox", "xmax") > WEST)
+         & (pc.field("bbox", "ymin") < NORTH) & (pc.field("bbox", "ymax") > SOUTH))
+    t = d.to_table(columns=["subtype", "geometry"], filter=f).to_pydict()
+    for sub, g in zip(t["subtype"], t["geometry"]):
+        if sub in NO_GO_SUBTYPES:
+            geom = wkb.loads(g)
+            if geom.geom_type in ("Polygon", "MultiPolygon"):
+                yield geom
+
+
+def rle(values):
+    flat = values.ravel()
+    runs = bytearray()
+    n = flat.size
+    # Find where the value changes, then write runs of at most 65535.
+    edges = np.flatnonzero(np.diff(flat)) + 1
+    starts = np.concatenate(([0], edges))
+    ends = np.concatenate((edges, [n]))
+    for s, e in zip(starts, ends):
+        v = int(flat[s])
+        while s < e:
+            k = min(e - s, 65535)
+            runs += struct.pack("<BH", v, k)
+            s += k
+    return bytes(runs)
+
+
+def chunk(b):
+    return struct.pack("<I", len(b)) + b
+
+
+def land_grid(bounds, cols, rows):
+    WEST, SOUTH, EAST, NORTH = bounds
+    transform = from_bounds(WEST, SOUTH, EAST, NORTH, cols, rows)
+    land = rasterize(((g, 1) for g in land_shapes(bounds)), out_shape=(rows, cols),
+                     transform=transform, all_touched=True, dtype="uint8")
+    land = binary_dilation(land.astype(bool), iterations=1)
+    print("land squares:", int(land.sum()), "of", rows * cols)
+    return land.astype("uint8")[::-1]  # south row first
+
+
+def depth_layer(source, bounds, low_water_m):
+    """One depth layer, or None when the source has no data here."""
+    WEST, SOUTH, EAST, NORTH = bounds
+    pad = 0.02
+    g = source.fetch(WEST - pad, SOUTH - pad, EAST + pad, NORTH + pad)
+    if g is None:
+        print(f"{source.key}: no data in this area, layer left out")
+        return None
+    d = g.depth
+    info = source.info()
+    if source.datum_kind == "msl":
+        d = d - low_water_m
+        info["datum"] = (f"{info['datum']} ({low_water_m:.1f} m here)"
+                         if "low-tide drop" in info["datum"] else info["datum"])
+    value = np.clip(np.round(d * 10), 1, 255)
+    value = np.where(np.isnan(d), 0, value).astype("uint8")[::-1]
+    rows, cols = value.shape
+    have = value > 0
+    print(f"{source.key}: {cols} x {rows} squares, data in "
+          f"{100 * have.mean():.0f}%, deeper than 3 m in "
+          f"{100 * (value >= 30).sum() / max(1, have.sum()):.0f}% of those")
+    payload = rle(value)
+    return (chunk(json.dumps(info).encode())
+            + struct.pack("<ddddii", g.west, g.south, g.east, g.north, cols, rows)
+            + chunk(payload))
+
+
+def build(area, keys, low_water_m=None):
+    """The chart pack for [area] (from areas.py) as bytes. [low_water_m] is
+    how far the lowest tide falls below mean sea level here (taken off
+    depths measured from mean sea level); None uses the area's low_water_m
+    or 3 m."""
+    bounds = area["bounds"]
+    if low_water_m is None:
+        low_water_m = area.get("low_water_m", DEFAULT_LOW_WATER_M)
+    WEST, SOUTH, EAST, NORTH = bounds
+    cols = round((EAST - WEST) / cell_lon(bounds))
+    rows = round((NORTH - SOUTH) / CELL_LAT)
+    meta = {
+        "area": area["name"],
+        "built": datetime.date.today().isoformat(),
+        "coastlineCredit": COASTLINE_CREDIT,
+    }
+    out = bytearray(b"SFCHART2")
+    out += struct.pack("<ddddii", WEST, SOUTH, EAST, NORTH, cols, rows)
+    out += chunk(json.dumps(meta).encode())
+    out += chunk(rle(land_grid(bounds, cols, rows)))
+    layers = [(k, depth_layer(SOURCES[k], bounds, low_water_m)) for k in keys]
+    layers = [(k, l) for k, l in layers if l is not None]
+    out += struct.pack("<B", len(layers))
+    for _, layer in layers:
+        out += layer
+    print("chart pack", len(out), "bytes; land grid", cols, "x", rows,
+          "; layers:", ", ".join(k for k, _ in layers),
+          f"; low-water drop {low_water_m:.1f} m")
+    return bytes(out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out")
+    ap.add_argument("--area", default="solent", help="a key from areas.py")
+    ap.add_argument("--sources", default="",
+                    help="comma-separated keys from depth_sources.SOURCES "
+                         "(default: every source covering the area)")
+    ap.add_argument("--low-water", type=float)
+    a = ap.parse_args()
+    keys = [k.strip() for k in a.sources.split(",") if k.strip()] \
+        or depth_sources(a.area)
+    out = build(AREAS[a.area], keys, a.low_water)
+    with open(a.out, "wb") as f:
+        f.write(out)
+    print("wrote", a.out)
+
+
+if __name__ == "__main__":
+    main()

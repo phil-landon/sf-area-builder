@@ -1,0 +1,11 @@
+# Python packages the area pack, chart pack and tide builders need
+# (.github/workflows/area-packs.yml installs these).
+pyarrow
+shapely
+rasterio
+scipy
+numpy
+copernicusmarine
+utide
+xarray
+netCDF4
