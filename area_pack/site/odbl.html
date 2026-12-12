@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Area packs: Open Database Licence</title>
+<h1>OpenStreetMap data in these area packs</h1>
+<p>Each area pack (<code>COUNTRY/KEY-VERSION.sfarea.gz</code>, listed in
+<a href="areas.json">areas.json</a>) contains layers made from
+OpenStreetMap data, via Overture Maps:</p>
+<ul>
+<li>the <b>land grid</b> in the chart section (squares about 55 m across
+marked as land where OpenStreetMap land, rock, sand or wetland touches
+them, grown by one square);</li>
+<li>the <b>map</b> section (land, built-up areas, marinas, inland water,
+drying areas, coastline, piers, names, and OpenSeaMap buoys, beacons and
+lights).</li>
+</ul>
+<p>These layers are a derived database of OpenStreetMap, &copy;
+OpenStreetMap contributors. They are made available here, free, under the
+<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database
+Licence 1.0</a>. You may copy, share and adapt them under the terms of that
+licence, including attribution and share-alike.</p>
+<p>The depth layers (EMODnet, NOAA BlueTopo, GEBCO) and tide constants
+(Copernicus Marine) in the same pack are separate databases under their
+own terms, listed in each pack's credits; they are not derived from
+OpenStreetMap.</p>
+<h2>File format</h2>
+<p>A pack is gzip-compressed. Inside: the 8 bytes <code>SFAREA01</code>, a
+little-endian uint32 length and that many bytes of JSON (key, name, bounds,
+credits and a list of sections with their kind, format and length), then
+each section's bytes in order. Sections:</p>
+<ul>
+<li><code>chart</code> (format SFCHART2): bounds (4 float64), columns and
+rows (2 int32), JSON metadata, the land grid run-length encoded as
+(uint8 value, uint16 count) pairs, south row first, then the depth
+layers.</li>
+<li><code>map</code> (format SFMAP001): JSON metadata listing the layers,
+then each feature as a subtype byte, a label, and its parts as zig-zag
+varint coordinate steps of 0.00001 degree from the area's south-west
+corner.</li>
+<li><code>tides</code> (format SFTIDE01): harmonic tide constants.</li>
+</ul>
+<p>The full descriptions are at the top of the build scripts, whose source
+code is public.</p>
