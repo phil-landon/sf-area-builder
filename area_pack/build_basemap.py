@@ -275,6 +275,24 @@ def combined_depth(chart):
     return depth, fb
 
 
+def smooth_band(u, step, frame):
+    """[u] with the staircase taken off its outlines (half a source grid
+    square) and the corners rounded, cut to [frame]. Simplifying can make
+    an outline cross itself, which stops the buffers ("side location
+    conflict"), so the simplified shape is repaired first."""
+    u = shapely.make_valid(u.simplify(step / 2))
+    u = _areas_only(u)
+    u = shapely.make_valid(u.buffer(step / 3, quad_segs=3)
+                           .buffer(-step / 3, quad_segs=3))
+    try:
+        return u.intersection(frame)
+    except shapely.errors.GEOSException:
+        # Rarely the buffered outline still trips the overlay ("unable to
+        # assign free hole to a shell"); snapping to a fine grid (a
+        # hundredth of a source square) always works.
+        return shapely.intersection(u, frame, grid_size=step / 100)
+
+
 def depth_bands(chart, frame):
     """Areas of water shallower than 10, 5 and 2 m, and drying areas.
     Drawn on top of each other, deepest first, so they never leave gaps."""
@@ -300,9 +318,7 @@ def depth_bands(chart, frame):
         # Take the staircase off the outlines (half a source grid square)
         # and round the corners, so the shading looks like depth contours.
         step = (e - w) / depth.shape[1]
-        u = (u.simplify(step / 2).buffer(step / 3, quad_segs=3)
-             .buffer(-step / 3, quad_segs=3).intersection(frame))
-        out[name] = u
+        out[name] = u = smooth_band(u, step, frame)
         print(f"depth band {name}: {len(list(_areas([u])))} areas")
     return out
 

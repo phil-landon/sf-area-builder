@@ -79,5 +79,30 @@ class LandShapeTest(unittest.TestCase):
         self.assertIs(bb._areas_only(b), b)
 
 
+@unittest.skipIf(bcp is None, "build requirements not installed")
+class DepthBandTest(unittest.TestCase):
+    def test_self_crossing_outline_still_smooths(self):
+        from shapely.geometry import Polygon
+        # A bow tie: its outline crosses itself, as a simplified depth
+        # band's can (the failure behind n40e016, n45e028, n53e007).
+        bowtie = Polygon([(0, 0), (1, 1), (1, 0), (0, 1)])
+        self.assertFalse(bowtie.is_valid)
+        got = bb.smooth_band(bowtie, 0.01, box(-1, -1, 2, 2))
+        self.assertTrue(got.is_valid)
+        self.assertGreater(got.area, 0.3)
+
+    def test_hole_outside_its_shell(self):
+        from shapely.geometry import Polygon
+        # A hole outside the shell ("unable to assign free hole", n57w135).
+        bad = Polygon([(0, 0), (1, 0), (1, 1), (0, 1)],
+                      [[(2, 2), (3, 2), (3, 3), (2, 3)]])
+        got = bb.smooth_band(bad, 0.01, box(-1, -1, 4, 4))
+        self.assertTrue(got.is_valid)
+
+    def test_plain_band_is_kept(self):
+        got = bb.smooth_band(box(0, 0, 1, 1), 0.01, box(-1, -1, 2, 2))
+        self.assertAlmostEqual(got.area, 1.0, places=2)
+
+
 if __name__ == "__main__":
     unittest.main()
