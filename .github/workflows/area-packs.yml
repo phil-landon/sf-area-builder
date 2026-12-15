@@ -85,7 +85,8 @@ permissions:
   contents: write
 
 env:
-  PACK_URL: ${{ vars.PACK_URL }}
+  # A variable, or a secret of the same name (either works).
+  PACK_URL: ${{ vars.PACK_URL || secrets.PACK_URL }}
   R2_BUCKET: ${{ vars.R2_BUCKET }}
 
 jobs:
