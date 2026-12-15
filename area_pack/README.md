@@ -13,9 +13,10 @@ area, so nothing needs a signal once it's on the phone:
 - the area's **tide constants** (heights and streams), when there is tide
   data for it.
 
-Areas are listed in `areas.py`; adding one is one more line (key, name,
-description, region, bounds). Which data an area gets is worked out from
-where it is:
+The areas are the squares of the worldwide grid (`grid.csv`, grouped into
+the packs people download in `grid_packs.csv`), made by `make_grid.py`
+from Natural Earth; `areas.py` reads them. Which data a square gets is
+worked out from where it is:
 
 | | Europe | USA | Elsewhere |
 |---|---|---|---|
@@ -23,11 +24,11 @@ where it is:
 | Tides | Copernicus North West Shelf (1.5 km) or Iberia-Biscay-Ireland (2.5 km) | Copernicus global FES2014 tide (9 km), with NOAA tidal current stations for streams in the bays | Copernicus global tide (9 km) |
 
 `python3 areas.py` lists every area with the sources it gets. An area can
-also say `tides="none"` (with a `tides_note`), and routes there say "No
-tidal streams here". US areas say `currents="noaa"`: the job downloads
+say tides "none" in `grid.csv` (the Baltic), and routes there say "No
+tidal streams here". US squares say currents "noaa": the job downloads
 NOAA's tidal current stations for them once (`../tide_pack/noaa_currents.py`,
-committed to `../tide_pack/currents/`) and blends them into the streams near
-each station. Depths measured from mean sea level (GEBCO, BlueTopo)
+kept in the bucket's `build/currents/`) and blends them into the streams
+near each station. Depths measured from mean sea level (GEBCO, BlueTopo)
 have the area's low-tide drop taken off, worked out from its tide constants.
 
 The formats are described at the top of `build_area_pack.py` and
@@ -41,7 +42,7 @@ builds them, because a sandboxed development machine can't reach EMODnet or the
 OpenStreetMap server. By hand:
 
     pip install -r ../requirements.txt
-    python3 build_area_pack.py site --areas clyde
+    python3 build_area_pack.py site --areas n50w002
 
 `site/` then holds `areas.json` (each area's version, a fingerprint of its
 contents, so phones skip unchanged packs) and `COUNTRY/KEY-VERSION.sfarea.gz`
@@ -51,7 +52,7 @@ changes). The job publishes them to a Cloudflare R2 bucket (`publish.py`).
 downloading depths; without the OpenStreetMap server the map is built
 without buoys and lights.
 
-Solent today: about 1 MB to download (1.5 MB unpacked).
+A square is about 0.5 to 5 MB to download.
 
 ## Coverage table for the app
 

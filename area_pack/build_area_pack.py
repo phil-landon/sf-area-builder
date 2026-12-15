@@ -17,9 +17,11 @@ is (areas.py); areas with no tide data still get a pack, and the app says
 "No tidal streams here" on routes there.
 
 Output, in OUT_DIR:
-  areas.json             the list of areas, each with its version (a hash
-                         of the contents) and size, so the app downloads a
-                         pack only when it has changed
+  areas.json             the list: "areas", every square with its
+                         version (a hash of the contents), size and the
+                         pack it belongs to, so the app downloads a square
+                         only when it has changed; and "packs", what
+                         people download, each with its squares
   COUNTRY/KEY-VERSION.sfarea.gz
                          each pack, gzip-compressed, in a folder per
                          country (the country key in areas.py). The
@@ -77,8 +79,8 @@ import build_chart_pack  # noqa: E402
 import check_pack  # noqa: E402
 import narrow_streams  # noqa: E402
 import noaa_currents  # noqa: E402
-from areas import (AREAS, currents_source, depth_sources, place,  # noqa: E402
-                   tide_source)
+from areas import (AREAS, PACKS, currents_source, depth_sources,  # noqa: E402
+                   pack_place, place, tide_source)
 
 # Where the packs are published, and what the ODbL asks of us: the parts
 # made from OpenStreetMap (the land grid in the chart, and the map) are a
@@ -260,14 +262,42 @@ def write_index(out_dir, live_objects=None, live_list=None):
         entries.update(publish.keep_live(missing, live_objects, live_list))
     # Where each area is grouped in the app comes from areas.py, not the
     # pack, so moving an area to another country needs no pack rebuild.
-    listing = [{**entries[k], **place(k)} for k in AREAS if k in entries]
+    listing = [{**entries[k], **place(k), "pack": AREAS[k]["pack"]}
+               for k in AREAS if k in entries]
     if live_objects is not None:
-        for k in AREAS:
-            if k not in entries:
-                print(f"::warning::{k}: no pack, so it is left off the list")
+        left = [k for k in AREAS if k not in entries]
+        if left:
+            print(f"{len(left)} squares not built yet are left off the list"
+                  f" (first: {', '.join(left[:5])})")
     with open(os.path.join(out_dir, "areas.json"), "w") as f:
-        json.dump({"format": 1, "areas": listing}, f, indent=1)
-    print(f"areas.json: {len(listing)} areas")
+        json.dump({"format": 1, "areas": listing,
+                   "packs": pack_listing(listing)}, f,
+                  separators=(",", ":"), ensure_ascii=False)
+    print(f"areas.json: {len(listing)} squares in "
+          f"{len({e['pack'] for e in listing})} packs")
+
+
+def pack_listing(listing):
+    """The packs people download, each with the squares of it that are
+    listed (a pack whose squares aren't built yet is left out), in the
+    order of grid_packs.csv."""
+    squares = {}
+    for e in listing:
+        squares.setdefault(e["pack"], []).append(e)
+    out = []
+    for key, info in PACKS.items():
+        got = squares.get(key)
+        if not got:
+            continue
+        out.append({
+            "key": key, "name": info["name"],
+            "description": info["description"], "region": info["region"],
+            "bounds": list(info["bounds"]),
+            "areas": [e["key"] for e in got],
+            "downloadBytes": sum(e.get("downloadBytes", 0) for e in got),
+            "complete": len(got) == len(info["squares"]),
+            **pack_place(key)})
+    return out
 
 
 def main():
@@ -282,17 +312,20 @@ def main():
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--live-objects")
     ap.add_argument("--live-list")
+    ap.add_argument("--no-index", action="store_true",
+                    help="build the packs only (the list is made later)")
     a = ap.parse_args()
     os.makedirs(os.path.join(a.out_dir, "areas"), exist_ok=True)
     if a.index:
         write_index(a.out_dir, a.live_objects, a.live_list)
         return
     sources = [s.strip() for s in a.sources.split(",") if s.strip()]
-    keys = list(AREAS) if a.areas == "all" else \
-        [k.strip() for k in a.areas.split(",") if k.strip()]
+    from areas import expand
+    keys = expand([k.strip() for k in a.areas.split(",") if k.strip()])
     for key in keys:
         write_pack(a.out_dir, key, sources, a.chart_from, a.bundle)
-    write_index(a.out_dir)
+    if not a.no_index:
+        write_index(a.out_dir)
 
 
 if __name__ == "__main__":

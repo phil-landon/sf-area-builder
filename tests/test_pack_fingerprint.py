@@ -39,16 +39,16 @@ class PackFingerprintTest(unittest.TestCase):
         with mock.patch.dict(sys.modules, stubs):
             import build_area_pack as bap
         manifest = {k: "" for k in bap.LISTED}
-        manifest.update({"key": "solent", "version": "v1"})
+        manifest.update({"key": "n50w002", "version": "v1"})
         with tempfile.TemporaryDirectory() as out, \
                 mock.patch.object(bap, "build",
                                   return_value=(manifest, b"SFAREA01 pack")):
             os.makedirs(os.path.join(out, "areas"))
-            bap.write_pack(out, "solent", None, None, None)
+            bap.write_pack(out, "n50w002", None, None, None)
             entry = json.load(open(os.path.join(out, "areas",
-                                                "solent.json")))
+                                                "n50w002.json")))
             # A folder per country, the version in the name.
-            self.assertEqual(entry["url"], "gb/solent-v1.sfarea.gz")
+            self.assertEqual(entry["url"], "gb/n50w002-v1.sfarea.gz")
             with open(os.path.join(out, entry["url"]), "rb") as f:
                 published = f.read()
         self.assertEqual(entry["sha256"], hashlib.sha256(published).hexdigest())

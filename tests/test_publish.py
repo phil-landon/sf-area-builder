@@ -41,11 +41,11 @@ def _site_dir(out, built):
 class ParseObjectsTest(unittest.TestCase):
     def test_reads_names_dates_and_sizes(self):
         got = publish.parse_objects(
-            "2026-12-12 10:00:00     123456 gb/solent-abc.sfarea.gz\n"
+            "2026-12-12 10:00:00     123456 gb/n50w002-abc.sfarea.gz\n"
             "                           PRE gb/\n"
             "2026-12-12 10:05:00        900 areas.json\n")
-        self.assertEqual(set(got), {"gb/solent-abc.sfarea.gz", "areas.json"})
-        when, size = got["gb/solent-abc.sfarea.gz"]
+        self.assertEqual(set(got), {"gb/n50w002-abc.sfarea.gz", "areas.json"})
+        when, size = got["gb/n50w002-abc.sfarea.gz"]
         self.assertEqual(size, 123456)
         self.assertEqual(when, datetime.datetime(2026, 12, 12, 10, 0,
                                                  tzinfo=UTC))
@@ -76,35 +76,35 @@ class KeepLiveTest(unittest.TestCase):
         return json.load(open(os.path.join(out, "areas.json")))["areas"]
 
     def test_a_failed_area_keeps_the_live_entry(self):
-        live = {"areas": [{"key": "solent", "version": "abc",
-                           "url": "gb/solent-abc.sfarea.gz"}]}
+        live = {"areas": [{"key": "n50w002", "version": "abc",
+                           "url": "gb/n50w002-abc.sfarea.gz"}]}
         objects = _ls(("2026-12-01", 900, "areas.json"),
-                      ("2026-12-01", 5, "gb/solent-abc.sfarea.gz"))
-        listing = self._publish(["stockholm"], objects, live)
+                      ("2026-12-01", 5, "gb/n50w002-abc.sfarea.gz"))
+        listing = self._publish(["n59e018"], objects, live)
         by_key = {e["key"]: e for e in listing}
-        self.assertEqual(by_key["solent"]["url"], "gb/solent-abc.sfarea.gz")
-        self.assertIn("stockholm", by_key)
+        self.assertEqual(by_key["n50w002"]["url"], "gb/n50w002-abc.sfarea.gz")
+        self.assertIn("n59e018", by_key)
         # The place comes from areas.py, not the old entry.
-        self.assertEqual(by_key["solent"]["country"], "gb")
+        self.assertEqual(by_key["n50w002"]["country"], "gb")
 
     def test_an_unreadable_live_list_stops_the_publish(self):
         objects = _ls(("2026-12-01", 900, "areas.json"))
         for live in (None, "not json"):
             with self.assertRaises(SystemExit) as ctx:
-                self._publish(["stockholm"], objects, live)
+                self._publish(["n59e018"], objects, live)
             self.assertIn("not publishing", str(ctx.exception.code))
 
     def test_a_live_pack_missing_from_the_bucket_stops_the_publish(self):
-        live = {"areas": [{"key": "solent",
-                           "url": "gb/solent-abc.sfarea.gz"}]}
+        live = {"areas": [{"key": "n50w002",
+                           "url": "gb/n50w002-abc.sfarea.gz"}]}
         objects = _ls(("2026-12-01", 900, "areas.json"))
         with self.assertRaises(SystemExit) as ctx:
-            self._publish(["stockholm"], objects, live)
-        self.assertIn("solent", str(ctx.exception.code))
+            self._publish(["n59e018"], objects, live)
+        self.assertIn("n50w002", str(ctx.exception.code))
 
     def test_a_brand_new_bucket_publishes_what_was_built(self):
-        listing = self._publish(["stockholm"], "", None)
-        self.assertEqual([e["key"] for e in listing], ["stockholm"])
+        listing = self._publish(["n59e018"], "", None)
+        self.assertEqual([e["key"] for e in listing], ["n59e018"])
 
     def test_nothing_missing_needs_no_live_list(self):
         import areas
@@ -115,7 +115,7 @@ class KeepLiveTest(unittest.TestCase):
 
 class StaleObjectsTest(unittest.TestCase):
     def test_only_old_unlisted_packs_go(self):
-        listing = {"areas": [{"key": "solent",
+        listing = {"areas": [{"key": "n50w002",
                               "url": "gb/solent-new.sfarea.gz"}]}
         objects = publish.parse_objects(_ls(
             ("2026-12-01", 5, "gb/solent-old.sfarea.gz"),    # old, unlisted

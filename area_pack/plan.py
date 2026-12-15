@@ -1,58 +1,52 @@
-"""Which areas the "Area packs" job builds this time (for its matrix).
+"""Which squares the "Area packs" job builds this time, shared out into
+groups, one group a job (for its matrix: GitHub allows 256 jobs).
 
-  main, the monthly run, or "all" by hand: every area.
-  a working branch: the packs built into the app (so the pull request has
-      the fresh built-in pack), plus areas whose tide constants are missing
-      or out of date (so they are worked out once and committed), plus
-      US areas whose NOAA current stations haven't been fetched yet, plus any
-      areas named in AREA_PACKS_ALSO (comma-separated).
+  by hand ("Run workflow"): the squares, packs or batches named in AREAS,
+      comma-separated ("popular", "coasts", "arctic", "all", a pack key
+      such as gb_n50e000, or square keys such as n50w002);
+  the monthly run: every square ("all");
+  a working branch with nothing named: a few squares that between them
+      use every kind of source (North West Shelf tides, no tides in the
+      Baltic, global tides with NOAA current stations), as a check.
 
-Prints a JSON list of keys.
+Prints a JSON list of groups, each a comma-separated string of square
+keys, at most MAX_JOBS of them.
 """
 
 import json
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "tide_pack"))
+sys.path.insert(0, HERE)
 
-from areas import AREAS, tide_source  # noqa: E402
+from areas import expand  # noqa: E402
 
-
-def tides_stale(key):
-    import build_tides
-    src = tide_source(key)
-    if src is None:
-        return False
-    path = os.path.join(HERE, "..", "tide_pack", "constants", f"{key}.sftide")
-    return build_tides.stale(path, key, src)
+MAX_JOBS = 250
+# A Solent square, Stockholm, Long Island Sound.
+CHECK_SQUARES = ["n50w002", "n59e018", "n41w074"]
 
 
-def currents_missing(key):
-    from areas import currents_source
-    if not currents_source(key):
-        return False
-    return not os.path.exists(os.path.join(
-        HERE, "..", "tide_pack", "currents", f"{key}.json"))
+def groups(keys, max_jobs=MAX_JOBS):
+    """[keys] in at most [max_jobs] groups of nearly equal size, keeping
+    neighbouring squares together."""
+    if not keys:
+        return []
+    size = math.ceil(len(keys) / max_jobs)
+    return [",".join(keys[i:i + size]) for i in range(0, len(keys), size)]
 
 
 def main():
     wanted = os.environ.get("AREAS", "").strip()
     branch = os.environ.get("BRANCH_BUILD") == "1"
-    if wanted and wanted != "all":
-        keys = [k.strip() for k in wanted.split(",") if k.strip()]
-        unknown = [k for k in keys if k not in AREAS]
-        if unknown:
-            raise SystemExit(f"unknown areas: {', '.join(unknown)}")
+    if wanted:
+        keys = expand([k.strip() for k in wanted.split(",") if k.strip()])
     elif branch:
-        also = {k.strip() for k in os.environ.get("AREA_PACKS_ALSO", "")
-                .split(",") if k.strip()}
-        keys = [k for k in AREAS if AREAS[k].get("built_in")
-                or tides_stale(k) or currents_missing(k) or k in also]
+        keys = expand(CHECK_SQUARES)
     else:
-        keys = list(AREAS)
-    print(json.dumps(keys))
+        keys = expand(["all"])
+    print(json.dumps(groups(keys)))
 
 
 if __name__ == "__main__":

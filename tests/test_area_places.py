@@ -68,7 +68,7 @@ class AreaPlacesTest(unittest.TestCase):
         bap = _builder()
         with tempfile.TemporaryDirectory() as out:
             os.makedirs(os.path.join(out, "areas"))
-            for key in ("solent", "stockholm", "puget_sound"):
+            for key in ("n50w002", "n59e018", "n47w123"):
                 with open(os.path.join(out, "areas", f"{key}.json"), "w") as f:
                     json.dump({"key": key, "url": f"xx/{key}-v.sfarea.gz"},
                               f)
@@ -77,10 +77,16 @@ class AreaPlacesTest(unittest.TestCase):
         got = {e["key"]: (e["continent"], e["country"], e["countryName"])
                for e in listing["areas"]}
         self.assertEqual(got, {
-            "solent": ("europe", "gb", "United Kingdom"),
-            "stockholm": ("europe", "se", "Sweden"),
-            "puget_sound": ("north_america", "us", "United States"),
+            "n50w002": ("europe", "gb", "United Kingdom"),
+            "n59e018": ("europe", "se", "Sweden"),
+            "n47w123": ("north_america", "us", "United States"),
         })
+        # Each square names its pack, and the packs list their squares.
+        packs = {p["key"]: p for p in listing["packs"]}
+        for e in listing["areas"]:
+            self.assertIn(e["key"], packs[e["pack"]]["areas"])
+        self.assertEqual(packs[areas.AREAS["n50w002"]["pack"]]["country"],
+                         "gb")
 
 
 if __name__ == "__main__":
