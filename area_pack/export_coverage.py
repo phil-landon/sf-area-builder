@@ -58,6 +58,8 @@ def dart():
         "  List<String> depths,",
         "});",
         "",
+        "// One line a square (about 4,000 of them): kept as written.",
+        "// dart format off",
         "const areaCoverage = <AreaCoverage>[",
     ]
     for k, a in areas.AREAS.items():
@@ -70,7 +72,7 @@ def dart():
             "depths: [%s])," % (
                 k, name, box(a["bounds"]), "'%s'" % tide if tide else "null",
                 "'%s'" % cur if cur else "null", depths))
-    lines += ["];", "", "/// The boxes each tide model covers.",
+    lines += ["];", "// dart format on", "", "/// The boxes each tide model covers.",
               "const tideModelCoverage = <String, List<CoverageBox>>{"]
     for k, s in TIDE_SOURCES.items():
         lines.append("  '%s': [%s]," % (k, ", ".join(box(c) for c in s.coverage)))
