@@ -3,10 +3,10 @@
 Builds **area packs** for the world's coasts: everything a sailing app
 needs there with no signal, made from open data.
 
-The coasts are cut into about 4,000 **squares**, one degree tall and about
-100 km wide (`area_pack/grid.csv`), each built as its own small file
+The coasts are cut into about 5,000 **squares**, one degree tall and about
+100 km wide (narrower near the poles) (`area_pack/grid.csv`), each built as its own small file
 (about 2 MB). Neighbouring squares on one stretch of coast in one country
-are grouped into about 1,000 **packs** of up to about 20 MB, which is what
+are grouped into about 1,400 **packs** of up to about 20 MB, which is what
 people download (`area_pack/grid_packs.csv`). Both are made by
 `area_pack/make_grid.py` from Natural Earth. Each square holds:
 
@@ -32,7 +32,7 @@ top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 
 The "Area packs" workflow (`.github/workflows/area-packs.yml`) rebuilds a
 sixth of the squares on the 1st of each month, so every square is fresh
-twice a year, or by hand a batch ("popular", "coasts", "arctic"), part of
+twice a year, or by hand a batch ("popular", "coasts", "arctic", "polar"), part of
 one ("coasts:2/4"), a pack or some squares, and publishes them
 to a public Cloudflare R2 bucket:
 

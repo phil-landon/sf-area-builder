@@ -2341,6 +2341,16 @@ n60e024,24,60,26,61,popular,fi,fi_n60e026,Helsinki,"Coast and waters from 60°N 
 n60e026,26,60,28,61,popular,fi,fi_n60e026,Kouvola,"Coast and waters from 60°N to 61°N, 26°E to 28°E, including Kouvola.",Finland: Southern Finland,none,,437.8,1862
 n60e028,28,60,30,61,popular,ru,ru_n60e028,Vyborg,"Coast and waters from 60°N to 61°N, 28°E to 30°E, including Vyborg.",Russia: Leningrad,none,,401.9,1391
 n60e030,30,60,32,61,popular,ru,ru_n60e028,Off Kolpino,"Coast and waters from 60°N to 61°N, 30°E to 32°E.",Russia,none,,12.0,150
+n60e154,154,60,156,61,polar,ru,ru_n60e156,Shelikhova Gulf,"Coast and waters from 60°N to 61°N, 154°E to 156°E.",Russia,,,192.2,1240
+n60e156,156,60,158,61,polar,ru,ru_n60e156,Shelikhova Gulf,"Coast and waters from 60°N to 61°N, 156°E to 158°E.",Russia,,,9.3,2915
+n60e158,158,60,160,61,polar,ru,ru_n60e158,Off Evensk,"Coast and waters from 60°N to 61°N, 158°E to 160°E.",Russia,,,28.3,2926
+n60e160,160,60,162,61,polar,ru,ru_n60e158,Off Palana,"Coast and waters from 60°N to 61°N, 160°E to 162°E.",Russia,,,247.2,2764
+n60e162,162,60,164,61,polar,ru,ru_n60e158,Off Il'pyrskiy,"Coast and waters from 60°N to 61°N, 162°E to 164°E.",Russia,,,196.1,1010
+n60e164,164,60,166,61,polar,ru,ru_n60e166,Korf,"Coast and waters from 60°N to 61°N, 164°E to 166°E, including Korf.",Russia: Kamchatka,,,176.9,537
+n60e166,166,60,168,61,polar,ru,ru_n60e166,Off Korf,"Coast and waters from 60°N to 61°N, 166°E to 168°E.",Russia,,,275.9,1227
+n60e168,168,60,170,61,polar,ru,ru_n60e172,Pakhachi,"Coast and waters from 60°N to 61°N, 168°E to 170°E, including Pakhachi.",Russia: Kamchatka,,,188.1,1672
+n60e170,170,60,172,61,polar,ru,ru_n60e172,Off Pakhachi,"Coast and waters from 60°N to 61°N, 170°E to 172°E.",Russia,,,241.3,1657
+n60e172,172,60,174,61,polar,ru,ru_n60e172,Bering Sea,"Coast and waters from 60°N to 61°N, 172°E to 174°E.",Russia,,,27.0,2912
 n60w002,-2,60,0,61,popular,gb,gb_n60w002,Lerwick,"Coast and waters from 60°N to 61°N, 2°W to 0°E, including Lerwick.",United Kingdom: Aberdeen,,,726.5,3401
 n60w004,-4,60,-2,61,popular,gb,gb_n60w002,Off Kirkwall,"Coast and waters from 60°N to 61°N, 4°W to 2°W.",United Kingdom,,,12.5,2920
 n60w044,-44,60,-42,61,arctic,gl,gl_n59w044,North Atlantic Ocean,"Coast and waters from 60°N to 61°N, 44°W to 42°W.",Greenland,,,936.0,2685
@@ -2371,6 +2381,13 @@ n61e004,4,61,6,62,popular,no,no_n62e004,Off Bergen,"Coast and waters from 61°N 
 n61e006,6,61,8,62,popular,no,no_n62e004,Leikanger,"Coast and waters from 61°N to 62°N, 6°E to 8°E, including Leikanger.",Norway: Sogn og Fjordane,,,556.6,777
 n61e016,16,61,18,62,popular,se,se_n59e018,Bollnäs,"Coast and waters from 61°N to 62°N, 16°E to 18°E, including Bollnäs.",Sweden: Gävleborg,none,,340.6,1444
 n61e020,20,61,22,62,popular,fi,fi_n63e020,Pori,"Coast and waters from 61°N to 62°N, 20°E to 22°E, including Pori.",Finland: Satakunta,none,,266.7,2375
+n61e156,156,61,158,62,polar,ru,ru_n61e158,Off Omsukchan,"Coast and waters from 61°N to 62°N, 156°E to 158°E.",Russia,,,169.9,1593
+n61e158,158,61,160,62,polar,ru,ru_n61e158,Evensk,"Coast and waters from 61°N to 62°N, 158°E to 160°E, including Evensk.",Russia: Maga Buryatdan,,,258.4,2525
+n61e160,160,61,162,62,polar,ru,ru_n61e158,Off Evensk,"Coast and waters from 61°N to 62°N, 160°E to 162°E.",Russia,,,241.7,721
+n61e162,162,61,164,62,polar,ru,ru_n61e162,Off Il'pyrskiy,"Coast and waters from 61°N to 62°N, 162°E to 164°E.",Russia,,,322.4,2352
+n61e164,164,61,166,62,polar,ru,ru_n61e162,Off Manily,"Coast and waters from 61°N to 62°N, 164°E to 166°E.",Russia,,,48.6,150
+n61e172,172,61,174,62,polar,ru,ru_n61e174,Bering Sea,"Coast and waters from 61°N to 62°N, 172°E to 174°E.",Russia,,,280.1,1398
+n61e174,174,61,176,62,polar,ru,ru_n61e174,Bering Sea,"Coast and waters from 61°N to 62°N, 174°E to 176°E.",Russia,,,121.2,2766
 n61w008,-8,61,-6,62,coasts,fo,fo_n62w008,Off Tórshavn,"Coast and waters from 61°N to 62°N, 8°W to 6°W.",Faeroe Islands,,,176.3,2937
 n61w044,-44,61,-42,62,arctic,gl,gl_n62w042,Off Timmiarmiut,"Coast and waters from 61°N to 62°N, 44°W to 42°W.",Greenland,,,669.7,1515
 n61w046,-46,61,-44,62,arctic,gl,gl_n60w048,Narsarsuaq,"Coast and waters from 61°N to 62°N, 46°W to 44°W, including Narsarsuaq.",Greenland: Kommune Kujalleq,,,233.6,359
@@ -2397,6 +2414,11 @@ n62e008,8,62,10,63,popular,no,no_n62e004,Off Trondheim,"Coast and waters from 62
 n62e016,16,62,18,63,popular,se,se_n62e018,Sundsvall,"Coast and waters from 62°N to 63°N, 16°E to 18°E, including Sundsvall and Härnösand.",Sweden: Västernorrland,none,,275.3,701
 n62e018,18,62,20,63,popular,se,se_n62e018,Off Örnsköldsvik,"Coast and waters from 62°N to 63°N, 18°E to 20°E.",Sweden,none,,212.4,2836
 n62e020,20,62,22,63,popular,fi,fi_n63e020,Off Vaasa,"Coast and waters from 62°N to 63°N, 20°E to 22°E.",Finland,none,,286.0,2009
+n62e162,162,62,164,63,polar,ru,ru_n61e162,Off Manily,"Coast and waters from 62°N to 63°N, 162°E to 164°E.",Russia,,,134.2,779
+n62e164,164,62,166,63,polar,ru,ru_n61e162,Manily,"Coast and waters from 62°N to 63°N, 164°E to 166°E, including Manily.",Russia: Kamchatka,,,254.8,694
+n62e174,174,62,176,63,polar,ru,ru_n64e178,Bering Sea,"Coast and waters from 62°N to 63°N, 174°E to 176°E.",Russia,,,84.9,284
+n62e176,176,62,178,63,polar,ru,ru_n64e178,Bering Sea,"Coast and waters from 62°N to 63°N, 176°E to 178°E.",Russia,,,259.1,1722
+n62e178,178,62,180,63,polar,ru,ru_n64e178,Off Beringovskiy,"Coast and waters from 62°N to 63°N, 178°E to 180°E.",Russia,,,172.6,1808
 n62w008,-8,62,-6,63,coasts,fo,fo_n62w008,Tórshavn,"Coast and waters from 62°N to 63°N, 8°W to 6°W, including Tórshavn and Klaksvík.",Faeroe Islands: Eysturoyar,,,554.8,3093
 n62w042,-42,62,-40,63,arctic,gl,gl_n62w042,Off Timmiarmiut,"Coast and waters from 62°N to 63°N, 42°W to 40°W.",Greenland,,,136.9,2789
 n62w044,-44,62,-42,63,arctic,gl,gl_n62w042,Timmiarmiut,"Coast and waters from 62°N to 63°N, 44°W to 42°W, including Timmiarmiut.",Greenland: Kommune Kujalleq,,,626.2,1180
@@ -2426,6 +2448,7 @@ n63e020,20,63,22,64,popular,fi,fi_n63e020,Umeå,"Coast and waters from 63°N to 
 n63e022,22,63,24,64,popular,fi,fi_n64e022,Kokkola,"Coast and waters from 63°N to 64°N, 22°E to 24°E, including Kokkola.",Finland: Western Finland,none,,417.7,1125
 n63e036,36,63,38,64,coasts,ru,ru_n65e036,Off Onega,"Coast and waters from 63°N to 64°N, 36°E to 38°E.",Russia,,,102.3,327
 n63e038,38,63,40,64,coasts,ru,ru_n65e036,Onega,"Coast and waters from 63°N to 64°N, 38°E to 40°E, including Onega.",Russia: Arkhangel'sk,,,5.7,150
+n63e178,178,63,180,64,polar,ru,ru_n64e178,Beringovskiy,"Coast and waters from 63°N to 64°N, 178°E to 180°E, including Beringovskiy.",Russia: Chukchi Autonomous Okrug,,,335.8,1861
 n63w018,-18,63,-16,64,coasts,is,is_n64w014,Off Höfn,"Coast and waters from 63°N to 64°N, 18°W to 16°W.",Iceland,,,334.1,2558
 n63w020,-20,63,-18,64,coasts,is,is_n63w024,Off Selfoss,"Coast and waters from 63°N to 64°N, 20°W to 18°W.",Iceland,,,159.2,1399
 n63w022,-22,63,-20,64,coasts,is,is_n63w024,Selfoss,"Coast and waters from 63°N to 64°N, 22°W to 20°W, including Selfoss.",Iceland: Biskupstungnahreppur,,,295.4,2368
@@ -2462,6 +2485,10 @@ n64e024,24,64,26,65,popular,fi,fi_n64e022,Oulu,"Coast and waters from 64°N to 6
 n64e034,34,64,36,65,coasts,ru,ru_n65e036,Kem,"Coast and waters from 64°N to 65°N, 34°E to 36°E, including Kem and Belomorsk.",Russia: Karelia,,,284.4,1216
 n64e036,36,64,38,65,coasts,ru,ru_n65e036,Off Onega,"Coast and waters from 64°N to 65°N, 36°E to 38°E.",Russia,,,279.6,1831
 n64e038,38,64,40,65,coasts,ru,ru_n65e036,Severodvinsk,"Coast and waters from 64°N to 65°N, 38°E to 40°E, including Severodvinsk.",Russia: Arkhangel'sk,,,268.0,1078
+n64e040,40,64,42,65,polar,ru,ru_n66e040,Archangel,"Coast and waters from 64°N to 65°N, 40°E to 42°E, including Archangel.",Russia: Arkhangel'sk,,,205.8,379
+n64e174,174,64,176,65,polar,ru,ru_n64e174,Off Anadyr,"Coast and waters from 64°N to 65°N, 174°E to 176°E.",Russia,,,175.2,231
+n64e176,176,64,178,65,polar,ru,ru_n64e178,Anadyr,"Coast and waters from 64°N to 65°N, 176°E to 178°E, including Anadyr and Ugolnye Kopi.",Russia: Chukchi Autonomous Okrug,,,409.3,1018
+n64e178,178,64,180,65,polar,ru,ru_n64e178,Off Ugolnye Kopi,"Coast and waters from 64°N to 65°N, 178°E to 180°E.",Russia,,,254.5,2094
 n64w014,-14,64,-12,65,coasts,is,is_n64w014,Off Egilsstaðir,"Coast and waters from 64°N to 65°N, 14°W to 12°W.",Iceland,,,82.1,2588
 n64w016,-16,64,-14,65,coasts,is,is_n64w014,Höfn,"Coast and waters from 64°N to 65°N, 16°W to 14°W, including Höfn.",Iceland: Sveitarfélagið Hornafjörður,,,334.0,1356
 n64w018,-18,64,-16,65,coasts,is,is_n64w014,Off Akureyri,"Coast and waters from 64°N to 65°N, 18°W to 16°W.",Iceland,,,30.9,150
@@ -2500,6 +2527,11 @@ n65e024,24,65,26,66,popular,fi,fi_n64e022,Kemi,"Coast and waters from 65°N to 6
 n65e034,34,65,36,66,coasts,ru,ru_n65e036,Off Kem,"Coast and waters from 65°N to 66°N, 34°E to 36°E.",Russia,,,332.7,1912
 n65e036,36,65,38,66,coasts,ru,ru_n65e036,Off Onega,"Coast and waters from 65°N to 66°N, 36°E to 38°E.",Russia,,,98.5,2428
 n65e038,38,65,40,66,coasts,ru,ru_n65e036,Off Severodvinsk,"Coast and waters from 65°N to 66°N, 38°E to 40°E.",Russia,,,62.9,2404
+n65e040,40,65,42,66,polar,ru,ru_n66e040,Off Archangel,"Coast and waters from 65°N to 66°N, 40°E to 42°E.",Russia,,,82.2,309
+n65e042,42,65,44,66,polar,ru,ru_n65e042,Off Mezen,"Coast and waters from 65°N to 66°N, 42°E to 44°E.",Russia,,,5.8,150
+n65e044,44,65,46,66,polar,ru,ru_n65e044,Mezen,"Coast and waters from 65°N to 66°N, 44°E to 46°E, including Mezen.",Russia: Arkhangel'sk,,,32.0,150
+n65e176,176,65,178,66,polar,ru,ru_n64e178,Off Anadyr,"Coast and waters from 65°N to 66°N, 176°E to 178°E.",Russia,,,95.4,150
+n65e178,178,65,180,66,polar,ru,ru_n64e178,Off Ugolnye Kopi,"Coast and waters from 65°N to 66°N, 178°E to 180°E.",Russia,,,14.1,150
 n65w014,-14,65,-12,66,coasts,is,is_n64w014,Off Egilsstaðir,"Coast and waters from 65°N to 66°N, 14°W to 12°W.",Iceland,,,217.9,2445
 n65w016,-16,65,-14,66,coasts,is,is_n64w014,Egilsstaðir,"Coast and waters from 65°N to 66°N, 16°W to 14°W, including Egilsstaðir.",Iceland: Austur-Hérað,,,188.9,474
 n65w018,-18,65,-16,66,coasts,is,is_n64w014,Off Akureyri,"Coast and waters from 65°N to 66°N, 18°W to 16°W.",Iceland,,,44.2,150
@@ -2537,6 +2569,16 @@ n65w180,-180,65,-178,66,coasts,ru,ru_n65w180,Off Egvekinot,"Coast and waters fro
 n66e012,12,66,14,67,popular,no,no_n66e012,Off Mo i Rana,"Coast and waters from 66°N to 67°N, 12°E to 14°E.",Norway,none,,1079.9,2703
 n66e014,14,66,16,67,popular,no,no_n66e012,Mo i Rana,"Coast and waters from 66°N to 67°N, 14°E to 16°E, including Mo i Rana.",Norway: Nordland,none,,34.6,150
 n66e032,32,66,34,67,coasts,ru,ru_n66e032,Kovda,"Coast and waters from 66°N to 67°N, 32°E to 34°E, including Kovda.",Russia: Murmansk,,,463.5,1012
+n66e034,34,66,36,67,polar,ru,ru_n66e034,Umba,"Coast and waters from 66°N to 67°N, 34°E to 36°E, including Umba.",Russia: Murmansk,,,200.9,1317
+n66e036,36,66,38,67,polar,ru,ru_n66e034,White Sea,"Coast and waters from 66°N to 67°N, 36°E to 38°E.",Russia,,,97.0,666
+n66e038,38,66,40,67,polar,ru,ru_n66e034,Off Severodvinsk,"Coast and waters from 66°N to 67°N, 38°E to 40°E.",Russia,,,96.3,403
+n66e040,40,66,42,67,polar,ru,ru_n66e040,Off Archangel,"Coast and waters from 66°N to 67°N, 40°E to 42°E.",Russia,,,177.2,1674
+n66e042,42,66,44,67,polar,ru,ru_n68e042,Off Mezen,"Coast and waters from 66°N to 67°N, 42°E to 44°E.",Russia,,,242.8,1724
+n66e044,44,66,46,67,polar,ru,ru_n68e042,Off Mezen,"Coast and waters from 66°N to 67°N, 44°E to 46°E.",Russia,,,162.7,547
+n66e046,46,66,48,67,polar,ru,ru_n68e042,Off Indiga,"Coast and waters from 66°N to 67°N, 46°E to 48°E.",Russia,,,127.0,400
+n66e068,68,66,70,67,polar,ru,ru_n66e070,Off Salekhard,"Coast and waters from 66°N to 67°N, 68°E to 70°E.",Russia,,,274.2,513
+n66e070,70,66,72,67,polar,ru,ru_n66e070,Off Nadym,"Coast and waters from 66°N to 67°N, 70°E to 72°E.",Russia,,,404.2,1280
+n66e072,72,66,74,67,polar,ru,ru_n66e070,Off Nadym,"Coast and waters from 66°N to 67°N, 72°E to 74°E.",Russia,,,147.9,915
 n66w016,-16,66,-14,67,coasts,is,is_n64w014,Off Egilsstaðir,"Coast and waters from 66°N to 67°N, 16°W to 14°W.",Iceland,,,217.7,2204
 n66w018,-18,66,-16,67,coasts,is,is_n64w014,Off Akureyri,"Coast and waters from 66°N to 67°N, 18°W to 16°W.",Iceland,,,244.8,2114
 n66w020,-20,66,-18,67,coasts,is,is_n66w024,Off Sauðárkrókur,"Coast and waters from 66°N to 67°N, 20°W to 18°W.",Iceland,,,157.5,2321
@@ -2568,10 +2610,23 @@ n66w162,-162,66,-160,67,arctic,us,us_n66w164,Selawik,"Coast and waters from 66°
 n66w164,-164,66,-162,67,arctic,us,us_n66w164,Kotzebue,"Coast and waters from 66°N to 67°N, 164°W to 162°W, including Kotzebue.",United States: Alaska,,noaa,323.6,2320
 n66w166,-166,66,-164,67,arctic,us,us_n67w168,Off Shishmaref,"Coast and waters from 66°N to 67°N, 166°W to 164°W.",United States,,noaa,291.4,1618
 n66w168,-168,66,-166,67,arctic,us,us_n67w168,Shishmaref,"Coast and waters from 66°N to 67°N, 168°W to 166°W, including Shishmaref.",United States: Alaska,,noaa,156.3,2398
+n66w170,-170,66,-168,67,polar,ru,ru_n66w170,Uelen,"Coast and waters from 66°N to 67°N, 170°W to 168°W, including Uelen.",Russia: Chukchi Autonomous Okrug,,,55.6,2366
+n66w172,-172,66,-170,67,polar,ru,ru_n66w170,Enurmino,"Coast and waters from 66°N to 67°N, 172°W to 170°W, including Enurmino.",Russia: Chukchi Autonomous Okrug,,,216.3,1268
+n66w174,-174,66,-172,67,polar,ru,ru_n67w174,Off Enurmino,"Coast and waters from 66°N to 67°N, 174°W to 172°W.",Russia,,,256.0,468
+n66w176,-176,66,-174,67,polar,ru,ru_n67w174,Chukchi Sea,"Coast and waters from 66°N to 67°N, 176°W to 174°W.",Russia,,,238.9,735
+n66w180,-180,66,-178,67,polar,ru,ru_n66w180,Egvekinot,"Coast and waters from 66°N to 67°N, 180°W to 178°W, including Egvekinot.",Russia: Chukchi Autonomous Okrug,,,248.7,553
 n67e009,9,67,12,68,popular,no,no_n67e012,Norwegian Sea,"Coast and waters from 67°N to 68°N, 9°E to 12°E.",Norway,,,5.4,3397
 n67e012,12,67,15,68,popular,no,no_n67e012,Bodø,"Coast and waters from 67°N to 68°N, 12°E to 15°E, including Bodø.",Norway: Nordland,,,671.7,3784
 n67e015,15,67,18,68,popular,no,no_n68e015,Off Narvik,"Coast and waters from 67°N to 68°N, 15°E to 18°E.",Norway,,,795.0,1147
 n67e030,30,67,33,68,coasts,ru,ru_n66e032,Kandalaksha,"Coast and waters from 67°N to 68°N, 30°E to 33°E, including Kandalaksha and Monchegorsk.",Russia: Murmansk,,,135.3,223
+n67e039,39,67,42,68,polar,ru,ru_n66e040,White Sea,"Coast and waters from 67°N to 68°N, 39°E to 42°E.",Russia,,,182.7,1388
+n67e042,42,67,45,68,polar,ru,ru_n68e042,Shoyna,"Coast and waters from 67°N to 68°N, 42°E to 45°E, including Shoyna.",Russia: Nenets,,,189.8,2514
+n67e045,45,67,48,68,polar,ru,ru_n67e045,Off Shoyna,"Coast and waters from 67°N to 68°N, 45°E to 48°E.",Russia,,,245.8,2856
+n67e048,48,67,51,68,polar,ru,ru_n67e045,Indiga,"Coast and waters from 67°N to 68°N, 48°E to 51°E, including Indiga.",Russia: Nenets,,,174.3,586
+n67e069,69,67,72,68,polar,ru,ru_n67e072,Off Novy Port,"Coast and waters from 67°N to 68°N, 69°E to 72°E.",Russia,,,19.0,150
+n67e072,72,67,75,68,polar,ru,ru_n67e072,Yamburg,"Coast and waters from 67°N to 68°N, 72°E to 75°E, including Yamburg and Novy Port.",Russia: Yamal-Nenets,,,295.9,2299
+n67e075,75,67,78,68,polar,ru,ru_n68e075,Nakhodka,"Coast and waters from 67°N to 68°N, 75°E to 78°E, including Nakhodka.",Russia: Yamal-Nenets,,,162.4,352
+n67e078,78,67,81,68,polar,ru,ru_n68e075,Tazovsky,"Coast and waters from 67°N to 68°N, 78°E to 81°E, including Tazovsky.",Russia: Yamal-Nenets,,,138.3,242
 n67w033,-33,67,-30,68,arctic,gl,gl_n67w033,North Atlantic Ocean,"Coast and waters from 67°N to 68°N, 33°W to 30°W.",Greenland,,,80.7,3284
 n67w036,-36,67,-33,68,arctic,gl,gl_n65w036,North Atlantic Ocean,"Coast and waters from 67°N to 68°N, 36°W to 33°W.",Greenland,,,225.4,561
 n67w051,-51,67,-48,68,arctic,gl,gl_n68w054,Kangerlussuaq,"Coast and waters from 67°N to 68°N, 51°W to 48°W, including Kangerlussuaq.",Greenland: Qeqqata Kommunia,,,518.6,723
@@ -2595,8 +2650,28 @@ n67w117,-117,67,-114,68,arctic,ca,ca_n68w114,Kugluktuk,"Coast and waters from 67
 n67w162,-162,67,-159,68,arctic,us,us_n66w164,Off Selawik,"Coast and waters from 67°N to 68°N, 162°W to 159°W.",United States,,noaa,21.7,150
 n67w165,-165,67,-162,68,arctic,us,us_n67w168,Kivalina,"Coast and waters from 67°N to 68°N, 165°W to 162°W, including Kivalina.",United States: Alaska,,noaa,259.6,1328
 n67w168,-168,67,-165,68,arctic,us,us_n67w168,Off Point Hope,"Coast and waters from 67°N to 68°N, 168°W to 165°W.",United States,,noaa,14.1,3395
+n67w174,-174,67,-171,68,polar,ru,ru_n67w174,Off Enurmino,"Coast and waters from 67°N to 68°N, 174°W to 171°W.",Russia,,,113.6,3434
+n67w177,-177,67,-174,68,polar,ru,ru_n67w174,Chukchi Sea,"Coast and waters from 67°N to 68°N, 177°W to 174°W.",Russia,,,474.0,2101
 n68e012,12,68,15,69,popular,no,no_n67e012,Svolvær,"Coast and waters from 68°N to 69°N, 12°E to 15°E, including Svolvær.",Norway: Nordland,,,759.8,3686
 n68e015,15,68,18,69,popular,no,no_n68e015,Narvik,"Coast and waters from 68°N to 69°N, 15°E to 18°E, including Narvik and Harstad.",Norway: Nordland,,,1943.6,3330
+n68e033,33,68,36,69,polar,ru,ru_n68e033,Murmansk,"Coast and waters from 68°N to 69°N, 33°E to 36°E, including Murmansk.",Russia: Murmansk,,,10.1,150
+n68e036,36,68,39,69,polar,ru,ru_n69e036,Barents Sea,"Coast and waters from 68°N to 69°N, 36°E to 39°E.",Russia,,,194.8,1168
+n68e039,39,68,42,69,polar,ru,ru_n68e039,Barents Sea,"Coast and waters from 68°N to 69°N, 39°E to 42°E.",Russia,,,87.3,3203
+n68e042,42,68,45,69,polar,ru,ru_n68e042,Off Shoyna,"Coast and waters from 68°N to 69°N, 42°E to 45°E.",Russia,,,184.8,2845
+n68e045,45,68,48,69,polar,ru,ru_n68e042,Off Shoyna,"Coast and waters from 68°N to 69°N, 45°E to 48°E.",Russia,,,106.0,2673
+n68e048,48,68,51,69,polar,ru,ru_n68e048,Bugrino,"Coast and waters from 68°N to 69°N, 48°E to 51°E, including Bugrino.",Russia: Nenets,,,297.8,2931
+n68e051,51,68,54,69,polar,ru,ru_n68e048,Off Naryan Mar,"Coast and waters from 68°N to 69°N, 51°E to 54°E.",Russia,,,538.7,1909
+n68e054,54,68,57,69,polar,ru,ru_n69e054,Barents Sea,"Coast and waters from 68°N to 69°N, 54°E to 57°E.",Russia,,,339.7,2022
+n68e057,57,68,60,69,polar,ru,ru_n69e054,Off Varnek,"Coast and waters from 68°N to 69°N, 57°E to 60°E.",Russia,,,327.1,1333
+n68e060,60,68,63,69,polar,ru,ru_n70e060,Off Amderma,"Coast and waters from 68°N to 69°N, 60°E to 63°E.",Russia,,,62.0,308
+n68e066,66,68,69,69,polar,ru,ru_n68e066,Off Salekhard,"Coast and waters from 68°N to 69°N, 66°E to 69°E.",Russia,,,295.8,1393
+n68e069,69,68,72,69,polar,ru,ru_n68e066,Off Novy Port,"Coast and waters from 68°N to 69°N, 69°E to 72°E.",Russia,,,46.9,150
+n68e072,72,68,75,69,polar,ru,ru_n68e072,Off Novy Port,"Coast and waters from 68°N to 69°N, 72°E to 75°E.",Russia,,,263.8,1882
+n68e075,75,68,78,69,polar,ru,ru_n68e075,Off Nakhodka,"Coast and waters from 68°N to 69°N, 75°E to 78°E.",Russia,,,344.4,1220
+n68e078,78,68,81,69,polar,ru,ru_n68e075,Off Tazovsky,"Coast and waters from 68°N to 69°N, 78°E to 81°E.",Russia,,,23.3,150
+n68e159,159,68,162,69,polar,ru,ru_n68e159,Chersky,"Coast and waters from 68°N to 69°N, 159°E to 162°E, including Chersky.",Russia: Sakha (Yakutia),,,164.7,243
+n68e168,168,68,171,69,polar,ru,ru_n70e168,Off Pevek,"Coast and waters from 68°N to 69°N, 168°E to 171°E.",Russia,,,136.4,406
+n68e177,177,68,180,69,polar,ru,ru_n70e177,Chukchi Sea,"Coast and waters from 68°N to 69°N, 177°E to 180°E.",Russia,,,13.9,150
 n68w027,-27,68,-24,69,arctic,gl,gl_n69w024,Greenland Sea,"Coast and waters from 68°N to 69°N, 27°W to 24°W.",Greenland,,,124.1,2990
 n68w030,-30,68,-27,69,arctic,gl,gl_n67w033,Denmark Strait,"Coast and waters from 68°N to 69°N, 30°W to 27°W.",Greenland,,,323.9,1711
 n68w033,-33,68,-30,69,arctic,gl,gl_n67w033,North Atlantic Ocean,"Coast and waters from 68°N to 69°N, 33°W to 30°W.",Greenland,,,476.5,914
@@ -2625,11 +2700,30 @@ n68w135,-135,68,-132,69,arctic,ca,ca_n69w135,Inuvik,"Coast and waters from 68°N
 n68w138,-138,68,-135,69,arctic,ca,ca_n69w138,Off Fort McPherson,"Coast and waters from 68°N to 69°N, 138°W to 135°W.",Canada,,,200.0,426
 n68w165,-165,68,-162,69,arctic,us,us_n67w168,Off Kivalina,"Coast and waters from 68°N to 69°N, 165°W to 162°W.",United States,,noaa,43.6,150
 n68w168,-168,68,-165,69,arctic,us,us_n67w168,Point Hope,"Coast and waters from 68°N to 69°N, 168°W to 165°W, including Point Hope.",United States: Alaska,,noaa,245.2,2430
+n68w177,-177,68,-174,69,polar,ru,ru_n68w177,Chukchi Sea,"Coast and waters from 68°N to 69°N, 177°W to 174°W.",Russia,,,37.1,3257
+n68w180,-180,68,-177,69,polar,ru,ru_n68w177,Mys Shmidta,"Coast and waters from 68°N to 69°N, 180°W to 177°W, including Mys Shmidta.",Russia: Chukchi Autonomous Okrug,,,356.3,1802
 n69e015,15,69,18,70,popular,no,no_n68e015,Off Harstad,"Coast and waters from 69°N to 70°N, 15°E to 18°E.",Norway,,,576.4,3214
 n69e018,18,69,21,70,coasts,no,no_n70e021,Tromsø,"Coast and waters from 69°N to 70°N, 18°E to 21°E, including Tromsø and Finnsnes.",Norway: Troms,,,1300.9,2194
 n69e021,21,69,24,70,coasts,no,no_n70e021,Alta,"Coast and waters from 69°N to 70°N, 21°E to 24°E, including Alta.",Norway: Finnmark,,,208.5,332
 n69e027,27,69,30,70,coasts,no,no_n70e030,Off Vadsø,"Coast and waters from 69°N to 70°N, 27°E to 30°E.",Norway,,,160.5,244
 n69e030,30,69,33,70,coasts,ru,ru_n69e030,Kirkenes,"Coast and waters from 69°N to 70°N, 30°E to 33°E, including Kirkenes and Nikel.",Russia: Finnmark,,,538.6,1325
+n69e033,33,69,36,70,polar,ru,ru_n69e036,Severomorsk,"Coast and waters from 69°N to 70°N, 33°E to 36°E, including Severomorsk and Polyarnyy.",Russia: Murmansk,,,377.9,2609
+n69e036,36,69,39,70,polar,ru,ru_n69e036,Barents Sea,"Coast and waters from 69°N to 70°N, 36°E to 39°E.",Russia,,,33.9,3091
+n69e048,48,69,51,70,polar,ru,ru_n68e048,Off Bugrino,"Coast and waters from 69°N to 70°N, 48°E to 51°E.",Russia,,,203.8,2502
+n69e054,54,69,57,70,polar,ru,ru_n69e054,Off Rusanovo,"Coast and waters from 69°N to 70°N, 54°E to 57°E.",Russia,,,23.1,3126
+n69e057,57,69,60,70,polar,ru,ru_n69e054,Off Varnek,"Coast and waters from 69°N to 70°N, 57°E to 60°E.",Russia,,,182.2,3066
+n69e060,60,69,63,70,polar,ru,ru_n70e060,Amderma,"Coast and waters from 69°N to 70°N, 60°E to 63°E, including Amderma and Varnek.",Russia: Nenets,,,299.4,1304
+n69e063,63,69,66,70,polar,ru,ru_n72e066,Off Severnyy,"Coast and waters from 69°N to 70°N, 63°E to 66°E.",Russia,,,209.8,2045
+n69e066,66,69,69,70,polar,ru,ru_n72e066,Kara Sea,"Coast and waters from 69°N to 70°N, 66°E to 69°E.",Russia,,,317.5,1964
+n69e072,72,69,75,70,polar,ru,ru_n68e072,Off Novy Port,"Coast and waters from 69°N to 70°N, 72°E to 75°E.",Russia,,,279.0,1636
+n69e075,75,69,78,70,polar,ru,ru_n68e072,Off Nakhodka,"Coast and waters from 69°N to 70°N, 75°E to 78°E.",Russia,,,108.5,484
+n69e159,159,69,162,70,polar,ru,ru_n70e159,Mikhalkino,"Coast and waters from 69°N to 70°N, 159°E to 162°E, including Mikhalkino.",Russia: Koryak,,,498.4,1507
+n69e162,162,69,165,70,polar,ru,ru_n70e162,Ambarchik,"Coast and waters from 69°N to 70°N, 162°E to 165°E, including Ambarchik.",Russia: Sakha (Yakutia),,,149.2,1195
+n69e165,165,69,168,70,polar,ru,ru_n70e162,Off Bilibino,"Coast and waters from 69°N to 70°N, 165°E to 168°E.",Russia,,,177.2,1426
+n69e168,168,69,171,70,polar,ru,ru_n70e168,Pevek,"Coast and waters from 69°N to 70°N, 168°E to 171°E, including Pevek.",Russia: Chukchi Autonomous Okrug,,,428.3,2404
+n69e171,171,69,174,70,polar,ru,ru_n69e174,Off Pevek,"Coast and waters from 69°N to 70°N, 171°E to 174°E.",Russia,,,166.4,356
+n69e174,174,69,177,70,polar,ru,ru_n69e174,Chukchi Sea,"Coast and waters from 69°N to 70°N, 174°E to 177°E.",Russia,,,190.7,772
+n69e177,177,69,180,70,polar,ru,ru_n70e177,Chukchi Sea,"Coast and waters from 69°N to 70°N, 177°E to 180°E.",Russia,,,234.2,2167
 n69w024,-24,69,-21,70,arctic,gl,gl_n69w024,Off Ittoqqortoormiit,"Coast and waters from 69°N to 70°N, 24°W to 21°W.",Greenland,,,262.7,3016
 n69w027,-27,69,-24,70,arctic,gl,gl_n69w024,Greenland Sea,"Coast and waters from 69°N to 70°N, 27°W to 24°W.",Greenland,,,257.4,746
 n69w030,-30,69,-27,70,arctic,gl,gl_n70w027,Kangertittivaq,"Coast and waters from 69°N to 70°N, 30°W to 27°W.",Greenland,,,14.6,150
@@ -2668,6 +2762,24 @@ n70e021,21,70,24,71,coasts,no,no_n70e021,Hammerfest,"Coast and waters from 70°N
 n70e024,24,70,27,71,coasts,no,no_n71e024,Off Hammerfest,"Coast and waters from 70°N to 71°N, 24°E to 27°E.",Norway,,,863.2,1875
 n70e027,27,70,30,71,coasts,no,no_n70e030,Vadsø,"Coast and waters from 70°N to 71°N, 27°E to 30°E, including Vadsø.",Norway: Finnmark,,,790.7,1586
 n70e030,30,70,33,71,coasts,no,no_n70e030,Off Kirkenes,"Coast and waters from 70°N to 71°N, 30°E to 33°E.",Norway,,,185.2,2807
+n70e051,51,70,54,71,polar,ru,ru_n70e051,Off Krasino,"Coast and waters from 70°N to 71°N, 51°E to 54°E.",Russia,,,98.0,2989
+n70e054,54,70,57,71,polar,ru,ru_n69e054,Rusanovo,"Coast and waters from 70°N to 71°N, 54°E to 57°E, including Rusanovo and Krasino.",Russia: Arkhangel'sk,,,504.7,2550
+n70e057,57,70,60,71,polar,ru,ru_n69e054,Off Varnek,"Coast and waters from 70°N to 71°N, 57°E to 60°E.",Russia,,,318.0,2755
+n70e060,60,70,63,71,polar,ru,ru_n70e060,Off Amderma,"Coast and waters from 70°N to 71°N, 60°E to 63°E.",Russia,,,15.4,2962
+n70e066,66,70,69,71,polar,ru,ru_n72e066,Kara Sea,"Coast and waters from 70°N to 71°N, 66°E to 69°E.",Russia,,,337.5,1434
+n70e072,72,70,75,71,polar,ru,ru_n73e072,Gulf of Ob,"Coast and waters from 70°N to 71°N, 72°E to 75°E.",Russia,,,247.3,1608
+n70e075,75,70,78,71,polar,ru,ru_n70e075,Off Gyda,"Coast and waters from 70°N to 71°N, 75°E to 78°E.",Russia,,,5.3,150
+n70e078,78,70,81,71,polar,ru,ru_n71e081,Gyda,"Coast and waters from 70°N to 71°N, 78°E to 81°E, including Gyda.",Russia: Yamal-Nenets,,,97.6,160
+n70e081,81,70,84,71,polar,ru,ru_n71e081,Off Vorontsovo,"Coast and waters from 70°N to 71°N, 81°E to 84°E.",Russia,,,587.1,1176
+n70e129,129,70,132,71,polar,ru,ru_n71e129,Off Tiksi,"Coast and waters from 70°N to 71°N, 129°E to 132°E.",Russia,,,111.8,330
+n70e150,150,70,153,71,polar,ru,ru_n70e153,Off Logashkino,"Coast and waters from 70°N to 71°N, 150°E to 153°E.",Russia,,,80.0,235
+n70e153,153,70,156,71,polar,ru,ru_n70e153,Logashkino,"Coast and waters from 70°N to 71°N, 153°E to 156°E, including Logashkino.",Russia: Sakha (Yakutia),,,75.9,236
+n70e156,156,70,159,71,polar,ru,ru_n70e159,East Siberian Sea,"Coast and waters from 70°N to 71°N, 156°E to 159°E.",Russia,,,29.2,150
+n70e159,159,70,162,71,polar,ru,ru_n70e159,Off Mikhalkino,"Coast and waters from 70°N to 71°N, 159°E to 162°E.",Russia,,,214.4,2454
+n70e162,162,70,165,71,polar,ru,ru_n70e162,Off Ambarchik,"Coast and waters from 70°N to 71°N, 162°E to 165°E.",Russia,,,22.6,2978
+n70e168,168,70,171,71,polar,ru,ru_n70e168,Off Pevek,"Coast and waters from 70°N to 71°N, 168°E to 171°E.",Russia,,,57.0,2966
+n70e171,171,70,174,71,polar,ru,ru_n70e168,Off Pevek,"Coast and waters from 70°N to 71°N, 171°E to 174°E.",Russia,,,38.3,2954
+n70e177,177,70,180,71,polar,ru,ru_n70e177,Chukchi Sea,"Coast and waters from 70°N to 71°N, 177°E to 180°E.",Russia,,,75.1,2887
 n70w009,-9,70,-6,71,coasts,no,no_n70w009,Norwegian Sea,"Coast and waters from 70°N to 71°N, 9°W to 6°W.",Norway,,,59.8,2989
 n70w012,-12,70,-9,71,coasts,no,no_n70w009,Greenland Sea,"Coast and waters from 70°N to 71°N, 12°W to 9°W.",Norway,,,16.2,2969
 n70w024,-24,70,-21,71,arctic,gl,gl_n70w024,Ittoqqortoormiit,"Coast and waters from 70°N to 71°N, 24°W to 21°W, including Ittoqqortoormiit.",Greenland: Kommuneqarfik Sermersooq,,,479.2,2110
@@ -2703,9 +2815,29 @@ n70w156,-156,70,-153,71,arctic,us,us_n71w156,Off Utqiaġvik,"Coast and waters fr
 n70w159,-159,70,-156,71,arctic,us,us_n71w156,Atqasuk,"Coast and waters from 70°N to 71°N, 159°W to 156°W, including Atqasuk.",United States: Alaska,,noaa,110.6,354
 n70w162,-162,70,-159,71,arctic,us,us_n70w165,Wainwright,"Coast and waters from 70°N to 71°N, 162°W to 159°W, including Wainwright.",United States: Alaska,,noaa,536.7,2098
 n70w165,-165,70,-162,71,arctic,us,us_n70w165,Chukchi Sea,"Coast and waters from 70°N to 71°N, 165°W to 162°W.",United States,,noaa,125.5,3019
+n70w180,-180,70,-177,71,polar,ru,ru_n70w180,Zvëzdnyj,"Coast and waters from 70°N to 71°N, 180°W to 177°W, including Zvëzdnyj.",Russia: Chukchi Autonomous Okrug,,,61.1,2966
 n71e021,21,71,24,72,coasts,no,no_n70e021,Off Hammerfest,"Coast and waters from 71°N to 72°N, 21°E to 24°E.",Norway,,,7.4,2818
 n71e024,24,71,27,72,coasts,no,no_n71e024,Off Hammerfest,"Coast and waters from 71°N to 72°N, 24°E to 27°E.",Norway,,,183.6,2933
 n71e027,27,71,30,72,coasts,no,no_n71e024,Off Vadsø,"Coast and waters from 71°N to 72°N, 27°E to 30°E.",Norway,,,86.5,2856
+n71e051,51,71,54,72,polar,ru,ru_n70e051,Off Krasino,"Coast and waters from 71°N to 72°N, 51°E to 54°E.",Russia,,,641.1,1956
+n71e054,54,71,57,72,polar,ru,ru_n70e051,Off Rusanovo,"Coast and waters from 71°N to 72°N, 54°E to 57°E.",Russia,,,185.2,1256
+n71e066,66,71,69,72,polar,ru,ru_n72e066,Kara Sea,"Coast and waters from 71°N to 72°N, 66°E to 69°E.",Russia,,,176.0,1770
+n71e069,69,71,72,72,polar,ru,ru_n73e072,Gulf of Ob,"Coast and waters from 71°N to 72°N, 69°E to 72°E.",Russia,,,30.5,150
+n71e072,72,71,75,72,polar,ru,ru_n73e072,Gulf of Ob,"Coast and waters from 71°N to 72°N, 72°E to 75°E.",Russia,,,254.2,1440
+n71e075,75,71,78,72,polar,ru,ru_n73e075,Off Gyda,"Coast and waters from 71°N to 72°N, 75°E to 78°E.",Russia,,,434.9,1565
+n71e078,78,71,81,72,polar,ru,ru_n71e081,Off Gyda,"Coast and waters from 71°N to 72°N, 78°E to 81°E.",Russia,,,114.8,249
+n71e081,81,71,84,72,polar,ru,ru_n71e081,Vorontsovo,"Coast and waters from 71°N to 72°N, 81°E to 84°E, including Vorontsovo.",Russia: Taymyr,,,359.4,1316
+n71e126,126,71,129,72,polar,ru,ru_n71e129,Tiksi,"Coast and waters from 71°N to 72°N, 126°E to 129°E, including Tiksi.",Russia: Sakha (Yakutia),,,60.0,152
+n71e129,129,71,132,72,polar,ru,ru_n71e129,Off Tiksi,"Coast and waters from 71°N to 72°N, 129°E to 132°E.",Russia,,,241.5,2659
+n71e132,132,71,135,72,polar,ru,ru_n71e132,Off Nizhneyansk,"Coast and waters from 71°N to 72°N, 132°E to 135°E.",Russia,,,311.0,1607
+n71e135,135,71,138,72,polar,ru,ru_n73e138,Nizhneyansk,"Coast and waters from 71°N to 72°N, 135°E to 138°E, including Nizhneyansk.",Russia: Sakha (Yakutia),,,359.1,1762
+n71e138,138,71,141,72,polar,ru,ru_n73e138,Gulf of Yana,"Coast and waters from 71°N to 72°N, 138°E to 141°E.",Russia,,,280.1,1081
+n71e144,144,71,147,72,polar,ru,ru_n72e144,Off Chokurdakh,"Coast and waters from 71°N to 72°N, 144°E to 147°E.",Russia,,,211.9,464
+n71e147,147,71,150,72,polar,ru,ru_n71e150,Off Chokurdakh,"Coast and waters from 71°N to 72°N, 147°E to 150°E.",Russia,,,164.9,334
+n71e150,150,71,153,72,polar,ru,ru_n71e150,Off Logashkino,"Coast and waters from 71°N to 72°N, 150°E to 153°E.",Russia,,,233.5,2367
+n71e153,153,71,156,72,polar,ru,ru_n71e153,Off Logashkino,"Coast and waters from 71°N to 72°N, 153°E to 156°E.",Russia,,,59.8,2816
+n71e156,156,71,159,72,polar,ru,ru_n71e153,East Siberian Sea,"Coast and waters from 71°N to 72°N, 156°E to 159°E.",Russia,,,85.3,2751
+n71e177,177,71,180,72,polar,ru,ru_n70e177,East Siberian Sea,"Coast and waters from 71°N to 72°N, 177°E to 180°E.",Russia,,,86.4,2464
 n71w009,-9,71,-6,72,coasts,no,no_n70w009,Greenland Sea,"Coast and waters from 71°N to 72°N, 9°W to 6°W.",Norway,,,58.7,2809
 n71w024,-24,71,-21,72,arctic,gl,gl_n70w024,Off Ittoqqortoormiit,"Coast and waters from 71°N to 72°N, 24°W to 21°W.",Greenland,,,485.5,1677
 n71w027,-27,71,-24,72,arctic,gl,gl_n70w027,Kangertittivaq,"Coast and waters from 71°N to 72°N, 27°W to 24°W.",Greenland,,,380.3,926
@@ -2732,6 +2864,28 @@ n71w123,-123,71,-120,72,arctic,ca,ca_n71w126,Amundsen Gulf,"Coast and waters fro
 n71w126,-126,71,-123,72,arctic,ca,ca_n71w126,Amundsen Gulf,"Coast and waters from 71°N to 72°N, 126°W to 123°W.",Canada,,,193.4,2169
 n71w156,-156,71,-153,72,arctic,us,us_n71w156,Off Utqiaġvik,"Coast and waters from 71°N to 72°N, 156°W to 153°W.",United States,,noaa,136.2,2834
 n71w159,-159,71,-156,72,arctic,us,us_n71w156,Utqiaġvik,"Coast and waters from 71°N to 72°N, 159°W to 156°W, including Utqiaġvik.",United States: Alaska,,noaa,115.5,2635
+n71w177,-177,71,-174,72,polar,ru,ru_n70w180,Arctic Ocean,"Coast and waters from 71°N to 72°N, 177°W to 174°W.",Russia,,,22.9,2833
+n71w180,-180,71,-177,72,polar,ru,ru_n70w180,Off Zvëzdnyj,"Coast and waters from 71°N to 72°N, 180°W to 177°W.",Russia,,,180.3,1870
+n72e051,51,72,54,73,polar,ru,ru_n70e051,Off Krasino,"Coast and waters from 72°N to 73°N, 51°E to 54°E.",Russia,,,328.6,1754
+n72e054,54,72,57,73,polar,ru,ru_n75e054,Off Matočkin Šar,"Coast and waters from 72°N to 73°N, 54°E to 57°E.",Russia,,,266.2,1480
+n72e066,66,72,69,73,polar,ru,ru_n72e066,Kara Sea,"Coast and waters from 72°N to 73°N, 66°E to 69°E.",Russia,,,81.5,2632
+n72e069,69,72,72,73,polar,ru,ru_n73e072,Kara Sea,"Coast and waters from 72°N to 73°N, 69°E to 72°E.",Russia,,,163.8,477
+n72e072,72,72,75,73,polar,ru,ru_n73e072,Gulf of Ob,"Coast and waters from 72°N to 73°N, 72°E to 75°E.",Russia,,,216.9,2282
+n72e075,75,72,78,73,polar,ru,ru_n73e075,Off Gyda,"Coast and waters from 72°N to 73°N, 75°E to 78°E.",Russia,,,392.9,2384
+n72e078,78,72,81,73,polar,ru,ru_n74e081,Off Dikson,"Coast and waters from 72°N to 73°N, 78°E to 81°E.",Russia,,,375.0,1990
+n72e081,81,72,84,73,polar,ru,ru_n71e081,Off Vorontsovo,"Coast and waters from 72°N to 73°N, 81°E to 84°E.",Russia,,,85.5,478
+n72e105,105,72,108,73,polar,ru,ru_n73e108,Off Starorybnoye,"Coast and waters from 72°N to 73°N, 105°E to 108°E.",Russia,,,159.0,293
+n72e111,111,72,114,73,polar,ru,ru_n72e111,Off Khorgo,"Coast and waters from 72°N to 73°N, 111°E to 114°E.",Russia,,,132.1,174
+n72e114,114,72,117,73,polar,ru,ru_n72e114,Off Saskylakh,"Coast and waters from 72°N to 73°N, 114°E to 117°E.",Russia,,,7.3,150
+n72e117,117,72,120,73,polar,ru,ru_n73e117,Ust-Olenyok,"Coast and waters from 72°N to 73°N, 117°E to 120°E, including Ust-Olenyok.",Russia: Sakha (Yakutia),,,27.3,150
+n72e120,120,72,123,73,polar,ru,ru_n73e120,Off Ust-Olenyok,"Coast and waters from 72°N to 73°N, 120°E to 123°E.",Russia,,,219.7,378
+n72e123,123,72,126,73,polar,ru,ru_n73e120,Off Sagastyr,"Coast and waters from 72°N to 73°N, 123°E to 126°E.",Russia,,,17.4,150
+n72e126,126,72,129,73,polar,ru,ru_n71e129,Trofimovsk,"Coast and waters from 72°N to 73°N, 126°E to 129°E, including Trofimovsk.",Russia: Sakha (Yakutia),,,415.9,739
+n72e129,129,72,132,73,polar,ru,ru_n71e129,Off Tiksi,"Coast and waters from 72°N to 73°N, 129°E to 132°E.",Russia,,,189.9,2654
+n72e138,138,72,141,73,polar,ru,ru_n73e138,Gulf of Yana,"Coast and waters from 72°N to 73°N, 138°E to 141°E.",Russia,,,243.3,2214
+n72e141,141,72,144,73,polar,ru,ru_n74e141,Off Shalaurova,"Coast and waters from 72°N to 73°N, 141°E to 144°E.",Russia,,,120.3,847
+n72e144,144,72,147,73,polar,ru,ru_n72e144,Off Shalaurova,"Coast and waters from 72°N to 73°N, 144°E to 147°E.",Russia,,,522.6,2183
+n72e147,147,72,150,73,polar,ru,ru_n72e144,Off Chokurdakh,"Coast and waters from 72°N to 73°N, 147°E to 150°E.",Russia,,,118.7,2111
 n72w024,-24,72,-21,73,arctic,gl,gl_n70w024,Greenland Sea,"Coast and waters from 72°N to 73°N, 24°W to 21°W.",Greenland,,,542.3,2104
 n72w027,-27,72,-24,73,arctic,gl,gl_n70w024,Greenland Sea,"Coast and waters from 72°N to 73°N, 27°W to 24°W.",Greenland,,,616.3,1182
 n72w030,-30,72,-27,73,arctic,gl,gl_n70w027,Greenland coast,"Coast and waters from 72°N to 73°N, 30°W to 27°W.",Greenland,,,99.8,150
@@ -2755,6 +2909,28 @@ n72w117,-117,72,-114,73,arctic,ca,ca_n73w114,Off Holman,"Coast and waters from 7
 n72w120,-120,72,-117,73,arctic,ca,ca_n72w120,Off Holman,"Coast and waters from 72°N to 73°N, 120°W to 117°W.",Canada,,,285.8,1203
 n72w123,-123,72,-120,73,arctic,ca,ca_n72w120,Prince of Wales Strait,"Coast and waters from 72°N to 73°N, 123°W to 120°W.",Canada,,,47.3,150
 n72w126,-126,72,-123,73,arctic,ca,ca_n71w126,Beaufort Sea,"Coast and waters from 72°N to 73°N, 126°W to 123°W.",Canada,,,176.8,863
+n73e051,51,73,54,74,polar,ru,ru_n70e051,Barents Sea,"Coast and waters from 73°N to 74°N, 51°E to 54°E.",Russia,,,107.0,2431
+n73e054,54,73,57,74,polar,ru,ru_n75e054,Matočkin Šar,"Coast and waters from 73°N to 74°N, 54°E to 57°E, including Matočkin Šar.",Russia: Arkhangel'sk,,,566.8,1001
+n73e057,57,73,60,74,polar,ru,ru_n73e057,Off Matočkin Šar,"Coast and waters from 73°N to 74°N, 57°E to 60°E.",Russia,,,166.5,2424
+n73e069,69,73,72,74,polar,ru,ru_n73e072,Kara Sea,"Coast and waters from 73°N to 74°N, 69°E to 72°E.",Russia,,,308.9,2384
+n73e072,72,73,75,74,polar,ru,ru_n73e072,Kara Sea,"Coast and waters from 73°N to 74°N, 72°E to 75°E.",Russia,,,59.9,2522
+n73e075,75,73,78,74,polar,ru,ru_n73e075,Kara Sea,"Coast and waters from 73°N to 74°N, 75°E to 78°E.",Russia,,,187.7,2637
+n73e078,78,73,81,74,polar,ru,ru_n74e081,Dikson,"Coast and waters from 73°N to 74°N, 78°E to 81°E, including Dikson.",Russia: Taymyr,,,157.7,2426
+n73e081,81,73,84,74,polar,ru,ru_n74e081,Off Dikson,"Coast and waters from 73°N to 74°N, 81°E to 84°E.",Russia,,,100.5,976
+n73e084,84,73,87,74,polar,ru,ru_n74e084,Off Mikhaylova,"Coast and waters from 73°N to 74°N, 84°E to 87°E.",Russia,,,400.8,1041
+n73e087,87,73,90,74,polar,ru,ru_n74e084,Kara Sea,"Coast and waters from 73°N to 74°N, 87°E to 90°E.",Russia,,,103.9,203
+n73e105,105,73,108,74,polar,ru,ru_n73e108,Off Starorybnoye,"Coast and waters from 73°N to 74°N, 105°E to 108°E.",Russia,,,210.3,781
+n73e108,108,73,111,74,polar,ru,ru_n73e108,Off Nordvik,"Coast and waters from 73°N to 74°N, 108°E to 111°E.",Russia,,,356.4,1317
+n73e111,111,73,114,74,polar,ru,ru_n74e114,Khorgo,"Coast and waters from 73°N to 74°N, 111°E to 114°E, including Khorgo.",Russia: Sakha (Yakutia),,,337.0,1113
+n73e114,114,73,117,74,polar,ru,ru_n74e114,Off Khorgo,"Coast and waters from 73°N to 74°N, 114°E to 117°E.",Russia,,,104.8,989
+n73e117,117,73,120,74,polar,ru,ru_n73e117,Off Ust-Olenyok,"Coast and waters from 73°N to 74°N, 117°E to 120°E.",Russia,,,215.5,1857
+n73e120,120,73,123,74,polar,ru,ru_n73e120,Off Ust-Olenyok,"Coast and waters from 73°N to 74°N, 120°E to 123°E.",Russia,,,43.5,2537
+n73e123,123,73,126,74,polar,ru,ru_n73e126,Off Sagastyr,"Coast and waters from 73°N to 74°N, 123°E to 126°E.",Russia,,,437.3,1565
+n73e126,126,73,129,74,polar,ru,ru_n73e126,Sagastyr,"Coast and waters from 73°N to 74°N, 126°E to 129°E, including Sagastyr.",Russia: Sakha (Yakutia),,,336.3,1849
+n73e129,129,73,132,74,polar,ru,ru_n71e129,Off Tiksi,"Coast and waters from 73°N to 74°N, 129°E to 132°E.",Russia,,,22.1,2507
+n73e135,135,73,138,74,polar,ru,ru_n73e135,Gulf of Yana,"Coast and waters from 73°N to 74°N, 135°E to 138°E.",Russia,,,31.8,2528
+n73e138,138,73,141,74,polar,ru,ru_n73e138,Off Zemlya Bunge,"Coast and waters from 73°N to 74°N, 138°E to 141°E.",Russia,,,152.6,2477
+n73e141,141,73,144,74,polar,ru,ru_n74e141,Shalaurova,"Coast and waters from 73°N to 74°N, 141°E to 144°E, including Shalaurova.",Russia: Sakha (Yakutia),,,225.2,1606
 n73w021,-21,73,-18,74,arctic,gl,gl_n73w021,Greenland Sea,"Coast and waters from 73°N to 74°N, 21°W to 18°W.",Greenland,,,101.0,2407
 n73w024,-24,73,-21,74,arctic,gl,gl_n73w021,Greenland Sea,"Coast and waters from 73°N to 74°N, 24°W to 21°W.",Greenland,,,574.1,1494
 n73w027,-27,73,-24,74,arctic,gl,gl_n73w027,Greenland Sea,"Coast and waters from 73°N to 74°N, 27°W to 24°W.",Greenland,,,638.8,1157
@@ -2776,6 +2952,337 @@ n73w114,-114,73,-111,74,arctic,ca,ca_n73w114,Viscount Melville Sound,"Coast and 
 n73w117,-117,73,-114,74,arctic,ca,ca_n73w117,Viscount Melville Sound,"Coast and waters from 73°N to 74°N, 117°W to 114°W.",Canada,,,266.5,1560
 n73w120,-120,73,-117,74,arctic,ca,ca_n73w117,Prince of Wales Strait,"Coast and waters from 73°N to 74°N, 120°W to 117°W.",Canada,,,27.3,150
 n73w126,-126,73,-123,74,arctic,ca,ca_n71w126,Beaufort Sea,"Coast and waters from 73°N to 74°N, 126°W to 123°W.",Canada,,,150.7,1578
+n74e018,18,74,21,75,polar,no,no_n74e018,Norwegian Sea,"Coast and waters from 74°N to 75°N, 18°E to 21°E.",Norway,,,55.8,2383
+n74e054,54,74,57,75,polar,ru,ru_n75e054,Off Matočkin Šar,"Coast and waters from 74°N to 75°N, 54°E to 57°E.",Russia,,,394.2,1755
+n74e057,57,74,60,75,polar,ru,ru_n73e057,Off Matočkin Šar,"Coast and waters from 74°N to 75°N, 57°E to 60°E.",Russia,,,371.2,1147
+n74e060,60,74,63,75,polar,ru,ru_n73e057,Kara Sea,"Coast and waters from 74°N to 75°N, 60°E to 63°E.",Russia,,,73.8,2363
+n74e078,78,74,81,75,polar,ru,ru_n74e081,Off Dikson,"Coast and waters from 74°N to 75°N, 78°E to 81°E.",Russia,,,57.8,2409
+n74e081,81,74,84,75,polar,ru,ru_n74e081,Off Dikson,"Coast and waters from 74°N to 75°N, 81°E to 84°E.",Russia,,,112.4,2427
+n74e084,84,74,87,75,polar,ru,ru_n74e084,Off Mikhaylova,"Coast and waters from 74°N to 75°N, 84°E to 87°E.",Russia,,,668.3,2635
+n74e087,87,74,90,75,polar,ru,ru_n76e087,Off Mikhaylova,"Coast and waters from 74°N to 75°N, 87°E to 90°E.",Russia,,,144.1,208
+n74e108,108,74,111,75,polar,ru,ru_n73e108,Off Nordvik,"Coast and waters from 74°N to 75°N, 108°E to 111°E.",Russia,,,148.3,622
+n74e111,111,74,114,75,polar,ru,ru_n74e114,Nordvik,"Coast and waters from 74°N to 75°N, 111°E to 114°E, including Nordvik.",Russia: Taymyr,,,300.2,1929
+n74e114,114,74,117,75,polar,ru,ru_n74e114,Off Khorgo,"Coast and waters from 74°N to 75°N, 114°E to 117°E.",Russia,,,28.0,2385
+n74e135,135,74,138,75,polar,ru,ru_n73e135,Gulf of Yana,"Coast and waters from 74°N to 75°N, 135°E to 138°E.",Russia,,,98.4,2390
+n74e138,138,74,141,75,polar,ru,ru_n74e141,Off Zemlya Bunge,"Coast and waters from 74°N to 75°N, 138°E to 141°E.",Russia,,,197.3,1961
+n74e141,141,74,144,75,polar,ru,ru_n74e141,Zemlya Bunge,"Coast and waters from 74°N to 75°N, 141°E to 144°E, including Zemlya Bunge.",Russia: Sakha (Yakutia),,,160.0,2336
+n74e147,147,74,150,75,polar,ru,ru_n74e150,East Siberian Sea,"Coast and waters from 74°N to 75°N, 147°E to 150°E.",Russia,,,96.9,2097
+n74e150,150,74,153,75,polar,ru,ru_n74e150,East Siberian Sea,"Coast and waters from 74°N to 75°N, 150°E to 153°E.",Russia,,,31.7,2331
+n74w018,-18,74,-15,75,polar,gl,gl_n74w018,Greenland Sea,"Coast and waters from 74°N to 75°N, 18°W to 15°W.",Greenland,,,17.2,2382
+n74w021,-21,74,-18,75,polar,gl,gl_n74w021,Greenland Sea,"Coast and waters from 74°N to 75°N, 21°W to 18°W.",Greenland,,,515.3,2065
+n74w024,-24,74,-21,75,polar,gl,gl_n74w021,Greenland Sea,"Coast and waters from 74°N to 75°N, 24°W to 21°W.",Greenland,,,305.8,534
+n74w057,-57,74,-54,75,polar,gl,gl_n74w060,Off Tasiusaq,"Coast and waters from 74°N to 75°N, 57°W to 54°W.",Greenland,,,320.8,649
+n74w060,-60,74,-57,75,polar,gl,gl_n74w060,Kullorsuaq,"Coast and waters from 74°N to 75°N, 60°W to 57°W, including Kullorsuaq and Nuussuaq.",Greenland: Qaasuitsup Kommunia,,,118.6,2436
+n74w081,-81,74,-78,75,polar,ca,ca_n74w081,Off Pond Inlet,"Coast and waters from 74°N to 75°N, 81°W to 78°W.",Canada,,,168.3,2202
+n74w084,-84,74,-81,75,polar,ca,ca_n74w084,Off Grise Fiord,"Coast and waters from 74°N to 75°N, 84°W to 81°W.",Canada,,,184.3,1545
+n74w087,-87,74,-84,75,polar,ca,ca_n74w084,Off Arctic Bay,"Coast and waters from 74°N to 75°N, 87°W to 84°W.",Canada,,,234.9,1487
+n74w090,-90,74,-87,75,polar,ca,ca_n74w093,The North Western Passages,"Coast and waters from 74°N to 75°N, 90°W to 87°W.",Canada,,,271.4,1649
+n74w093,-93,74,-90,75,polar,ca,ca_n74w093,The North Western Passages,"Coast and waters from 74°N to 75°N, 93°W to 90°W.",Canada,,,275.5,2081
+n74w096,-96,74,-93,75,polar,ca,ca_n74w099,Resolute,"Coast and waters from 74°N to 75°N, 96°W to 93°W, including Resolute.",Canada: Nunavut,,,314.8,1868
+n74w099,-99,74,-96,75,polar,ca,ca_n74w099,Off Resolute,"Coast and waters from 74°N to 75°N, 99°W to 96°W.",Canada,,,173.3,2428
+n74w102,-102,74,-99,75,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 74°N to 75°N, 102°W to 99°W.",Canada,,,29.1,2392
+n74w108,-108,74,-105,75,polar,ca,ca_n74w108,Viscount Melville Sound,"Coast and waters from 74°N to 75°N, 108°W to 105°W.",Canada,,,44.8,2374
+n74w111,-111,74,-108,75,polar,ca,ca_n74w111,Viscount Melville Sound,"Coast and waters from 74°N to 75°N, 111°W to 108°W.",Canada,,,139.0,2228
+n74w114,-114,74,-111,75,polar,ca,ca_n74w111,Viscount Melville Sound,"Coast and waters from 74°N to 75°N, 114°W to 111°W.",Canada,,,179.8,1425
+n74w117,-117,74,-114,75,polar,ca,ca_n74w117,M'Clure Strait,"Coast and waters from 74°N to 75°N, 117°W to 114°W.",Canada,,,86.1,2373
+n74w120,-120,74,-117,75,polar,ca,ca_n74w120,M'Clure Strait,"Coast and waters from 74°N to 75°N, 120°W to 117°W.",Canada,,,199.7,2093
+n74w123,-123,74,-120,75,polar,ca,ca_n75w123,M'Clure Strait,"Coast and waters from 74°N to 75°N, 123°W to 120°W.",Canada,,,104.9,1419
+n74w126,-126,74,-123,75,polar,ca,ca_n75w123,Beaufort Sea,"Coast and waters from 74°N to 75°N, 126°W to 123°W.",Canada,,,108.5,1990
+n75e054,54,75,57,76,polar,ru,ru_n75e054,Barents Sea,"Coast and waters from 75°N to 76°N, 54°E to 57°E.",Russia,,,135.6,2209
+n75e057,57,75,60,76,polar,ru,ru_n75e054,Barents Sea,"Coast and waters from 75°N to 76°N, 57°E to 60°E.",Russia,,,204.5,873
+n75e060,60,75,63,76,polar,ru,ru_n76e060,Kara Sea,"Coast and waters from 75°N to 76°N, 60°E to 63°E.",Russia,,,179.4,819
+n75e063,63,75,66,76,polar,ru,ru_n76e060,Kara Sea,"Coast and waters from 75°N to 76°N, 63°E to 66°E.",Russia,,,114.4,1803
+n75e066,66,75,69,76,polar,ru,ru_n75e066,Kara Sea,"Coast and waters from 75°N to 76°N, 66°E to 69°E.",Russia,,,14.1,2226
+n75e081,81,75,84,76,polar,ru,ru_n75e081,Kara Sea,"Coast and waters from 75°N to 76°N, 81°E to 84°E.",Russia,,,284.4,2406
+n75e084,84,75,87,76,polar,ru,ru_n75e081,Mikhaylova,"Coast and waters from 75°N to 76°N, 84°E to 87°E, including Mikhaylova.",Russia: Taymyr,,,12.6,2229
+n75e087,87,75,90,76,polar,ru,ru_n76e087,Off Mikhaylova,"Coast and waters from 75°N to 76°N, 87°E to 90°E.",Russia,,,206.0,1810
+n75e090,90,75,93,76,polar,ru,ru_n75e090,Kara Sea,"Coast and waters from 75°N to 76°N, 90°E to 93°E.",Russia,,,146.9,850
+n75e093,93,75,96,76,polar,ru,ru_n75e090,Kara Sea,"Coast and waters from 75°N to 76°N, 93°E to 96°E.",Russia,,,138.9,219
+n75e096,96,75,99,76,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 75°N to 76°N, 96°E to 99°E.",Russia,,,110.7,170
+n75e099,99,75,102,76,polar,ru,ru_n75e099,Kara Sea,"Coast and waters from 75°N to 76°N, 99°E to 102°E.",Russia,,,57.5,150
+n75e111,111,75,114,76,polar,ru,ru_n74e114,Off Nordvik,"Coast and waters from 75°N to 76°N, 111°E to 114°E.",Russia,,,322.2,766
+n75e135,135,75,138,76,polar,ru,ru_n73e135,Laptev Sea,"Coast and waters from 75°N to 76°N, 135°E to 138°E.",Russia,,,344.6,1910
+n75e138,138,75,141,76,polar,ru,ru_n76e141,Off Zemlya Bunge,"Coast and waters from 75°N to 76°N, 138°E to 141°E.",Russia,,,118.8,337
+n75e141,141,75,144,76,polar,ru,ru_n76e141,Off Zemlya Bunge,"Coast and waters from 75°N to 76°N, 141°E to 144°E.",Russia,,,348.6,851
+n75e144,144,75,147,76,polar,ru,ru_n75e144,East Siberian Sea,"Coast and waters from 75°N to 76°N, 144°E to 147°E.",Russia,,,264.4,1874
+n75e147,147,75,150,76,polar,ru,ru_n75e144,East Siberian Sea,"Coast and waters from 75°N to 76°N, 147°E to 150°E.",Russia,,,141.7,1650
+n75e150,150,75,153,76,polar,ru,ru_n74e150,East Siberian Sea,"Coast and waters from 75°N to 76°N, 150°E to 153°E.",Russia,,,69.3,2199
+n75w018,-18,75,-15,76,polar,gl,gl_n74w018,Greenland Sea,"Coast and waters from 75°N to 76°N, 18°W to 15°W.",Greenland,,,85.5,2249
+n75w021,-21,75,-18,76,polar,gl,gl_n74w021,Greenland Sea,"Coast and waters from 75°N to 76°N, 21°W to 18°W.",Greenland,,,453.2,1657
+n75w024,-24,75,-21,76,polar,gl,gl_n74w021,Greenland Sea,"Coast and waters from 75°N to 76°N, 24°W to 21°W.",Greenland,,,326.6,471
+n75w060,-60,75,-57,76,polar,gl,gl_n75w063,Off Kullorsuaq,"Coast and waters from 75°N to 76°N, 60°W to 57°W.",Greenland,,,270.4,1330
+n75w063,-63,75,-60,76,polar,gl,gl_n75w063,Melville Bay,"Coast and waters from 75°N to 76°N, 63°W to 60°W.",Greenland,,,9.5,2227
+n75w069,-69,75,-66,76,polar,gl,gl_n75w069,Off Savissivik,"Coast and waters from 75°N to 76°N, 69°W to 66°W.",Greenland,,,36.5,2241
+n75w081,-81,75,-78,76,polar,ca,ca_n74w081,Baffin Bay,"Coast and waters from 75°N to 76°N, 81°W to 78°W.",Canada,,,258.9,1901
+n75w084,-84,75,-81,76,polar,ca,ca_n76w084,Off Grise Fiord,"Coast and waters from 75°N to 76°N, 84°W to 81°W.",Canada,,,123.3,601
+n75w087,-87,75,-84,76,polar,ca,ca_n76w084,Jones Sound,"Coast and waters from 75°N to 76°N, 87°W to 84°W.",Canada,,,192.0,1156
+n75w090,-90,75,-87,76,polar,ca,ca_n74w093,Jones Sound,"Coast and waters from 75°N to 76°N, 90°W to 87°W.",Canada,,,287.7,1129
+n75w093,-93,75,-90,76,polar,ca,ca_n74w093,The North Western Passages,"Coast and waters from 75°N to 76°N, 93°W to 90°W.",Canada,,,248.7,849
+n75w096,-96,75,-93,76,polar,ca,ca_n74w099,Off Resolute,"Coast and waters from 75°N to 76°N, 96°W to 93°W.",Canada,,,279.9,1493
+n75w099,-99,75,-96,76,polar,ca,ca_n74w099,Off Resolute,"Coast and waters from 75°N to 76°N, 99°W to 96°W.",Canada,,,581.9,1743
+n75w102,-102,75,-99,76,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 75°N to 76°N, 102°W to 99°W.",Canada,,,542.2,1480
+n75w105,-105,75,-102,76,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 75°N to 76°N, 105°W to 102°W.",Canada,,,436.8,2117
+n75w108,-108,75,-105,76,polar,ca,ca_n74w108,The North Western Passages,"Coast and waters from 75°N to 76°N, 108°W to 105°W.",Canada,,,323.0,981
+n75w111,-111,75,-108,76,polar,ca,ca_n74w108,The North Western Passages,"Coast and waters from 75°N to 76°N, 111°W to 108°W.",Canada,,,216.5,832
+n75w114,-114,75,-111,76,polar,ca,ca_n74w117,Liddon Gulf,"Coast and waters from 75°N to 76°N, 114°W to 111°W.",Canada,,,434.5,997
+n75w117,-117,75,-114,76,polar,ca,ca_n74w117,The North Western Passages,"Coast and waters from 75°N to 76°N, 117°W to 114°W.",Canada,,,495.7,1023
+n75w120,-120,75,-117,76,polar,ca,ca_n74w120,M'Clure Strait,"Coast and waters from 75°N to 76°N, 120°W to 117°W.",Canada,,,279.5,2017
+n75w123,-123,75,-120,76,polar,ca,ca_n75w123,M'Clure Strait,"Coast and waters from 75°N to 76°N, 123°W to 120°W.",Canada,,,173.5,2294
+n76e015,15,76,18,77,polar,no,no_n76e015,Off Longyearbyen,"Coast and waters from 76°N to 77°N, 15°E to 18°E.",Norway,,,169.0,1937
+n76e024,24,76,27,77,polar,no,no_n76e024,Barents Sea,"Coast and waters from 76°N to 77°N, 24°E to 27°E.",Norway,,,73.3,2133
+n76e060,60,76,63,77,polar,ru,ru_n76e060,Barents Sea,"Coast and waters from 76°N to 77°N, 60°E to 63°E.",Russia,,,185.8,1866
+n76e063,63,76,66,77,polar,ru,ru_n75e066,Barents Sea,"Coast and waters from 76°N to 77°N, 63°E to 66°E.",Russia,,,142.7,1359
+n76e066,66,76,69,77,polar,ru,ru_n75e066,Kara Sea,"Coast and waters from 76°N to 77°N, 66°E to 69°E.",Russia,,,229.9,873
+n76e069,69,76,72,77,polar,ru,ru_n76e069,Kara Sea,"Coast and waters from 76°N to 77°N, 69°E to 72°E.",Russia,,,2.3,2071
+n76e087,87,76,90,77,polar,ru,ru_n76e087,Off Mikhaylova,"Coast and waters from 76°N to 77°N, 87°E to 90°E.",Russia,,,8.0,2075
+n76e090,90,76,93,77,polar,ru,ru_n76e087,Kara Sea,"Coast and waters from 76°N to 77°N, 90°E to 93°E.",Russia,,,9.3,2075
+n76e093,93,76,96,77,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 76°N to 77°N, 93°E to 96°E.",Russia,,,442.5,2223
+n76e096,96,76,99,77,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 76°N to 77°N, 96°E to 99°E.",Russia,,,503.4,2318
+n76e099,99,76,102,77,polar,ru,ru_n77e099,Kara Sea,"Coast and waters from 76°N to 77°N, 99°E to 102°E.",Russia,,,321.6,1174
+n76e102,102,76,105,77,polar,ru,ru_n76e102,Off Chelyuskin,"Coast and waters from 76°N to 77°N, 102°E to 105°E.",Russia,,,15.7,150
+n76e105,105,76,108,77,polar,ru,ru_n77e105,Off Chelyuskin,"Coast and waters from 76°N to 77°N, 105°E to 108°E.",Russia,,,182.2,538
+n76e108,108,76,111,77,polar,ru,ru_n77e105,Laptev Sea,"Coast and waters from 76°N to 77°N, 108°E to 111°E.",Russia,,,97.2,661
+n76e111,111,76,114,77,polar,ru,ru_n74e114,Laptev Sea,"Coast and waters from 76°N to 77°N, 111°E to 114°E.",Russia,,,381.3,1686
+n76e135,135,76,138,77,polar,ru,ru_n73e135,Laptev Sea,"Coast and waters from 76°N to 77°N, 135°E to 138°E.",Russia,,,13.6,2080
+n76e138,138,76,141,77,polar,ru,ru_n76e141,Arctic Ocean,"Coast and waters from 76°N to 77°N, 138°E to 141°E.",Russia,,,109.0,2055
+n76e141,141,76,144,77,polar,ru,ru_n76e141,Off Zemlya Bunge,"Coast and waters from 76°N to 77°N, 141°E to 144°E.",Russia,,,71.3,2090
+n76e147,147,76,150,77,polar,ru,ru_n74e150,East Siberian Sea,"Coast and waters from 76°N to 77°N, 147°E to 150°E.",Russia,,,71.1,2092
+n76e150,150,76,153,77,polar,ru,ru_n74e150,East Siberian Sea,"Coast and waters from 76°N to 77°N, 150°E to 153°E.",Russia,,,33.6,2088
+n76w021,-21,76,-18,77,polar,gl,gl_n74w021,Greenland Sea,"Coast and waters from 76°N to 77°N, 21°W to 18°W.",Greenland,,,457.8,1968
+n76w024,-24,76,-21,77,polar,gl,gl_n74w021,Greenland Sea,"Coast and waters from 76°N to 77°N, 24°W to 21°W.",Greenland,,,386.6,793
+n76w063,-63,76,-60,77,polar,gl,gl_n76w066,Melville Bay,"Coast and waters from 76°N to 77°N, 63°W to 60°W.",Greenland,,,142.8,499
+n76w066,-66,76,-63,77,polar,gl,gl_n76w066,Savissivik,"Coast and waters from 76°N to 77°N, 66°W to 63°W, including Savissivik.",Greenland,,,241.3,701
+n76w069,-69,76,-66,77,polar,gl,gl_n75w069,Off Qaanaaq,"Coast and waters from 76°N to 77°N, 69°W to 66°W.",Greenland,,,255.7,599
+n76w072,-72,76,-69,77,polar,gl,gl_n75w069,Off Qaanaaq,"Coast and waters from 76°N to 77°N, 72°W to 69°W.",Greenland,,,233.7,1929
+n76w078,-78,76,-75,77,polar,ca,ca_n76w078,Baffin Bay,"Coast and waters from 76°N to 77°N, 78°W to 75°W.",Canada,,,48.7,2079
+n76w081,-81,76,-78,77,polar,ca,ca_n74w081,Jones Sound,"Coast and waters from 76°N to 77°N, 81°W to 78°W.",Canada,,,277.8,1075
+n76w084,-84,76,-81,77,polar,ca,ca_n76w084,Grise Fiord,"Coast and waters from 76°N to 77°N, 84°W to 81°W, including Grise Fiord.",Canada: Nunavut,,,343.2,1360
+n76w087,-87,76,-84,77,polar,ca,ca_n76w084,Off Grise Fiord,"Coast and waters from 76°N to 77°N, 87°W to 84°W.",Canada,,,272.5,1121
+n76w090,-90,76,-87,77,polar,ca,ca_n74w093,Jones Sound,"Coast and waters from 76°N to 77°N, 90°W to 87°W.",Canada,,,504.1,1567
+n76w093,-93,76,-90,77,polar,ca,ca_n74w093,The North Western Passages,"Coast and waters from 76°N to 77°N, 93°W to 90°W.",Canada,,,445.0,1405
+n76w096,-96,76,-93,77,polar,ca,ca_n74w099,Off Resolute,"Coast and waters from 76°N to 77°N, 96°W to 93°W.",Canada,,,365.4,1254
+n76w099,-99,76,-96,77,polar,ca,ca_n74w099,The North Western Passages,"Coast and waters from 76°N to 77°N, 99°W to 96°W.",Canada,,,334.4,1714
+n76w102,-102,76,-99,77,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 76°N to 77°N, 102°W to 99°W.",Canada,,,533.8,1715
+n76w105,-105,76,-102,77,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 76°N to 77°N, 105°W to 102°W.",Canada,,,385.2,1932
+n76w108,-108,76,-105,77,polar,ca,ca_n74w108,The North Western Passages,"Coast and waters from 76°N to 77°N, 108°W to 105°W.",Canada,,,43.9,2079
+n76w111,-111,76,-108,77,polar,ca,ca_n76w114,The North Western Passages,"Coast and waters from 76°N to 77°N, 111°W to 108°W.",Canada,,,318.5,1653
+n76w114,-114,76,-111,77,polar,ca,ca_n76w114,The North Western Passages,"Coast and waters from 76°N to 77°N, 114°W to 111°W.",Canada,,,123.5,1899
+n76w117,-117,76,-114,77,polar,ca,ca_n74w120,The North Western Passages,"Coast and waters from 76°N to 77°N, 117°W to 114°W.",Canada,,,387.7,1473
+n76w120,-120,76,-117,77,polar,ca,ca_n74w120,The North Western Passages,"Coast and waters from 76°N to 77°N, 120°W to 117°W.",Canada,,,385.1,1071
+n76w123,-123,76,-120,77,polar,ca,ca_n75w123,Arctic Ocean,"Coast and waters from 76°N to 77°N, 123°W to 120°W.",Canada,,,295.6,1329
+n76w126,-126,76,-123,77,polar,ca,ca_n75w123,Arctic Ocean,"Coast and waters from 76°N to 77°N, 126°W to 123°W.",Canada,,,3.2,2072
+n77e012,12,77,15,78,polar,no,no_n76e015,Off Longyearbyen,"Coast and waters from 77°N to 78°N, 12°E to 15°E.",Norway,,,210.7,1730
+n77e015,15,77,18,78,polar,no,no_n76e015,Off Longyearbyen,"Coast and waters from 77°N to 78°N, 15°E to 18°E.",Norway,,,361.9,753
+n77e018,18,77,21,78,polar,no,no_n77e018,Storfjorden,"Coast and waters from 77°N to 78°N, 18°E to 21°E.",Norway,,,88.6,1882
+n77e021,21,77,24,78,polar,no,no_n76e024,Barents Sea,"Coast and waters from 77°N to 78°N, 21°E to 24°E.",Norway,,,249.6,1232
+n77e024,24,77,27,78,polar,no,no_n76e024,Barents Sea,"Coast and waters from 77°N to 78°N, 24°E to 27°E.",Norway,,,46.9,1923
+n77e066,66,77,69,78,polar,ru,ru_n75e066,Barents Sea,"Coast and waters from 77°N to 78°N, 66°E to 69°E.",Russia,,,13.7,1931
+n77e087,87,77,90,78,polar,ru,ru_n76e087,Kara Sea,"Coast and waters from 77°N to 78°N, 87°E to 90°E.",Russia,,,96.6,1941
+n77e090,90,77,93,78,polar,ru,ru_n76e087,Kara Sea,"Coast and waters from 77°N to 78°N, 90°E to 93°E.",Russia,,,36.2,1952
+n77e093,93,77,96,78,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 77°N to 78°N, 93°E to 96°E.",Russia,,,41.3,1932
+n77e096,96,77,99,78,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 77°N to 78°N, 96°E to 99°E.",Russia,,,46.2,1923
+n77e099,99,77,102,78,polar,ru,ru_n77e099,Kara Sea,"Coast and waters from 77°N to 78°N, 99°E to 102°E.",Russia,,,75.5,1870
+n77e102,102,77,105,78,polar,ru,ru_n77e099,Chelyuskin,"Coast and waters from 77°N to 78°N, 102°E to 105°E, including Chelyuskin.",Russia: Taymyr,,,173.9,979
+n77e105,105,77,108,78,polar,ru,ru_n77e105,Off Chelyuskin,"Coast and waters from 77°N to 78°N, 105°E to 108°E.",Russia,,,323.7,1976
+n77e156,156,77,159,78,polar,ru,ru_n77e156,Arctic Ocean,"Coast and waters from 77°N to 78°N, 156°E to 159°E.",Russia,,,14.7,1931
+n77w018,-18,77,-15,78,polar,gl,gl_n78w021,Greenland Sea,"Coast and waters from 77°N to 78°N, 18°W to 15°W.",Greenland,,,47.1,1927
+n77w021,-21,77,-18,78,polar,gl,gl_n78w021,Greenland Sea,"Coast and waters from 77°N to 78°N, 21°W to 18°W.",Greenland,,,440.0,1454
+n77w024,-24,77,-21,78,polar,gl,gl_n77w024,Greenland Sea,"Coast and waters from 77°N to 78°N, 24°W to 21°W.",Greenland,,,152.5,270
+n77w069,-69,77,-66,78,polar,gl,gl_n75w069,Off Qaanaaq,"Coast and waters from 77°N to 78°N, 69°W to 66°W.",Greenland,,,420.8,902
+n77w072,-72,77,-69,78,polar,gl,gl_n75w069,Qaanaaq,"Coast and waters from 77°N to 78°N, 72°W to 69°W, including Qaanaaq.",Greenland: Qaasuitsup Kommunia,,,421.5,1432
+n77w075,-75,77,-72,78,polar,gl,gl_n77w075,Baffin Bay,"Coast and waters from 77°N to 78°N, 75°W to 72°W.",Greenland,,,53.3,1933
+n77w078,-78,77,-75,78,polar,ca,ca_n76w078,Baffin Bay,"Coast and waters from 77°N to 78°N, 78°W to 75°W.",Canada,,,129.1,1965
+n77w081,-81,77,-78,78,polar,ca,ca_n74w081,Baffin Bay,"Coast and waters from 77°N to 78°N, 81°W to 78°W.",Canada,,,271.7,692
+n77w084,-84,77,-81,78,polar,ca,ca_n77w084,Off Grise Fiord,"Coast and waters from 77°N to 78°N, 84°W to 81°W.",Canada,,,347.5,605
+n77w087,-87,77,-84,78,polar,ca,ca_n78w087,Off Grise Fiord,"Coast and waters from 77°N to 78°N, 87°W to 84°W.",Canada,,,456.8,976
+n77w090,-90,77,-87,78,polar,ca,ca_n77w093,The North Western Passages,"Coast and waters from 77°N to 78°N, 90°W to 87°W.",Canada,,,278.2,1705
+n77w093,-93,77,-90,78,polar,ca,ca_n77w093,The North Western Passages,"Coast and waters from 77°N to 78°N, 93°W to 90°W.",Canada,,,103.1,1758
+n77w096,-96,77,-93,78,polar,ca,ca_n77w096,The North Western Passages,"Coast and waters from 77°N to 78°N, 96°W to 93°W.",Canada,,,259.4,1626
+n77w099,-99,77,-96,78,polar,ca,ca_n77w099,The North Western Passages,"Coast and waters from 77°N to 78°N, 99°W to 96°W.",Canada,,,138.4,1916
+n77w102,-102,77,-99,78,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 77°N to 78°N, 102°W to 99°W.",Canada,,,138.4,1792
+n77w105,-105,77,-102,78,polar,ca,ca_n74w102,The North Western Passages,"Coast and waters from 77°N to 78°N, 105°W to 102°W.",Canada,,,109.6,1889
+n77w108,-108,77,-105,78,polar,ca,ca_n74w108,The North Western Passages,"Coast and waters from 77°N to 78°N, 108°W to 105°W.",Canada,,,135.4,1850
+n77w111,-111,77,-108,78,polar,ca,ca_n76w114,The North Western Passages,"Coast and waters from 77°N to 78°N, 111°W to 108°W.",Canada,,,118.5,1777
+n77w114,-114,77,-111,78,polar,ca,ca_n78w117,The North Western Passages,"Coast and waters from 77°N to 78°N, 114°W to 111°W.",Canada,,,180.0,1264
+n77w117,-117,77,-114,78,polar,ca,ca_n74w120,The North Western Passages,"Coast and waters from 77°N to 78°N, 117°W to 114°W.",Canada,,,226.7,1685
+n77w120,-120,77,-117,78,polar,ca,ca_n74w120,Arctic Ocean,"Coast and waters from 77°N to 78°N, 120°W to 117°W.",Canada,,,145.1,1512
+n77w123,-123,77,-120,78,polar,ca,ca_n75w123,Arctic Ocean,"Coast and waters from 77°N to 78°N, 123°W to 120°W.",Canada,,,3.8,1921
+n78e009,9,78,12,79,polar,no,no_n78e009,Greenland Sea,"Coast and waters from 78°N to 79°N, 9°E to 12°E.",Norway,,,249.3,1832
+n78e012,12,78,15,79,polar,no,no_n78e009,Off Longyearbyen,"Coast and waters from 78°N to 79°N, 12°E to 15°E.",Norway,,,355.2,1042
+n78e015,15,78,18,79,polar,no,no_n77e018,Longyearbyen,"Coast and waters from 78°N to 79°N, 15°E to 18°E, including Longyearbyen.",Norway: Svalbard,,,302.2,627
+n78e018,18,78,21,79,polar,no,no_n77e018,Storfjorden,"Coast and waters from 78°N to 79°N, 18°E to 21°E.",Norway,,,256.2,928
+n78e021,21,78,24,79,polar,no,no_n76e024,Barents Sea,"Coast and waters from 78°N to 79°N, 21°E to 24°E.",Norway,,,256.8,1460
+n78e024,24,78,27,79,polar,no,no_n76e024,Barents Sea,"Coast and waters from 78°N to 79°N, 24°E to 27°E.",Norway,,,53.6,1795
+n78e027,27,78,30,79,polar,no,no_n78e027,Barents Sea,"Coast and waters from 78°N to 79°N, 27°E to 30°E.",Norway,,,103.9,1826
+n78e030,30,78,33,79,polar,no,no_n78e027,Barents Sea,"Coast and waters from 78°N to 79°N, 30°E to 33°E.",Norway,,,10.8,1775
+n78e093,93,78,96,79,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 78°N to 79°N, 93°E to 96°E.",Russia,,,28.3,1789
+n78e096,96,78,99,79,polar,ru,ru_n76e096,Kara Sea,"Coast and waters from 78°N to 79°N, 96°E to 99°E.",Russia,,,91.2,1650
+n78e099,99,78,102,79,polar,ru,ru_n80e099,Kara Sea,"Coast and waters from 78°N to 79°N, 99°E to 102°E.",Russia,,,242.7,1000
+n78e102,102,78,105,79,polar,ru,ru_n77e099,Off Chelyuskin,"Coast and waters from 78°N to 79°N, 102°E to 105°E.",Russia,,,190.5,755
+n78e105,105,78,108,79,polar,ru,ru_n77e105,Off Chelyuskin,"Coast and waters from 78°N to 79°N, 105°E to 108°E.",Russia,,,199.3,1829
+n78w018,-18,78,-15,79,polar,gl,gl_n78w021,Greenland Sea,"Coast and waters from 78°N to 79°N, 18°W to 15°W.",Greenland,,,15.3,1780
+n78w021,-21,78,-18,79,polar,gl,gl_n78w021,Greenland Sea,"Coast and waters from 78°N to 79°N, 21°W to 18°W.",Greenland,,,437.9,1940
+n78w024,-24,78,-21,79,polar,gl,gl_n77w024,Greenland Sea,"Coast and waters from 78°N to 79°N, 24°W to 21°W.",Greenland,,,75.1,165
+n78w069,-69,78,-66,79,polar,gl,gl_n78w072,Off Qaanaaq,"Coast and waters from 78°N to 79°N, 69°W to 66°W.",Greenland,,,20.6,150
+n78w072,-72,78,-69,79,polar,gl,gl_n78w072,Off Qaanaaq,"Coast and waters from 78°N to 79°N, 72°W to 69°W.",Greenland,,,108.9,618
+n78w075,-75,78,-72,79,polar,gl,gl_n77w075,Kane Basin,"Coast and waters from 78°N to 79°N, 75°W to 72°W.",Greenland,,,205.3,1724
+n78w078,-78,78,-75,79,polar,ca,ca_n76w078,Baffin Bay,"Coast and waters from 78°N to 79°N, 78°W to 75°W.",Canada,,,299.1,659
+n78w081,-81,78,-78,79,polar,ca,ca_n76w078,Kane Basin,"Coast and waters from 78°N to 79°N, 81°W to 78°W.",Canada,,,33.8,150
+n78w084,-84,78,-81,79,polar,ca,ca_n77w084,The North Western Passages,"Coast and waters from 78°N to 79°N, 84°W to 81°W.",Canada,,,254.6,470
+n78w087,-87,78,-84,79,polar,ca,ca_n78w087,The North Western Passages,"Coast and waters from 78°N to 79°N, 87°W to 84°W.",Canada,,,470.4,998
+n78w090,-90,78,-87,79,polar,ca,ca_n77w093,The North Western Passages,"Coast and waters from 78°N to 79°N, 90°W to 87°W.",Canada,,,495.5,1311
+n78w093,-93,78,-90,79,polar,ca,ca_n77w093,The North Western Passages,"Coast and waters from 78°N to 79°N, 93°W to 90°W.",Canada,,,236.3,761
+n78w096,-96,78,-93,79,polar,ca,ca_n77w096,The North Western Passages,"Coast and waters from 78°N to 79°N, 96°W to 93°W.",Canada,,,188.8,1520
+n78w099,-99,78,-96,79,polar,ca,ca_n77w099,The North Western Passages,"Coast and waters from 78°N to 79°N, 99°W to 96°W.",Canada,,,245.7,1218
+n78w102,-102,78,-99,79,polar,ca,ca_n77w099,The North Western Passages,"Coast and waters from 78°N to 79°N, 102°W to 99°W.",Canada,,,218.8,924
+n78w105,-105,78,-102,79,polar,ca,ca_n78w108,The North Western Passages,"Coast and waters from 78°N to 79°N, 105°W to 102°W.",Canada,,,408.0,1262
+n78w108,-108,78,-105,79,polar,ca,ca_n78w108,The North Western Passages,"Coast and waters from 78°N to 79°N, 108°W to 105°W.",Canada,,,14.6,1781
+n78w111,-111,78,-108,79,polar,ca,ca_n76w114,The North Western Passages,"Coast and waters from 78°N to 79°N, 111°W to 108°W.",Canada,,,169.2,1504
+n78w114,-114,78,-111,79,polar,ca,ca_n78w117,Arctic Ocean,"Coast and waters from 78°N to 79°N, 114°W to 111°W.",Canada,,,203.1,1652
+n78w117,-117,78,-114,79,polar,ca,ca_n78w117,Arctic Ocean,"Coast and waters from 78°N to 79°N, 117°W to 114°W.",Canada,,,25.8,1782
+n79e009,9,79,12,80,polar,no,no_n78e009,Greenland Sea,"Coast and waters from 79°N to 80°N, 9°E to 12°E.",Norway,,,275.8,1562
+n79e012,12,79,15,80,polar,no,no_n78e009,Off Longyearbyen,"Coast and waters from 79°N to 80°N, 12°E to 15°E.",Norway,,,337.6,862
+n79e015,15,79,18,80,polar,no,no_n77e018,Off Longyearbyen,"Coast and waters from 79°N to 80°N, 15°E to 18°E.",Norway,,,339.7,780
+n79e018,18,79,21,80,polar,no,no_n77e018,Barents Sea,"Coast and waters from 79°N to 80°N, 18°E to 21°E.",Norway,,,441.7,1239
+n79e021,21,79,24,80,polar,no,no_n76e024,Barents Sea,"Coast and waters from 79°N to 80°N, 21°E to 24°E.",Norway,,,176.2,761
+n79e024,24,79,27,80,polar,no,no_n76e024,Barents Sea,"Coast and waters from 79°N to 80°N, 24°E to 27°E.",Norway,,,118.0,911
+n79e027,27,79,30,80,polar,no,no_n78e027,Barents Sea,"Coast and waters from 79°N to 80°N, 27°E to 30°E.",Norway,,,20.1,1623
+n79e030,30,79,33,80,polar,no,no_n78e027,Barents Sea,"Coast and waters from 79°N to 80°N, 30°E to 33°E.",Norway,,,7.0,1622
+n79e048,48,79,51,80,polar,ru,ru_n79e048,Barents Sea,"Coast and waters from 79°N to 80°N, 48°E to 51°E.",Russia,,,31.2,1629
+n79e051,51,79,54,80,polar,ru,ru_n79e048,Barents Sea,"Coast and waters from 79°N to 80°N, 51°E to 54°E.",Russia,,,22.3,1624
+n79e057,57,79,60,80,polar,ru,ru_n79e057,Barents Sea,"Coast and waters from 79°N to 80°N, 57°E to 60°E.",Russia,,,67.3,1653
+n79e075,75,79,78,80,polar,ru,ru_n79e075,Kara Sea,"Coast and waters from 79°N to 80°N, 75°E to 78°E.",Russia,,,97.4,1651
+n79e090,90,79,93,80,polar,ru,ru_n79e090,Kara Sea,"Coast and waters from 79°N to 80°N, 90°E to 93°E.",Russia,,,238.8,1614
+n79e093,93,79,96,80,polar,ru,ru_n81e096,Kara Sea,"Coast and waters from 79°N to 80°N, 93°E to 96°E.",Russia,,,319.4,974
+n79e096,96,79,99,80,polar,ru,ru_n81e096,Laptev Sea,"Coast and waters from 79°N to 80°N, 96°E to 99°E.",Russia,,,110.3,179
+n79e099,99,79,102,80,polar,ru,ru_n80e099,Laptev Sea,"Coast and waters from 79°N to 80°N, 99°E to 102°E.",Russia,,,274.8,1381
+n79e102,102,79,105,80,polar,ru,ru_n77e099,Off Chelyuskin,"Coast and waters from 79°N to 80°N, 102°E to 105°E.",Russia,,,153.6,1542
+n79w018,-18,79,-15,80,polar,gl,gl_n78w021,Greenland Sea,"Coast and waters from 79°N to 80°N, 18°W to 15°W.",Greenland,,,87.6,1612
+n79w021,-21,79,-18,80,polar,gl,gl_n78w021,Greenland Sea,"Coast and waters from 79°N to 80°N, 21°W to 18°W.",Greenland,,,303.6,1016
+n79w066,-66,79,-63,80,polar,gl,gl_n79w069,Kane Basin,"Coast and waters from 79°N to 80°N, 66°W to 63°W.",Greenland,,,125.0,533
+n79w069,-69,79,-66,80,polar,gl,gl_n79w069,Kane Basin,"Coast and waters from 79°N to 80°N, 69°W to 66°W.",Greenland,,,114.3,1599
+n79w072,-72,79,-69,80,polar,ca,ca_n79w072,Kane Basin,"Coast and waters from 79°N to 80°N, 72°W to 69°W.",Canada,,,66.9,1560
+n79w075,-75,79,-72,80,polar,ca,ca_n79w075,Kane Basin,"Coast and waters from 79°N to 80°N, 75°W to 72°W.",Canada,,,274.2,1243
+n79w078,-78,79,-75,80,polar,ca,ca_n79w075,Kane Basin,"Coast and waters from 79°N to 80°N, 78°W to 75°W.",Canada,,,466.8,861
+n79w081,-81,79,-78,80,polar,ca,ca_n77w084,Arctic Ocean,"Coast and waters from 79°N to 80°N, 81°W to 78°W.",Canada,,,119.3,182
+n79w084,-84,79,-81,80,polar,ca,ca_n77w084,Arctic Ocean,"Coast and waters from 79°N to 80°N, 84°W to 81°W.",Canada,,,200.3,372
+n79w087,-87,79,-84,80,polar,ca,ca_n78w087,The North Western Passages,"Coast and waters from 79°N to 80°N, 87°W to 84°W.",Canada,,,410.7,983
+n79w090,-90,79,-87,80,polar,ca,ca_n78w087,Arctic Ocean,"Coast and waters from 79°N to 80°N, 90°W to 87°W.",Canada,,,117.9,170
+n79w093,-93,79,-90,80,polar,ca,ca_n77w096,The North Western Passages,"Coast and waters from 79°N to 80°N, 93°W to 90°W.",Canada,,,223.8,401
+n79w096,-96,79,-93,80,polar,ca,ca_n77w096,The North Western Passages,"Coast and waters from 79°N to 80°N, 96°W to 93°W.",Canada,,,327.5,971
+n79w099,-99,79,-96,80,polar,ca,ca_n77w099,The North Western Passages,"Coast and waters from 79°N to 80°N, 99°W to 96°W.",Canada,,,110.6,1631
+n79w102,-102,79,-99,80,polar,ca,ca_n77w099,The North Western Passages,"Coast and waters from 79°N to 80°N, 102°W to 99°W.",Canada,,,68.5,1572
+n79w105,-105,79,-102,80,polar,ca,ca_n78w108,Arctic Ocean,"Coast and waters from 79°N to 80°N, 105°W to 102°W.",Canada,,,106.1,1347
+n79w108,-108,79,-105,80,polar,ca,ca_n78w108,Arctic Ocean,"Coast and waters from 79°N to 80°N, 108°W to 105°W.",Canada,,,59.7,1593
+n80e015,15,80,18,81,polar,no,no_n77e018,Arctic Ocean,"Coast and waters from 80°N to 81°N, 15°E to 18°E.",Norway,,,33.4,1483
+n80e018,18,80,21,81,polar,no,no_n77e018,Arctic Ocean,"Coast and waters from 80°N to 81°N, 18°E to 21°E.",Norway,,,375.0,1454
+n80e021,21,80,24,81,polar,no,no_n80e021,Arctic Ocean,"Coast and waters from 80°N to 81°N, 21°E to 24°E.",Norway,,,345.3,1468
+n80e024,24,80,27,81,polar,no,no_n80e021,Arctic Ocean,"Coast and waters from 80°N to 81°N, 24°E to 27°E.",Norway,,,177.9,1303
+n80e027,27,80,30,81,polar,no,no_n78e027,Arctic Ocean,"Coast and waters from 80°N to 81°N, 27°E to 30°E.",Norway,,,16.9,1472
+n80e030,30,80,33,81,polar,no,no_n78e027,Arctic Ocean,"Coast and waters from 80°N to 81°N, 30°E to 33°E.",Norway,,,65.8,1493
+n80e033,33,80,36,81,polar,no,no_n80e033,Arctic Ocean,"Coast and waters from 80°N to 81°N, 33°E to 36°E.",Norway,,,28.4,1479
+n80e036,36,80,39,81,polar,ru,ru_n80e036,Arctic Ocean,"Coast and waters from 80°N to 81°N, 36°E to 39°E.",Russia,,,13.3,1475
+n80e042,42,80,45,81,polar,ru,ru_n80e045,Barents Sea,"Coast and waters from 80°N to 81°N, 42°E to 45°E.",Russia,,,6.9,1469
+n80e045,45,80,48,81,polar,ru,ru_n80e045,Barents Sea,"Coast and waters from 80°N to 81°N, 45°E to 48°E.",Russia,,,361.2,1519
+n80e048,48,80,51,81,polar,ru,ru_n79e048,Barents Sea,"Coast and waters from 80°N to 81°N, 48°E to 51°E.",Russia,,,497.4,1402
+n80e051,51,80,54,81,polar,ru,ru_n79e048,Barents Sea,"Coast and waters from 80°N to 81°N, 51°E to 54°E.",Russia,,,200.9,1504
+n80e054,54,80,57,81,polar,ru,ru_n79e057,Barents Sea,"Coast and waters from 80°N to 81°N, 54°E to 57°E.",Russia,,,532.4,1520
+n80e057,57,80,60,81,polar,ru,ru_n79e057,Barents Sea,"Coast and waters from 80°N to 81°N, 57°E to 60°E.",Russia,,,485.6,1428
+n80e060,60,80,63,81,polar,ru,ru_n81e060,Barents Sea,"Coast and waters from 80°N to 81°N, 60°E to 63°E.",Russia,,,223.6,1269
+n80e063,63,80,66,81,polar,ru,ru_n81e060,Barents Sea,"Coast and waters from 80°N to 81°N, 63°E to 66°E.",Russia,,,90.0,1285
+n80e078,78,80,81,81,polar,ru,ru_n80e078,Kara Sea,"Coast and waters from 80°N to 81°N, 78°E to 81°E.",Russia,,,73.4,1459
+n80e090,90,80,93,81,polar,ru,ru_n79e090,Kara Sea,"Coast and waters from 80°N to 81°N, 90°E to 93°E.",Russia,,,289.0,1540
+n80e093,93,80,96,81,polar,ru,ru_n81e096,Kara Sea,"Coast and waters from 80°N to 81°N, 93°E to 96°E.",Russia,,,176.1,297
+n80e096,96,80,99,81,polar,ru,ru_n81e096,Laptev Sea,"Coast and waters from 80°N to 81°N, 96°E to 99°E.",Russia,,,231.2,1077
+n80e099,99,80,102,81,polar,ru,ru_n80e099,Laptev Sea,"Coast and waters from 80°N to 81°N, 99°E to 102°E.",Russia,,,14.9,1473
+n80w015,-15,80,-12,81,polar,gl,gl_n80w015,Greenland Sea,"Coast and waters from 80°N to 81°N, 15°W to 12°W.",Greenland,,,42.8,1423
+n80w018,-18,80,-15,81,polar,gl,gl_n78w021,Off Nord,"Coast and waters from 80°N to 81°N, 18°W to 15°W.",Greenland,,,219.1,896
+n80w021,-21,80,-18,81,polar,gl,gl_n78w021,Off Nord,"Coast and waters from 80°N to 81°N, 21°W to 18°W.",Greenland,,,293.9,523
+n80w024,-24,80,-21,81,polar,gl,gl_n81w024,Greenland Sea,"Coast and waters from 80°N to 81°N, 24°W to 21°W.",Greenland,,,113.7,190
+n80w063,-63,80,-60,81,polar,gl,gl_n80w066,Off Alert,"Coast and waters from 80°N to 81°N, 63°W to 60°W.",Greenland,,,25.8,150
+n80w066,-66,80,-63,81,polar,gl,gl_n80w066,Kennedy Channel,"Coast and waters from 80°N to 81°N, 66°W to 63°W.",Greenland,,,197.3,417
+n80w069,-69,80,-66,81,polar,gl,gl_n79w069,Kane Basin,"Coast and waters from 80°N to 81°N, 69°W to 66°W.",Greenland,,,229.5,1222
+n80w072,-72,80,-69,81,polar,ca,ca_n79w072,Kane Basin,"Coast and waters from 80°N to 81°N, 72°W to 69°W.",Canada,,,214.4,565
+n80w075,-75,80,-72,81,polar,ca,ca_n79w072,Kane Basin,"Coast and waters from 80°N to 81°N, 75°W to 72°W.",Canada,,,41.2,150
+n80w078,-78,80,-75,81,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 80°N to 81°N, 78°W to 75°W.",Canada,,,58.7,150
+n80w081,-81,80,-78,81,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 80°N to 81°N, 81°W to 78°W.",Canada,,,235.7,585
+n80w084,-84,80,-81,81,polar,ca,ca_n80w084,Arctic Ocean,"Coast and waters from 80°N to 81°N, 84°W to 81°W.",Canada,,,316.8,866
+n80w087,-87,80,-84,81,polar,ca,ca_n80w084,Arctic Ocean,"Coast and waters from 80°N to 81°N, 87°W to 84°W.",Canada,,,252.8,795
+n80w090,-90,80,-87,81,polar,ca,ca_n81w093,Arctic Ocean,"Coast and waters from 80°N to 81°N, 90°W to 87°W.",Canada,,,351.8,1089
+n80w093,-93,80,-90,81,polar,ca,ca_n81w093,Arctic Ocean,"Coast and waters from 80°N to 81°N, 93°W to 90°W.",Canada,,,71.3,309
+n80w096,-96,80,-93,81,polar,ca,ca_n81w096,Arctic Ocean,"Coast and waters from 80°N to 81°N, 96°W to 93°W.",Canada,,,391.4,734
+n80w099,-99,80,-96,81,polar,ca,ca_n77w099,Arctic Ocean,"Coast and waters from 80°N to 81°N, 99°W to 96°W.",Canada,,,120.4,1509
+n80w102,-102,80,-99,81,polar,ca,ca_n77w099,Arctic Ocean,"Coast and waters from 80°N to 81°N, 102°W to 99°W.",Canada,,,39.6,1436
+n81e048,48,81,51,82,polar,ru,ru_n79e048,Arctic Ocean,"Coast and waters from 81°N to 82°N, 48°E to 51°E.",Russia,,,52.2,1343
+n81e054,54,81,57,82,polar,ru,ru_n79e057,Barents Sea,"Coast and waters from 81°N to 82°N, 54°E to 57°E.",Russia,,,241.1,1424
+n81e057,57,81,60,82,polar,ru,ru_n79e057,Barents Sea,"Coast and waters from 81°N to 82°N, 57°E to 60°E.",Russia,,,387.9,1442
+n81e060,60,81,63,82,polar,ru,ru_n81e060,Barents Sea,"Coast and waters from 81°N to 82°N, 60°E to 63°E.",Russia,,,134.1,1355
+n81e063,63,81,66,82,polar,ru,ru_n81e060,Arctic Ocean,"Coast and waters from 81°N to 82°N, 63°E to 66°E.",Russia,,,91.3,1286
+n81e087,87,81,90,82,polar,ru,ru_n81e087,Arctic Ocean,"Coast and waters from 81°N to 82°N, 87°E to 90°E.",Russia,,,11.5,1320
+n81e090,90,81,93,82,polar,ru,ru_n79e090,Arctic Ocean,"Coast and waters from 81°N to 82°N, 90°E to 93°E.",Russia,,,65.2,1301
+n81e093,93,81,96,82,polar,ru,ru_n79e090,Arctic Ocean,"Coast and waters from 81°N to 82°N, 93°E to 96°E.",Russia,,,89.2,1229
+n81e096,96,81,99,82,polar,ru,ru_n81e096,Arctic Ocean,"Coast and waters from 81°N to 82°N, 96°E to 99°E.",Russia,,,30.7,1306
+n81w012,-12,81,-9,82,polar,gl,gl_n81w012,Greenland Sea,"Coast and waters from 81°N to 82°N, 12°W to 9°W.",Greenland,,,39.3,1313
+n81w015,-15,81,-12,82,polar,gl,gl_n80w015,Greenland Sea,"Coast and waters from 81°N to 82°N, 15°W to 12°W.",Greenland,,,121.3,570
+n81w018,-18,81,-15,82,polar,gl,gl_n80w015,Nord,"Coast and waters from 81°N to 82°N, 18°W to 15°W, including Nord.",Greenland: Nationalparken,,,155.5,610
+n81w021,-21,81,-18,82,polar,gl,gl_n82w021,Off Nord,"Coast and waters from 81°N to 82°N, 21°W to 18°W.",Greenland,,,209.1,857
+n81w024,-24,81,-21,82,polar,gl,gl_n81w024,Greenland Sea,"Coast and waters from 81°N to 82°N, 24°W to 21°W.",Greenland,,,203.4,491
+n81w027,-27,81,-24,82,polar,gl,gl_n81w024,Greenland Sea,"Coast and waters from 81°N to 82°N, 27°W to 24°W.",Greenland,,,144.1,375
+n81w030,-30,81,-27,82,polar,gl,gl_n81w033,Greenland Sea,"Coast and waters from 81°N to 82°N, 30°W to 27°W.",Greenland,,,33.8,150
+n81w033,-33,81,-30,82,polar,gl,gl_n81w033,Greenland coast,"Coast and waters from 81°N to 82°N, 33°W to 30°W.",Greenland,,,113.2,294
+n81w045,-45,81,-42,82,polar,gl,gl_n81w048,Lincoln Sea,"Coast and waters from 81°N to 82°N, 45°W to 42°W.",Greenland,,,59.1,150
+n81w048,-48,81,-45,82,polar,gl,gl_n81w048,Lincoln Sea,"Coast and waters from 81°N to 82°N, 48°W to 45°W.",Greenland,,,33.0,150
+n81w051,-51,81,-48,82,polar,gl,gl_n82w054,Lincoln Sea,"Coast and waters from 81°N to 82°N, 51°W to 48°W.",Greenland,,,118.1,224
+n81w054,-54,81,-51,82,polar,gl,gl_n82w054,Lincoln Sea,"Coast and waters from 81°N to 82°N, 54°W to 51°W.",Greenland,,,171.3,319
+n81w057,-57,81,-54,82,polar,gl,gl_n81w057,Robeson Channel,"Coast and waters from 81°N to 82°N, 57°W to 54°W.",Greenland,,,28.3,150
+n81w060,-60,81,-57,82,polar,gl,gl_n81w063,Robeson Channel,"Coast and waters from 81°N to 82°N, 60°W to 57°W.",Greenland,,,170.0,296
+n81w063,-63,81,-60,82,polar,gl,gl_n81w063,Off Alert,"Coast and waters from 81°N to 82°N, 63°W to 60°W.",Greenland,,,170.8,908
+n81w066,-66,81,-63,82,polar,ca,ca_n81w066,Off Alert,"Coast and waters from 81°N to 82°N, 66°W to 63°W.",Canada,,,250.3,1085
+n81w069,-69,81,-66,82,polar,ca,ca_n81w069,Hall Basin,"Coast and waters from 81°N to 82°N, 69°W to 66°W.",Canada,,,263.4,500
+n81w072,-72,81,-69,82,polar,ca,ca_n81w069,Canada coast,"Coast and waters from 81°N to 82°N, 72°W to 69°W.",Canada,,,91.0,150
+n81w078,-78,81,-75,82,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 81°N to 82°N, 78°W to 75°W.",Canada,,,58.6,150
+n81w081,-81,81,-78,82,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 81°N to 82°N, 81°W to 78°W.",Canada,,,162.8,260
+n81w084,-84,81,-81,82,polar,ca,ca_n81w084,Arctic Ocean,"Coast and waters from 81°N to 82°N, 84°W to 81°W.",Canada,,,60.8,150
+n81w087,-87,81,-84,82,polar,ca,ca_n82w090,Arctic Ocean,"Coast and waters from 81°N to 82°N, 87°W to 84°W.",Canada,,,283.6,457
+n81w090,-90,81,-87,82,polar,ca,ca_n82w090,Arctic Ocean,"Coast and waters from 81°N to 82°N, 90°W to 87°W.",Canada,,,320.2,575
+n81w093,-93,81,-90,82,polar,ca,ca_n81w093,Arctic Ocean,"Coast and waters from 81°N to 82°N, 93°W to 90°W.",Canada,,,253.1,1220
+n81w096,-96,81,-93,82,polar,ca,ca_n81w096,Arctic Ocean,"Coast and waters from 81°N to 82°N, 96°W to 93°W.",Canada,,,165.1,1340
+n82w021,-21,82,-18,83,polar,gl,gl_n82w021,Off Nord,"Coast and waters from 82°N to 83°N, 21°W to 18°W.",Greenland,,,30.3,1168
+n82w024,-24,82,-21,83,polar,gl,gl_n82w021,Greenland Sea,"Coast and waters from 82°N to 83°N, 24°W to 21°W.",Greenland,,,192.6,928
+n82w027,-27,82,-24,83,polar,gl,gl_n81w024,Greenland Sea,"Coast and waters from 82°N to 83°N, 27°W to 24°W.",Greenland,,,145.8,473
+n82w030,-30,82,-27,83,polar,gl,gl_n81w033,Greenland Sea,"Coast and waters from 82°N to 83°N, 30°W to 27°W.",Greenland,,,86.5,267
+n82w033,-33,82,-30,83,polar,gl,gl_n81w033,Greenland Sea,"Coast and waters from 82°N to 83°N, 33°W to 30°W.",Greenland,,,106.1,154
+n82w036,-36,82,-33,83,polar,gl,gl_n82w036,Greenland coast,"Coast and waters from 82°N to 83°N, 36°W to 33°W.",Greenland,,,136.7,205
+n82w039,-39,82,-36,83,polar,gl,gl_n83w042,Lincoln Sea,"Coast and waters from 82°N to 83°N, 39°W to 36°W.",Greenland,,,42.0,150
+n82w042,-42,82,-39,83,polar,gl,gl_n83w042,Lincoln Sea,"Coast and waters from 82°N to 83°N, 42°W to 39°W.",Greenland,,,237.9,402
+n82w045,-45,82,-42,83,polar,gl,gl_n83w048,Lincoln Sea,"Coast and waters from 82°N to 83°N, 45°W to 42°W.",Greenland,,,353.5,594
+n82w048,-48,82,-45,83,polar,gl,gl_n82w048,Lincoln Sea,"Coast and waters from 82°N to 83°N, 48°W to 45°W.",Greenland,,,321.0,957
+n82w051,-51,82,-48,83,polar,gl,gl_n82w048,Lincoln Sea,"Coast and waters from 82°N to 83°N, 51°W to 48°W.",Greenland,,,128.7,851
+n82w054,-54,82,-51,83,polar,gl,gl_n82w054,Lincoln Sea,"Coast and waters from 82°N to 83°N, 54°W to 51°W.",Greenland,,,153.7,1166
+n82w057,-57,82,-54,83,polar,gl,gl_n82w060,Lincoln Sea,"Coast and waters from 82°N to 83°N, 57°W to 54°W.",Greenland,,,111.7,955
+n82w060,-60,82,-57,83,polar,gl,gl_n82w060,Lincoln Sea,"Coast and waters from 82°N to 83°N, 60°W to 57°W.",Greenland,,,46.4,1094
+n82w063,-63,82,-60,83,polar,ca,ca_n82w063,Alert,"Coast and waters from 82°N to 83°N, 63°W to 60°W, including Alert.",Canada: Nunavut,,,119.5,998
+n82w066,-66,82,-63,83,polar,ca,ca_n83w069,Off Alert,"Coast and waters from 82°N to 83°N, 66°W to 63°W.",Canada,,,154.8,405
+n82w069,-69,82,-66,83,polar,ca,ca_n83w069,Lincoln Sea,"Coast and waters from 82°N to 83°N, 69°W to 66°W.",Canada,,,155.5,305
+n82w072,-72,82,-69,83,polar,ca,ca_n83w072,Arctic Ocean,"Coast and waters from 82°N to 83°N, 72°W to 69°W.",Canada,,,38.2,150
+n82w075,-75,82,-72,83,polar,ca,ca_n83w072,Arctic Ocean,"Coast and waters from 82°N to 83°N, 75°W to 72°W.",Canada,,,83.6,150
+n82w078,-78,82,-75,83,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 82°N to 83°N, 78°W to 75°W.",Canada,,,154.5,278
+n82w081,-81,82,-78,83,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 82°N to 83°N, 81°W to 78°W.",Canada,,,252.3,478
+n82w084,-84,82,-81,83,polar,ca,ca_n82w084,Arctic Ocean,"Coast and waters from 82°N to 83°N, 84°W to 81°W.",Canada,,,287.3,1005
+n82w087,-87,82,-84,83,polar,ca,ca_n82w084,Arctic Ocean,"Coast and waters from 82°N to 83°N, 87°W to 84°W.",Canada,,,173.8,1004
+n82w090,-90,82,-87,83,polar,ca,ca_n82w090,Arctic Ocean,"Coast and waters from 82°N to 83°N, 90°W to 87°W.",Canada,,,42.4,1153
+n83w027,-27,83,-24,84,polar,gl,gl_n83w027,Arctic Ocean,"Coast and waters from 83°N to 84°N, 27°W to 24°W.",Greenland,,,93.4,966
+n83w030,-30,83,-27,84,polar,gl,gl_n83w027,Arctic Ocean,"Coast and waters from 83°N to 84°N, 30°W to 27°W.",Greenland,,,164.7,792
+n83w033,-33,83,-30,84,polar,gl,gl_n83w033,Arctic Ocean,"Coast and waters from 83°N to 84°N, 33°W to 30°W.",Greenland,,,140.5,621
+n83w036,-36,83,-33,84,polar,gl,gl_n83w033,Arctic Ocean,"Coast and waters from 83°N to 84°N, 36°W to 33°W.",Greenland,,,101.6,548
+n83w039,-39,83,-36,84,polar,gl,gl_n83w042,Arctic Ocean,"Coast and waters from 83°N to 84°N, 39°W to 36°W.",Greenland,,,249.2,901
+n83w042,-42,83,-39,84,polar,gl,gl_n83w042,Arctic Ocean,"Coast and waters from 83°N to 84°N, 42°W to 39°W.",Greenland,,,236.5,1108
+n83w045,-45,83,-42,84,polar,gl,gl_n83w048,Arctic Ocean,"Coast and waters from 83°N to 84°N, 45°W to 42°W.",Greenland,,,120.2,944
+n83w048,-48,83,-45,84,polar,gl,gl_n83w048,Arctic Ocean,"Coast and waters from 83°N to 84°N, 48°W to 45°W.",Greenland,,,65.3,1038
+n83w069,-69,83,-66,84,polar,ca,ca_n83w069,Arctic Ocean,"Coast and waters from 83°N to 84°N, 69°W to 66°W.",Canada,,,10.6,1014
+n83w072,-72,83,-69,84,polar,ca,ca_n83w072,Arctic Ocean,"Coast and waters from 83°N to 84°N, 72°W to 69°W.",Canada,,,82.0,1019
+n83w075,-75,83,-72,84,polar,ca,ca_n83w072,Arctic Ocean,"Coast and waters from 83°N to 84°N, 75°W to 72°W.",Canada,,,41.9,1010
+n83w078,-78,83,-75,84,polar,ca,ca_n83w078,Arctic Ocean,"Coast and waters from 83°N to 84°N, 78°W to 75°W.",Canada,,,41.5,1023
 s01e000,0,-1,1,0,coasts,gq,gq_s01e000,South Atlantic Ocean,"Coast and waters from 1°S to 0°N, 0°E to 1°E.",Equatorial Guinea,,,1.0,2955
 s01e008,8,-1,9,0,coasts,ga,ga_s01e008,Port-Gentil,"Coast and waters from 1°S to 0°N, 8°E to 9°E, including Port-Gentil.",Gabon: Ogooué-Maritime,,,177.8,2977
 s01e009,9,-1,10,0,coasts,ga,ga_s01e008,Off Lambaréné,"Coast and waters from 1°S to 0°N, 9°E to 10°E.",Gabon,,,151.6,682
@@ -3309,6 +3816,7 @@ s11w166,-166,-11,-165,-10,coasts,ck,ck_s11w166,South Pacific Ocean,"Coast and wa
 s12e013,13,-12,14,-11,coasts,ao,ao_s12e013,Sumbe,"Coast and waters from 12°S to 11°S, 13°E to 14°E, including Sumbe.",Angola: Cuanza Sul,,,114.3,2434
 s12e040,40,-12,41,-11,coasts,mz,mz_s12e040,Mocimboa,"Coast and waters from 12°S to 11°S, 40°E to 41°E, including Mocimboa.",Mozambique: Cabo Delgado,,,158.3,1706
 s12e043,43,-12,44,-11,coasts,km,km_s13e043,Moroni,"Coast and waters from 12°S to 11°S, 43°E to 44°E, including Moroni.",Comoros,,,158.6,2822
+s12e047,47,-12,48,-11,polar,tf,tf_s12e047,Off Antsiranana,"Coast and waters from 12°S to 11°S, 47°E to 48°E.",French Southern and Antarctic Lands,,,12.8,2908
 s12e049,49,-12,50,-11,coasts,mg,mg_s12e049,Off Antsiranana,"Coast and waters from 12°S to 11°S, 49°E to 50°E.",Madagascar,,,18.4,2903
 s12e130,130,-12,131,-11,coasts,au,au_s12e131,Off Darwin,"Coast and waters from 12°S to 11°S, 130°E to 131°E.",Australia,,,477.3,2250
 s12e131,131,-12,132,-11,coasts,au,au_s12e131,Off McMinns Lagoon,"Coast and waters from 12°S to 11°S, 131°E to 132°E.",Australia,,,348.7,2562
@@ -3424,6 +3932,7 @@ s16e046,46,-16,47,-15,coasts,mg,mg_s14e047,Mahajanga,"Coast and waters from 16°
 s16e047,47,-16,48,-15,coasts,mg,mg_s14e047,Off Antsohihy,"Coast and waters from 16°S to 15°S, 47°E to 48°E.",Madagascar,,,150.9,369
 s16e049,49,-16,50,-15,coasts,mg,mg_s17e050,Maroantsetra,"Coast and waters from 16°S to 15°S, 49°E to 50°E, including Maroantsetra.",Madagascar: Toamasina,,,131.3,595
 s16e050,50,-16,51,-15,coasts,mg,mg_s15e050,Off Antalaha,"Coast and waters from 16°S to 15°S, 50°E to 51°E.",Madagascar,,,163.1,1941
+s16e054,54,-16,55,-15,polar,tf,tf_s16e054,Indian Ocean,"Coast and waters from 16°S to 15°S, 54°E to 55°E.",French Southern and Antarctic Lands,,,5.4,2852
 s16e123,123,-16,124,-15,coasts,au,au_s17e123,Off Derby,"Coast and waters from 16°S to 15°S, 123°E to 124°E.",Australia,,,9.7,2857
 s16e124,124,-16,125,-15,coasts,au,au_s17e123,Off Derby,"Coast and waters from 16°S to 15°S, 124°E to 125°E.",Australia,,,669.7,2526
 s16e125,125,-16,126,-15,coasts,au,au_s15e124,Indian Ocean,"Coast and waters from 16°S to 15°S, 125°E to 126°E.",Australia,,,244.4,418
@@ -3500,6 +4009,7 @@ s18e011,11,-18,12,-17,coasts,na,na_s19e011,Off Tômbua,"Coast and waters from 18
 s18e036,36,-18,37,-17,coasts,mz,mz_s21e035,Quelimane,"Coast and waters from 18°S to 17°S, 36°E to 37°E, including Quelimane and Nicuadala.",Mozambique: Zambezia,,,46.9,150
 s18e037,37,-18,38,-17,coasts,mz,mz_s18e038,Off Nicuadala,"Coast and waters from 18°S to 17°S, 37°E to 38°E.",Mozambique,,,140.2,1290
 s18e038,38,-18,39,-17,coasts,mz,mz_s18e038,Off Mocuba,"Coast and waters from 18°S to 17°S, 38°E to 39°E.",Mozambique,,,159.8,2578
+s18e042,42,-18,43,-17,polar,tf,tf_s18e042,Off Maintirano,"Coast and waters from 18°S to 17°S, 42°E to 43°E.",French Southern and Antarctic Lands,,,8.9,2826
 s18e043,43,-18,44,-17,coasts,mg,mg_s18e043,Off Maintirano,"Coast and waters from 18°S to 17°S, 43°E to 44°E.",Madagascar,,,42.9,2818
 s18e044,44,-18,45,-17,coasts,mg,mg_s18e043,Off Maintirano,"Coast and waters from 18°S to 17°S, 44°E to 45°E.",Madagascar,,,84.2,228
 s18e049,49,-18,50,-17,coasts,mg,mg_s17e050,Off Toamasina,"Coast and waters from 18°S to 17°S, 49°E to 50°E.",Madagascar,,,138.9,1616
@@ -3623,6 +4133,7 @@ s21w179,-179,-21,-178,-20,coasts,fj,fj_s21w179,South Pacific Ocean,"Coast and wa
 s22e013,13,-22,14,-21,coasts,na,na_s22e013,Off Swakopmund,"Coast and waters from 22°S to 21°S, 13°E to 14°E.",Namibia,,,106.9,2351
 s22e014,14,-22,15,-21,coasts,na,na_s25e014,Off Swakopmund,"Coast and waters from 22°S to 21°S, 14°E to 15°E.",Namibia,,,27.7,150
 s22e035,35,-22,36,-21,coasts,mz,mz_s22e035,Vilanculos,"Coast and waters from 22°S to 21°S, 35°E to 36°E, including Vilanculos.",Mozambique: Inhambane,,,231.1,2469
+s22e039,39,-22,40,-21,polar,tf,tf_s22e039,Mozambique Channel,"Coast and waters from 22°S to 21°S, 39°E to 40°E.",French Southern and Antarctic Lands,,,6.1,2755
 s22e043,43,-22,44,-21,coasts,mg,mg_s25e043,Morombe,"Coast and waters from 22°S to 21°S, 43°E to 44°E, including Morombe.",Madagascar: Toliary,,,168.4,1639
 s22e048,48,-22,49,-21,coasts,mg,mg_s20e049,Mananjary,"Coast and waters from 22°S to 21°S, 48°E to 49°E, including Mananjary.",Madagascar: Fianarantsoa,,,117.0,2064
 s22e055,55,-22,56,-21,coasts,fr,fr_s21e055,St.-Benoit,"Coast and waters from 22°S to 21°S, 55°E to 56°E, including St.-Benoit.",France: La Réunion,,,131.5,2408
@@ -3656,6 +4167,7 @@ s22w175,-175,-22,-174,-21,popular,to,to_s22w176,Off Nuku'alofa,"Coast and waters
 s22w176,-176,-22,-175,-21,popular,to,to_s22w176,Nuku'alofa,"Coast and waters from 22°S to 21°S, 176°W to 175°W, including Nuku'alofa.",Tonga,,,108.3,2805
 s23e014,14,-23,15,-22,coasts,na,na_s25e014,Walvis Bay,"Coast and waters from 23°S to 22°S, 14°E to 15°E, including Walvis Bay and Swakopmund.",Namibia: Erongo,,,154.8,1344
 s23e035,35,-23,36,-22,coasts,mz,mz_s22e035,Off Vilanculos,"Coast and waters from 23°S to 22°S, 35°E to 36°E.",Mozambique,,,269.0,1750
+s23e040,40,-23,41,-22,polar,tf,tf_s23e040,Mozambique Channel,"Coast and waters from 23°S to 22°S, 40°E to 41°E.",French Southern and Antarctic Lands,,,26.9,2754
 s23e043,43,-23,44,-22,coasts,mg,mg_s25e043,Off Morombe,"Coast and waters from 23°S to 22°S, 43°E to 44°E.",Madagascar,,,130.5,974
 s23e047,47,-23,48,-22,coasts,mg,mg_s26e047,Farafangana,"Coast and waters from 23°S to 22°S, 47°E to 48°E, including Farafangana.",Madagascar: Fianarantsoa,,,87.7,333
 s23e048,48,-23,49,-22,coasts,mg,mg_s20e049,Off Farafangana,"Coast and waters from 23°S to 22°S, 48°E to 49°E.",Madagascar,,,28.2,2725
@@ -3901,6 +4413,7 @@ s37w057,-57,-37,-56,-36,coasts,ar,ar_s38w057,Mar de Ajó,"Coast and waters from 
 s37w058,-58,-37,-57,-36,coasts,ar,ar_s38w057,Dolores,"Coast and waters from 37°S to 36°S, 58°W to 57°W, including Dolores.",Argentina: Ciudad de Buenos Aires,,,50.6,232
 s37w073,-73,-37,-72,-36,coasts,cl,cl_s35w073,Chillán,"Coast and waters from 37°S to 36°S, 73°W to 72°W, including Chillán and Quirihue.",Chile: Ñuble,,,91.8,301
 s37w074,-74,-37,-73,-36,coasts,cl,cl_s39w075,Concepción,"Coast and waters from 37°S to 36°S, 74°W to 73°W, including Concepción and Talcahuano.",Chile: Bío-Bío,,,83.5,2346
+s38e076,76.5,-38,78,-37,polar,tf,tf_s38e076,Indian Ocean,"Coast and waters from 38°S to 37°S, 76.5°E to 78°E.",French Southern and Antarctic Lands,,,26.8,3532
 s38e139,139.5,-38,141,-37,coasts,au,au_s39e139,Mount Gambier,"Coast and waters from 38°S to 37°S, 139.5°E to 141°E, including Mount Gambier and Penola.",Australia: South Australia,,,149.4,1469
 s38e144,144,-38,145.5,-37,coasts,au,au_s40e144,Melbourne,"Coast and waters from 38°S to 37°S, 144°E to 145.5°E, including Melbourne, Melton, Sunbury and Seymour.",Australia: Victoria,,,47.3,150
 s38e147,147,-38,148.5,-37,popular,au,au_s39e147,Bairnsdale,"Coast and waters from 38°S to 37°S, 147°E to 148.5°E, including Bairnsdale.",Australia: Victoria,,,71.5,300
@@ -3915,6 +4428,7 @@ s38w057,-57,-38,-55.5,-37,coasts,ar,ar_s38w057,Off Mar de Ajó,"Coast and waters
 s38w059,-58.5,-38,-57,-37,coasts,ar,ar_s40w062,Balcarce,"Coast and waters from 38°S to 37°S, 58.5°W to 57°W, including Balcarce.",Argentina: Ciudad de Buenos Aires,,,91.2,578
 s38w074,-73.5,-38,-72,-37,coasts,cl,cl_s39w075,Coronel,"Coast and waters from 38°S to 37°S, 73.5°W to 72°W, including Coronel, Lota, Los Angeles, Angol and Curanilahue.",Chile: Bío-Bío,,,70.0,234
 s38w075,-75,-38,-73.5,-37,coasts,cl,cl_s39w075,Lebu,"Coast and waters from 38°S to 37°S, 75°W to 73.5°W, including Lebu.",Chile: Bío-Bío,,,128.0,3424
+s39e076,76.5,-39,78,-38,polar,tf,tf_s38e076,Indian Ocean,"Coast and waters from 39°S to 38°S, 76.5°E to 78°E.",French Southern and Antarctic Lands,,,11.9,3478
 s39e139,139.5,-39,141,-38,coasts,au,au_s39e139,Off Mount Gambier,"Coast and waters from 39°S to 38°S, 139.5°E to 141°E.",Australia,,,43.3,3457
 s39e141,141,-39,142.5,-38,coasts,au,au_s40e144,Warrnambool,"Coast and waters from 39°S to 38°S, 141°E to 142.5°E, including Warrnambool and Portland.",Australia: Victoria,,,185.6,2621
 s39e142,142.5,-39,144,-38,coasts,au,au_s40e144,Colac,"Coast and waters from 39°S to 38°S, 142.5°E to 144°E, including Colac.",Australia: Victoria,,,168.7,1363
@@ -4008,6 +4522,8 @@ s46w074,-73.5,-46,-72,-45,coasts,cl,cl_s44w075,Puerto Aisén,"Coast and waters f
 s46w075,-75,-46,-73.5,-45,coasts,cl,cl_s45w075,Off Puerto Aisén,"Coast and waters from 46°S to 45°S, 75°W to 73.5°W.",Chile,,,1323.8,3339
 s46w077,-76.5,-46,-75,-45,coasts,cl,cl_s45w075,South Pacific Ocean,"Coast and waters from 46°S to 45°S, 76.5°W to 75°W.",Chile,,,34.9,3123
 s47e037,37.5,-47,39,-46,coasts,za,za_s47e037,Indian Ocean,"Coast and waters from 47°S to 46°S, 37.5°E to 39°E.",South Africa,,,88.8,3070
+s47e049,49.5,-47,51,-46,polar,tf,tf_s47e049,Indian Ocean,"Coast and waters from 47°S to 46°S, 49.5°E to 51°E.",French Southern and Antarctic Lands,,,30.0,3068
+s47e051,51,-47,52.5,-46,polar,tf,tf_s47e049,Indian Ocean,"Coast and waters from 47°S to 46°S, 51°E to 52.5°E.",French Southern and Antarctic Lands,,,46.7,3068
 s47e165,165,-47,166.5,-46,coasts,nz,nz_s46e165,Off Te Anau,"Coast and waters from 47°S to 46°S, 165°E to 166.5°E.",New Zealand,,,2.8,3053
 s47e166,166.5,-47,168,-46,popular,nz,nz_s48e166,Off Oban,"Coast and waters from 47°S to 46°S, 166.5°E to 168°E.",New Zealand,,,321.2,2602
 s47e168,168,-47,169.5,-46,popular,nz,nz_s48e166,Invercargill,"Coast and waters from 47°S to 46°S, 168°E to 169.5°E, including Invercargill, Oban and Gore.",New Zealand: Southland,,,361.1,1667
@@ -4025,6 +4541,8 @@ s48w068,-67.5,-48,-66,-47,coasts,ar,ar_s48w066,Off Puerto Deseado,"Coast and wat
 s48w074,-73.5,-48,-72,-47,coasts,cl,cl_s48w074,Cochrane,"Coast and waters from 48°S to 47°S, 73.5°W to 72°W, including Cochrane.",Chile: Ais,,,40.5,150
 s48w075,-75,-48,-73.5,-47,coasts,cl,cl_s48w077,Off Cochrane,"Coast and waters from 48°S to 47°S, 75°W to 73.5°W.",Chile,,,1060.5,2477
 s48w077,-76.5,-48,-75,-47,coasts,cl,cl_s48w077,South Pacific Ocean,"Coast and waters from 48°S to 47°S, 76.5°W to 75°W.",Chile,,,139.8,3033
+s49e067,67.5,-49,69,-48,polar,tf,tf_s49e069,Indian Ocean,"Coast and waters from 49°S to 48°S, 67.5°E to 69°E.",French Southern and Antarctic Lands,,,111.0,2976
+s49e069,69,-49,70.5,-48,polar,tf,tf_s49e069,Indian Ocean,"Coast and waters from 49°S to 48°S, 69°E to 70.5°E.",French Southern and Antarctic Lands,,,213.6,3057
 s49e166,166.5,-49,168,-48,coasts,nz,nz_s49e166,Off Oban,"Coast and waters from 49°S to 48°S, 166.5°E to 168°E.",New Zealand,,,20.0,2954
 s49w066,-66,-49,-64.5,-48,coasts,ar,ar_s49w066,Off Puerto Deseado,"Coast and waters from 49°S to 48°S, 66°W to 64.5°W.",Argentina,,,24.5,2949
 s49w068,-67.5,-49,-66,-48,coasts,ar,ar_s49w066,Off Puerto Deseado,"Coast and waters from 49°S to 48°S, 67.5°W to 66°W.",Argentina,,,162.9,1602
@@ -4032,6 +4550,9 @@ s49w069,-69,-49,-67.5,-48,coasts,ar,ar_s49w069,Off Puerto San Julián,"Coast and
 s49w074,-73.5,-49,-72,-48,coasts,cl,cl_s52w075,Villa O'Higgins,"Coast and waters from 49°S to 48°S, 73.5°W to 72°W, including Villa O'Higgins.",Chile: Santa Cruz,,,63.3,150
 s49w075,-75,-49,-73.5,-48,coasts,cl,cl_s52w075,Off Villa O'Higgins,"Coast and waters from 49°S to 48°S, 75°W to 73.5°W.",Chile,,,1255.0,1999
 s49w077,-76.5,-49,-75,-48,coasts,cl,cl_s52w075,South Pacific Ocean,"Coast and waters from 49°S to 48°S, 76.5°W to 75°W.",Chile,,,962.1,3212
+s50e067,67.5,-50,69,-49,polar,tf,tf_s49e069,Indian Ocean,"Coast and waters from 50°S to 49°S, 67.5°E to 69°E.",French Southern and Antarctic Lands,,,187.1,2826
+s50e069,69,-50,70.5,-49,polar,tf,tf_s49e069,Indian Ocean,"Coast and waters from 50°S to 49°S, 69°E to 70.5°E.",French Southern and Antarctic Lands,,,846.2,2606
+s50e070,70.5,-50,72,-49,polar,tf,tf_s49e069,Indian Ocean,"Coast and waters from 50°S to 49°S, 70.5°E to 72°E.",French Southern and Antarctic Lands,,,29.3,2891
 s50e178,178.5,-50,180,-49,coasts,nz,nz_s50e178,South Pacific Ocean,"Coast and waters from 50°S to 49°S, 178.5°E to 180°E.",New Zealand,,,33.8,2896
 s50w069,-69,-50,-67.5,-49,coasts,ar,ar_s52w069,Puerto San Julián,"Coast and waters from 50°S to 49°S, 69°W to 67.5°W, including Puerto San Julián and Comondante Luis Piedrabuena.",Argentina: Santa Cruz,,,297.4,739
 s50w075,-75,-50,-73.5,-49,coasts,cl,cl_s52w075,Off Villa O'Higgins,"Coast and waters from 50°S to 49°S, 75°W to 73.5°W.",Chile,,,1232.8,1921
@@ -4050,6 +4571,7 @@ s52w071,-70.5,-52,-69,-51,coasts,ar,ar_s52w069,Río Gallegos,"Coast and waters f
 s52w074,-73.5,-52,-72,-51,coasts,cl,cl_s55w071,Puerto Natales,"Coast and waters from 52°S to 51°S, 73.5°W to 72°W, including Puerto Natales and 28 de Noviembre.",Chile: Magallanes y Antártica Chilena,,,546.3,914
 s52w075,-75,-52,-73.5,-51,coasts,cl,cl_s52w075,Off Puerto Natales,"Coast and waters from 52°S to 51°S, 75°W to 73.5°W.",Chile,,,1592.4,3284
 s52w077,-76.5,-52,-75,-51,coasts,cl,cl_s50w077,South Pacific Ocean,"Coast and waters from 52°S to 51°S, 76.5°W to 75°W.",Chile,,,206.6,2862
+s53e072,72,-53,73.5,-52,polar,hm,hm_s53e072,Indian Ocean,"Coast and waters from 53°S to 52°S, 72°E to 73.5°E.",Heard I. and McDonald Islands,,,15.6,2709
 s53e168,168,-53,169.5,-52,coasts,nz,nz_s53e168,South Pacific Ocean,"Coast and waters from 53°S to 52°S, 168°E to 169.5°E.",New Zealand,,,57.7,2728
 s53w059,-58.5,-53,-57,-52,coasts,fk,fk_s52w062,Off Stanley,"Coast and waters from 53°S to 52°S, 58.5°W to 57°W.",Falkland Islands,,,31.2,2721
 s53w060,-60,-53,-58.5,-52,coasts,fk,fk_s52w062,Off Fox Bay,"Coast and waters from 53°S to 52°S, 60°W to 58.5°W.",Falkland Islands,,,397.9,2865
@@ -4060,6 +4582,12 @@ s53w072,-72,-53,-70.5,-52,coasts,cl,cl_s55w071,Río Verde,"Coast and waters from
 s53w074,-73.5,-53,-72,-52,coasts,cl,cl_s55w071,Off Puerto Natales,"Coast and waters from 53°S to 52°S, 73.5°W to 72°W.",Chile,,,1115.2,1845
 s53w075,-75,-53,-73.5,-52,coasts,cl,cl_s53w075,Off Puerto Natales,"Coast and waters from 53°S to 52°S, 75°W to 73.5°W.",Chile,,,1263.2,3285
 s53w077,-76.5,-53,-75,-52,coasts,cl,cl_s50w077,South Pacific Ocean,"Coast and waters from 53°S to 52°S, 76.5°W to 75°W.",Chile,,,11.7,2707
+s54e072,72,-54,73.5,-53,polar,hm,hm_s53e072,Indian Ocean,"Coast and waters from 54°S to 53°S, 72°E to 73.5°E.",Heard I. and McDonald Islands,,,45.9,2647
+s54e073,73.5,-54,75,-53,polar,hm,hm_s53e072,Indian Ocean,"Coast and waters from 54°S to 53°S, 73.5°E to 75°E.",Heard I. and McDonald Islands,,,48.8,2639
+s54w038,-37.5,-54,-36,-53,polar,gs,gs_s54w039,Off Grytviken,"Coast and waters from 54°S to 53°S, 37.5°W to 36°W.",South Georgia and the Islands,,,10.5,2646
+s54w039,-39,-54,-37.5,-53,polar,gs,gs_s54w039,Off Grytviken,"Coast and waters from 54°S to 53°S, 39°W to 37.5°W.",South Georgia and the Islands,,,24.8,2658
+s54w042,-42,-54,-40.5,-53,polar,gs,gs_s54w044,South Atlantic Ocean,"Coast and waters from 54°S to 53°S, 42°W to 40.5°W.",South Georgia and the Islands,,,20.3,2658
+s54w044,-43.5,-54,-42,-53,polar,gs,gs_s54w044,South Atlantic Ocean,"Coast and waters from 54°S to 53°S, 43.5°W to 42°W.",South Georgia and the Islands,,,22.8,2661
 s54w068,-67.5,-54,-66,-53,coasts,ar,ar_s55w065,Off Rio Grande,"Coast and waters from 54°S to 53°S, 67.5°W to 66°W.",Argentina,,,8.9,2641
 s54w069,-69,-54,-67.5,-53,coasts,ar,ar_s55w065,Rio Grande,"Coast and waters from 54°S to 53°S, 69°W to 67.5°W, including Rio Grande.",Argentina: Tierra del Fuego,,,181.3,1157
 s54w071,-70.5,-54,-69,-53,coasts,cl,cl_s55w071,Off Punta Arenas,"Coast and waters from 54°S to 53°S, 70.5°W to 69°W.",Chile,,,310.6,1065
@@ -4068,6 +4596,9 @@ s54w074,-73.5,-54,-72,-53,coasts,cl,cl_s53w075,Off Río Verde,"Coast and waters 
 s54w075,-75,-54,-73.5,-53,coasts,cl,cl_s53w075,South Pacific Ocean,"Coast and waters from 54°S to 53°S, 75°W to 73.5°W.",Chile,,,439.0,2899
 s55e003,3,-55,4.5,-54,coasts,no,no_s55e003,South Atlantic Ocean,"Coast and waters from 55°S to 54°S, 3°E to 4.5°E.",Norway,,,29.1,2592
 s55e157,157.5,-55,159,-54,coasts,au,au_s55e157,Indian Ocean,"Coast and waters from 55°S to 54°S, 157.5°E to 159°E.",Australia,,,68.3,2619
+s55w036,-36,-55,-34.5,-54,polar,gs,gs_s54w039,Off Grytviken,"Coast and waters from 55°S to 54°S, 36°W to 34.5°W.",South Georgia and the Islands,,,86.3,2619
+s55w038,-37.5,-55,-36,-54,polar,gs,gs_s54w039,Grytviken,"Coast and waters from 55°S to 54°S, 37.5°W to 36°W, including Grytviken.",South Georgia and the Islands,,,525.7,2409
+s55w039,-39,-55,-37.5,-54,polar,gs,gs_s54w039,Off Grytviken,"Coast and waters from 55°S to 54°S, 39°W to 37.5°W.",South Georgia and the Islands,,,107.6,2621
 s55w065,-64.5,-55,-63,-54,coasts,ar,ar_s55w065,South Atlantic Ocean,"Coast and waters from 55°S to 54°S, 64.5°W to 63°W.",Argentina,,,145.3,2651
 s55w066,-66,-55,-64.5,-54,coasts,ar,ar_s55w065,South Atlantic Ocean,"Coast and waters from 55°S to 54°S, 66°W to 64.5°W.",Argentina,,,224.9,2415
 s55w068,-67.5,-55,-66,-54,coasts,ar,ar_s55w065,Off Puerto Williams,"Coast and waters from 55°S to 54°S, 67.5°W to 66°W.",Argentina,,,224.5,1094
@@ -4075,7 +4606,442 @@ s55w069,-69,-55,-67.5,-54,coasts,cl,cl_s55w071,Ushuaia,"Coast and waters from 55
 s55w071,-70.5,-55,-69,-54,coasts,cl,cl_s55w071,Off Ushuaia,"Coast and waters from 55°S to 54°S, 70.5°W to 69°W.",Chile,,,1037.0,1871
 s55w072,-72,-55,-70.5,-54,coasts,cl,cl_s55w072,Off Punta Arenas,"Coast and waters from 55°S to 54°S, 72°W to 70.5°W.",Chile,,,1637.8,3141
 s55w074,-73.5,-55,-72,-54,coasts,cl,cl_s53w075,Off Punta Arenas,"Coast and waters from 55°S to 54°S, 73.5°W to 72°W.",Chile,,,460.9,2849
+s56w036,-36,-56,-34.5,-55,polar,gs,gs_s54w039,Off Grytviken,"Coast and waters from 56°S to 55°S, 36°W to 34.5°W.",South Georgia and the Islands,,,43.3,2557
 s56w068,-67.5,-56,-66,-55,coasts,cl,cl_s55w072,Off Puerto Williams,"Coast and waters from 56°S to 55°S, 67.5°W to 66°W.",Chile,,,399.8,2588
 s56w069,-69,-56,-67.5,-55,coasts,cl,cl_s55w072,Off Ushuaia,"Coast and waters from 56°S to 55°S, 69°W to 67.5°W.",Chile,,,755.6,2522
 s56w071,-70.5,-56,-69,-55,coasts,cl,cl_s55w072,Off Ushuaia,"Coast and waters from 56°S to 55°S, 70.5°W to 69°W.",Chile,,,660.0,2761
 s56w072,-72,-56,-70.5,-55,coasts,cl,cl_s55w072,South Pacific Ocean,"Coast and waters from 56°S to 55°S, 72°W to 70.5°W.",Chile,,,113.6,2571
+s57w029,-28.5,-57,-27,-56,polar,gs,gs_s57w029,South Atlantic Ocean,"Coast and waters from 57°S to 56°S, 28.5°W to 27°W.",South Georgia and the Islands,,,43.6,2482
+s57w069,-69,-57,-67.5,-56,polar,cl,cl_s57w069,Off Puerto Williams,"Coast and waters from 57°S to 56°S, 69°W to 67.5°W.",Chile,,,5.3,2451
+s58w027,-27,-58,-25.5,-57,polar,gs,gs_s59w028,South Atlantic Ocean,"Coast and waters from 58°S to 57°S, 27°W to 25.5°W.",South Georgia and the Islands,,,40.8,2414
+s59w028,-28,-59,-26,-58,polar,gs,gs_s59w028,South Atlantic Ocean,"Coast and waters from 59°S to 58°S, 28°W to 26°W.",South Georgia and the Islands,,,42.8,3108
+s60w028,-28,-60,-26,-59,polar,gs,gs_s59w028,South Atlantic Ocean,"Coast and waters from 60°S to 59°S, 28°W to 26°W.",South Georgia and the Islands,,,61.3,3046
+s61w046,-46,-61,-44,-60,polar,aq,aq_s61w046,Orcadas Station,"Coast and waters from 61°S to 60°S, 46°W to 44°W, including Orcadas Station and Signy Research Station.",Antarctica,,,216.8,3025
+s61w048,-48,-61,-46,-60,polar,aq,aq_s61w046,Off Signy Research Station,"Coast and waters from 61°S to 60°S, 48°W to 46°W.",Antarctica,,,4.4,2914
+s62w056,-56,-62,-54,-61,polar,aq,aq_s62w056,Bransfield Strait,"Coast and waters from 62°S to 61°S, 56°W to 54°W.",Antarctica,,,163.4,2875
+s62w058,-58,-62,-56,-61,polar,aq,aq_s62w056,Elephant Island,"Coast and waters from 62°S to 61°S, 58°W to 56°W, including Elephant Island.",Antarctica,,,30.2,2817
+s62w060,-60,-62,-58,-61,polar,aq,aq_s62w056,Off Artigas Base,"Coast and waters from 62°S to 61°S, 60°W to 58°W.",Antarctica,,,39.3,2818
+s63w058,-58,-63,-56,-62,polar,aq,aq_s62w056,Off Esperanza Base,"Coast and waters from 63°S to 62°S, 58°W to 56°W.",Antarctica,,,40.0,2751
+s63w060,-60,-63,-58,-62,polar,aq,aq_s62w056,Base Presidente Montalva,"Coast and waters from 63°S to 62°S, 60°W to 58°W, including Base Presidente Montalva, King Sejong Station, Carlini Base, Artigas Base and Capitan Arturo Prat Station.",Antarctica,,,357.5,2840
+s63w062,-62,-63,-60,-62,polar,aq,aq_s63w062,Off Capitan Arturo Prat Station,"Coast and waters from 63°S to 62°S, 62°W to 60°W.",Antarctica,,,307.6,2835
+s63w064,-64,-63,-62,-62,polar,aq,aq_s63w062,Southern Ocean,"Coast and waters from 63°S to 62°S, 64°W to 62°W.",Antarctica,,,38.9,2745
+s64w056,-56,-64,-54,-63,polar,aq,aq_s64w056,Off Marambio Base,"Coast and waters from 64°S to 63°S, 56°W to 54°W.",Antarctica,,,169.0,2573
+s64w058,-58,-64,-56,-63,polar,aq,aq_s64w056,Esperanza Base,"Coast and waters from 64°S to 63°S, 58°W to 56°W, including Esperanza Base and Gen. O'Higgins Base.",Antarctica,,,653.6,2520
+s64w060,-60,-64,-58,-63,polar,aq,aq_s64w056,Off Gen. O'Higgins Base,"Coast and waters from 64°S to 63°S, 60°W to 58°W.",Antarctica,,,296.1,2155
+s64w062,-62,-64,-60,-63,polar,aq,aq_s63w062,Off Capitan Arturo Prat Station,"Coast and waters from 64°S to 63°S, 62°W to 60°W.",Antarctica,,,205.1,2756
+s64w064,-64,-64,-62,-63,polar,aq,aq_s63w062,Off Palmer Station,"Coast and waters from 64°S to 63°S, 64°W to 62°W.",Antarctica,,,70.8,2670
+s65w058,-58,-65,-56,-64,polar,aq,aq_s64w056,Marambio Base,"Coast and waters from 65°S to 64°S, 58°W to 56°W, including Marambio Base.",Antarctica,,,405.0,2572
+s65w060,-60,-65,-58,-64,polar,aq,aq_s66w060,Off Gen. O'Higgins Base,"Coast and waters from 65°S to 64°S, 60°W to 58°W.",Antarctica,,,353.7,2145
+s65w062,-62,-65,-60,-64,polar,aq,aq_s66w060,Bransfield Strait,"Coast and waters from 65°S to 64°S, 62°W to 60°W.",Antarctica,,,414.0,1511
+s65w064,-64,-65,-62,-64,polar,aq,aq_s65w066,Off Palmer Station,"Coast and waters from 65°S to 64°S, 64°W to 62°W.",Antarctica,,,860.0,2449
+s65w066,-66,-65,-64,-64,polar,aq,aq_s65w066,Palmer Station,"Coast and waters from 65°S to 64°S, 66°W to 64°W, including Palmer Station.",Antarctica,,,44.4,2544
+s66e052,52,-66,54,-65,polar,aq,aq_s66e052,Southern Ocean,"Coast and waters from 66°S to 65°S, 52°E to 54°E.",Antarctica,,,93.5,2377
+s66e054,54,-66,56,-65,polar,aq,aq_s66e052,Southern Ocean,"Coast and waters from 66°S to 65°S, 54°E to 56°E.",Antarctica,,,70.1,2368
+s66e092,92,-66,94,-65,polar,aq,aq_s66e092,Off Mirny Station,"Coast and waters from 66°S to 65°S, 92°E to 94°E.",Antarctica,,,54.1,2457
+s66e100,100,-66,102,-65,polar,aq,aq_s66e100,Davis Sea,"Coast and waters from 66°S to 65°S, 100°E to 102°E.",Antarctica,,,240.6,2315
+s66e102,102,-66,104,-65,polar,aq,aq_s66e104,Davis Sea,"Coast and waters from 66°S to 65°S, 102°E to 104°E.",Antarctica,,,209.0,2426
+s66e104,104,-66,106,-65,polar,aq,aq_s66e104,Davis Sea,"Coast and waters from 66°S to 65°S, 104°E to 106°E.",Antarctica,,,1.9,2452
+s66e110,110,-66,112,-65,polar,aq,aq_s66e110,Off Casey Station,"Coast and waters from 66°S to 65°S, 110°E to 112°E.",Antarctica,,,35.8,2441
+s66e112,112,-66,114,-65,polar,aq,aq_s66e110,Off Casey Station,"Coast and waters from 66°S to 65°S, 112°E to 114°E.",Antarctica,,,99.0,2236
+s66w060,-60,-66,-58,-65,polar,aq,aq_s66w060,Southern Ocean,"Coast and waters from 66°S to 65°S, 60°W to 58°W.",Antarctica,,,53.2,2475
+s66w062,-62,-66,-60,-65,polar,aq,aq_s68w066,Southern Ocean,"Coast and waters from 66°S to 65°S, 62°W to 60°W.",Antarctica,,,176.7,2466
+s66w064,-64,-66,-62,-65,polar,aq,aq_s68w066,Off Palmer Station,"Coast and waters from 66°S to 65°S, 64°W to 62°W.",Antarctica,,,254.3,564
+s66w066,-66,-66,-64,-65,polar,aq,aq_s65w066,Off Palmer Station,"Coast and waters from 66°S to 65°S, 66°W to 64°W.",Antarctica,,,360.8,2436
+s66w068,-68,-66,-66,-65,polar,aq,aq_s65w066,Southern Ocean,"Coast and waters from 66°S to 65°S, 68°W to 66°W.",Antarctica,,,47.5,2466
+s67e048,48,-67,50,-66,polar,aq,aq_s67e048,Southern Ocean,"Coast and waters from 67°S to 66°S, 48°E to 50°E.",Antarctica,,,130.7,2347
+s67e050,50,-67,52,-66,polar,aq,aq_s67e048,Southern Ocean,"Coast and waters from 67°S to 66°S, 50°E to 52°E.",Antarctica,,,200.2,1025
+s67e052,52,-67,54,-66,polar,aq,aq_s67e052,Southern Ocean,"Coast and waters from 67°S to 66°S, 52°E to 54°E.",Antarctica,,,1.5,150
+s67e054,54,-67,56,-66,polar,aq,aq_s67e056,Southern Ocean,"Coast and waters from 67°S to 66°S, 54°E to 56°E.",Antarctica,,,39.3,150
+s67e056,56,-67,58,-66,polar,aq,aq_s67e056,Southern Ocean,"Coast and waters from 67°S to 66°S, 56°E to 58°E.",Antarctica,,,319.1,2158
+s67e084,84,-67,86,-66,polar,aq,aq_s67e084,Davis Sea,"Coast and waters from 67°S to 66°S, 84°E to 86°E.",Antarctica,,,137.4,2349
+s67e086,86,-67,88,-66,polar,aq,aq_s67e084,Davis Sea,"Coast and waters from 67°S to 66°S, 86°E to 88°E.",Antarctica,,,108.3,2273
+s67e088,88,-67,90,-66,polar,aq,aq_s67e084,Davis Sea,"Coast and waters from 67°S to 66°S, 88°E to 90°E.",Antarctica,,,101.9,2020
+s67e090,90,-67,92,-66,polar,aq,aq_s66e092,Off Mirny Station,"Coast and waters from 67°S to 66°S, 90°E to 92°E.",Antarctica,,,106.8,1648
+s67e092,92,-67,94,-66,polar,aq,aq_s66e092,Mirny Station,"Coast and waters from 67°S to 66°S, 92°E to 94°E, including Mirny Station.",Antarctica,,,122.6,1550
+s67e094,94,-67,96,-66,polar,aq,aq_s67e094,Off Mirny Station,"Coast and waters from 67°S to 66°S, 94°E to 96°E.",Antarctica,,,125.2,1549
+s67e096,96,-67,98,-66,polar,aq,aq_s67e094,Davis Sea,"Coast and waters from 67°S to 66°S, 96°E to 98°E.",Antarctica,,,259.5,1488
+s67e098,98,-67,100,-66,polar,aq,aq_s66e100,Davis Sea,"Coast and waters from 67°S to 66°S, 98°E to 100°E.",Antarctica,,,294.2,1685
+s67e100,100,-67,102,-66,polar,aq,aq_s66e100,Davis Sea,"Coast and waters from 67°S to 66°S, 100°E to 102°E.",Antarctica,,,190.0,762
+s67e102,102,-67,104,-66,polar,aq,aq_s66e104,Antarctica coast,"Coast and waters from 67°S to 66°S, 102°E to 104°E.",Antarctica,,,5.8,150
+s67e104,104,-67,106,-66,polar,aq,aq_s66e104,Vincennes Bay,"Coast and waters from 67°S to 66°S, 104°E to 106°E.",Antarctica,,,98.9,509
+s67e106,106,-67,108,-66,polar,aq,aq_s66e104,Vincennes Bay,"Coast and waters from 67°S to 66°S, 106°E to 108°E.",Antarctica,,,152.1,1309
+s67e108,108,-67,110,-66,polar,aq,aq_s66e110,Off Casey Station,"Coast and waters from 67°S to 66°S, 108°E to 110°E.",Antarctica,,,136.7,2137
+s67e110,110,-67,112,-66,polar,aq,aq_s66e110,Casey Station,"Coast and waters from 67°S to 66°S, 110°E to 112°E, including Casey Station.",Antarctica,,,149.0,752
+s67e112,112,-67,114,-66,polar,aq,aq_s67e114,Off Casey Station,"Coast and waters from 67°S to 66°S, 112°E to 114°E.",Antarctica,,,9.4,150
+s67e114,114,-67,116,-66,polar,aq,aq_s67e114,Southern Ocean,"Coast and waters from 67°S to 66°S, 114°E to 116°E.",Antarctica,,,190.2,1441
+s67e116,116,-67,118,-66,polar,aq,aq_s67e116,Southern Ocean,"Coast and waters from 67°S to 66°S, 116°E to 118°E.",Antarctica,,,15.1,2367
+s67e118,118,-67,120,-66,polar,aq,aq_s67e116,Southern Ocean,"Coast and waters from 67°S to 66°S, 118°E to 120°E.",Antarctica,,,0.1,2356
+s67e120,120,-67,122,-66,polar,aq,aq_s67e120,Southern Ocean,"Coast and waters from 67°S to 66°S, 120°E to 122°E.",Antarctica,,,122.6,2426
+s67e122,122,-67,124,-66,polar,aq,aq_s67e122,Southern Ocean,"Coast and waters from 67°S to 66°S, 122°E to 124°E.",Antarctica,,,100.9,1910
+s67e124,124,-67,126,-66,polar,aq,aq_s67e122,Southern Ocean,"Coast and waters from 67°S to 66°S, 124°E to 126°E.",Antarctica,,,145.7,1504
+s67e126,126,-67,128,-66,polar,aq,aq_s67e128,Southern Ocean,"Coast and waters from 67°S to 66°S, 126°E to 128°E.",Antarctica,,,220.5,2031
+s67e128,128,-67,130,-66,polar,aq,aq_s67e128,Porpoise Bay,"Coast and waters from 67°S to 66°S, 128°E to 130°E.",Antarctica,,,93.1,2130
+s67e130,130,-67,132,-66,polar,aq,aq_s67e130,Southern Ocean,"Coast and waters from 67°S to 66°S, 130°E to 132°E.",Antarctica,,,116.8,664
+s67e132,132,-67,134,-66,polar,aq,aq_s67e130,Southern Ocean,"Coast and waters from 67°S to 66°S, 132°E to 134°E.",Antarctica,,,104.1,452
+s67e134,134,-67,136,-66,polar,aq,aq_s67e136,Southern Ocean,"Coast and waters from 67°S to 66°S, 134°E to 136°E.",Antarctica,,,212.5,952
+s67e136,136,-67,138,-66,polar,aq,aq_s67e136,Southern Ocean,"Coast and waters from 67°S to 66°S, 136°E to 138°E.",Antarctica,,,140.6,1001
+s67e138,138,-67,140,-66,polar,aq,aq_s67e142,Dumont d'Urville Station,"Coast and waters from 67°S to 66°S, 138°E to 140°E, including Dumont d'Urville Station.",Antarctica,,,140.4,1540
+s67e140,140,-67,142,-66,polar,aq,aq_s67e142,Off Dumont d'Urville Station,"Coast and waters from 67°S to 66°S, 140°E to 142°E.",Antarctica,,,109.8,1945
+s67e142,142,-67,144,-66,polar,aq,aq_s67e142,Southern Ocean,"Coast and waters from 67°S to 66°S, 142°E to 144°E.",Antarctica,,,87.6,2285
+s67e162,162,-67,164,-66,polar,aq,aq_s68e162,Southern Ocean,"Coast and waters from 67°S to 66°S, 162°E to 164°E.",Antarctica,,,128.6,2425
+s67w062,-62,-67,-60,-66,polar,aq,aq_s68w066,Southern Ocean,"Coast and waters from 67°S to 66°S, 62°W to 60°W.",Antarctica,,,294.4,2398
+s67w064,-64,-67,-62,-66,polar,aq,aq_s68w066,Off Palmer Station,"Coast and waters from 67°S to 66°S, 64°W to 62°W.",Antarctica,,,372.4,1922
+s67w066,-66,-67,-64,-66,polar,aq,aq_s67w068,Off Palmer Station,"Coast and waters from 67°S to 66°S, 66°W to 64°W.",Antarctica,,,310.4,806
+s67w068,-68,-67,-66,-66,polar,aq,aq_s67w068,Off Rothera Station,"Coast and waters from 67°S to 66°S, 68°W to 66°W.",Antarctica,,,345.3,2305
+s67w070,-70,-67,-68,-66,polar,aq,aq_s67w068,Off Rothera Station,"Coast and waters from 67°S to 66°S, 70°W to 68°W.",Antarctica,,,52.5,2279
+s68e042,42,-68,45,-67,polar,aq,aq_s68e042,Southern Ocean,"Coast and waters from 68°S to 67°S, 42°E to 45°E.",Antarctica,,,78.4,3375
+s68e045,45,-68,48,-67,polar,aq,aq_s68e042,Southern Ocean,"Coast and waters from 68°S to 67°S, 45°E to 48°E.",Antarctica,,,458.9,2472
+s68e048,48,-68,51,-67,polar,aq,aq_s67e048,Southern Ocean,"Coast and waters from 68°S to 67°S, 48°E to 51°E.",Antarctica,,,445.2,1393
+s68e054,54,-68,57,-67,polar,aq,aq_s67e056,Southern Ocean,"Coast and waters from 68°S to 67°S, 54°E to 57°E.",Antarctica,,,148.4,334
+s68e057,57,-68,60,-67,polar,aq,aq_s67e056,Southern Ocean,"Coast and waters from 68°S to 67°S, 57°E to 60°E.",Antarctica,,,293.8,1121
+s68e060,60,-68,63,-67,polar,aq,aq_s68e063,Mawson Station,"Coast and waters from 68°S to 67°S, 60°E to 63°E, including Mawson Station.",Antarctica,,,155.6,1945
+s68e063,63,-68,66,-67,polar,aq,aq_s68e063,Off Mawson Station,"Coast and waters from 68°S to 67°S, 63°E to 66°E.",Antarctica,,,133.8,2223
+s68e066,66,-68,69,-67,polar,aq,aq_s68e069,Southern Ocean,"Coast and waters from 68°S to 67°S, 66°E to 69°E.",Antarctica,,,133.1,2920
+s68e069,69,-68,72,-67,polar,aq,aq_s68e069,Southern Ocean,"Coast and waters from 68°S to 67°S, 69°E to 72°E.",Antarctica,,,62.3,3293
+s68e078,78,-68,81,-67,polar,aq,aq_s68e078,Off Davis Station,"Coast and waters from 68°S to 67°S, 78°E to 81°E.",Antarctica,,,43.0,3359
+s68e081,81,-68,84,-67,polar,aq,aq_s68e078,Southern Ocean,"Coast and waters from 68°S to 67°S, 81°E to 84°E.",Antarctica,,,195.4,2353
+s68e084,84,-68,87,-67,polar,aq,aq_s67e084,Davis Sea,"Coast and waters from 68°S to 67°S, 84°E to 87°E.",Antarctica,,,159.1,560
+s68e111,111,-68,114,-67,polar,aq,aq_s67e114,Off Casey Station,"Coast and waters from 68°S to 67°S, 111°E to 114°E.",Antarctica,,,55.9,150
+s68e114,114,-68,117,-67,polar,aq,aq_s67e114,Southern Ocean,"Coast and waters from 68°S to 67°S, 114°E to 117°E.",Antarctica,,,264.9,980
+s68e117,117,-68,120,-67,polar,aq,aq_s67e120,Southern Ocean,"Coast and waters from 68°S to 67°S, 117°E to 120°E.",Antarctica,,,319.9,975
+s68e120,120,-68,123,-67,polar,aq,aq_s67e120,Southern Ocean,"Coast and waters from 68°S to 67°S, 120°E to 123°E.",Antarctica,,,113.4,437
+s68e126,126,-68,129,-67,polar,aq,aq_s67e128,Porpoise Bay,"Coast and waters from 68°S to 67°S, 126°E to 129°E.",Antarctica,,,134.7,292
+s68e129,129,-68,132,-67,polar,aq,aq_s67e128,Porpoise Bay,"Coast and waters from 68°S to 67°S, 129°E to 132°E.",Antarctica,,,31.0,150
+s68e141,141,-68,144,-67,polar,aq,aq_s67e142,Off Dumont d'Urville Station,"Coast and waters from 68°S to 67°S, 141°E to 144°E.",Antarctica,,,92.7,156
+s68e144,144,-68,147,-67,polar,aq,aq_s68e144,Southern Ocean,"Coast and waters from 68°S to 67°S, 144°E to 147°E.",Antarctica,,,453.2,2807
+s68e162,162,-68,165,-67,polar,aq,aq_s68e162,Southern Ocean,"Coast and waters from 68°S to 67°S, 162°E to 165°E.",Antarctica,,,80.1,3418
+s68w066,-66,-68,-63,-67,polar,aq,aq_s68w066,Off San Martín Base,"Coast and waters from 68°S to 67°S, 66°W to 63°W.",Antarctica,,,301.1,2906
+s68w069,-69,-68,-66,-67,polar,aq,aq_s67w068,Rothera Station,"Coast and waters from 68°S to 67°S, 69°W to 66°W, including Rothera Station.",Antarctica,,,872.9,2299
+s68w072,-72,-68,-69,-67,polar,aq,aq_s68w072,Off Rothera Station,"Coast and waters from 68°S to 67°S, 72°W to 69°W.",Antarctica,,,39.9,3391
+s69e030,30,-69,33,-68,polar,aq,aq_s69e030,Southern Ocean,"Coast and waters from 69°S to 68°S, 30°E to 33°E.",Antarctica,,,40.1,3180
+s69e033,33,-69,36,-68,polar,aq,aq_s69e033,Southern Ocean,"Coast and waters from 69°S to 68°S, 33°E to 36°E.",Antarctica,,,100.6,2948
+s69e039,39,-69,42,-68,polar,aq,aq_s69e039,Off Showa Station,"Coast and waters from 69°S to 68°S, 39°E to 42°E.",Antarctica,,,130.2,2536
+s69e042,42,-69,45,-68,polar,aq,aq_s69e039,Southern Ocean,"Coast and waters from 69°S to 68°S, 42°E to 45°E.",Antarctica,,,116.5,476
+s69e048,48,-69,51,-68,polar,aq,aq_s67e048,Antarctica coast,"Coast and waters from 69°S to 68°S, 48°E to 51°E.",Antarctica,,,11.0,150
+s69e069,69,-69,72,-68,polar,aq,aq_s68e069,Prydz Bay,"Coast and waters from 69°S to 68°S, 69°E to 72°E.",Antarctica,,,185.5,2654
+s69e075,75,-69,78,-68,polar,aq,aq_s69e075,Off Zhongshan Station,"Coast and waters from 69°S to 68°S, 75°E to 78°E.",Antarctica,,,22.6,3265
+s69e078,78,-69,81,-68,polar,aq,aq_s69e075,Davis Station,"Coast and waters from 69°S to 68°S, 78°E to 81°E, including Davis Station.",Antarctica,,,159.6,839
+s69e144,144,-69,147,-68,polar,aq,aq_s68e144,Southern Ocean,"Coast and waters from 69°S to 68°S, 144°E to 147°E.",Antarctica,,,82.3,162
+s69e147,147,-69,150,-68,polar,aq,aq_s68e144,Southern Ocean,"Coast and waters from 69°S to 68°S, 147°E to 150°E.",Antarctica,,,232.3,1603
+s69e150,150,-69,153,-68,polar,aq,aq_s69e153,Southern Ocean,"Coast and waters from 69°S to 68°S, 150°E to 153°E.",Antarctica,,,230.4,2320
+s69e153,153,-69,156,-68,polar,aq,aq_s69e153,Southern Ocean,"Coast and waters from 69°S to 68°S, 153°E to 156°E.",Antarctica,,,296.7,2680
+s69w063,-63,-69,-60,-68,polar,aq,aq_s69w063,Southern Ocean,"Coast and waters from 69°S to 68°S, 63°W to 60°W.",Antarctica,,,61.4,3276
+s69w066,-66,-69,-63,-68,polar,aq,aq_s69w063,Off San Martín Base,"Coast and waters from 69°S to 68°S, 66°W to 63°W.",Antarctica,,,541.1,2349
+s69w069,-69,-69,-66,-68,polar,aq,aq_s68w072,San Martín Base,"Coast and waters from 69°S to 68°S, 69°W to 66°W, including San Martín Base.",Antarctica,,,237.7,2352
+s69w072,-72,-69,-69,-68,polar,aq,aq_s68w072,Off Rothera Station,"Coast and waters from 69°S to 68°S, 72°W to 69°W.",Antarctica,,,99.5,3059
+s69w075,-75,-69,-72,-68,polar,aq,aq_s69w075,Southern Ocean,"Coast and waters from 69°S to 68°S, 75°W to 72°W.",Antarctica,,,5.9,3253
+s69w093,-93,-69,-90,-68,polar,aq,aq_s69w093,Peter I Island,"Coast and waters from 69°S to 68°S, 93°W to 90°W, including Peter I Island.",Antarctica,,,26.4,3266
+s70e015,15,-70,18,-69,polar,aq,aq_s70e015,Southern Ocean,"Coast and waters from 70°S to 69°S, 15°E to 18°E.",Antarctica,,,108.9,3016
+s70e030,30,-70,33,-69,polar,aq,aq_s69e030,Southern Ocean,"Coast and waters from 70°S to 69°S, 30°E to 33°E.",Antarctica,,,118.3,3052
+s70e033,33,-70,36,-69,polar,aq,aq_s69e033,Lützow-Holm Bay,"Coast and waters from 70°S to 69°S, 33°E to 36°E.",Antarctica,,,189.3,1013
+s70e036,36,-70,39,-69,polar,aq,aq_s70e036,Off Showa Station,"Coast and waters from 70°S to 69°S, 36°E to 39°E.",Antarctica,,,205.1,2674
+s70e039,39,-70,42,-69,polar,aq,aq_s70e036,Showa Station,"Coast and waters from 70°S to 69°S, 39°E to 42°E, including Showa Station.",Antarctica,,,161.2,743
+s70e066,66,-70,69,-69,polar,aq,aq_s68e069,Prydz Bay,"Coast and waters from 70°S to 69°S, 66°E to 69°E.",Antarctica,,,139.1,290
+s70e069,69,-70,72,-69,polar,aq,aq_s68e069,Prydz Bay,"Coast and waters from 70°S to 69°S, 69°E to 72°E.",Antarctica,,,152.9,2992
+s70e072,72,-70,75,-69,polar,aq,aq_s70e072,Off Zhongshan Station,"Coast and waters from 70°S to 69°S, 72°E to 75°E.",Antarctica,,,156.0,2953
+s70e075,75,-70,78,-69,polar,aq,aq_s70e072,Zhongshan Station,"Coast and waters from 70°S to 69°S, 75°E to 78°E, including Zhongshan Station.",Antarctica,,,239.7,1668
+s70e078,78,-70,81,-69,polar,aq,aq_s70e078,Off Davis Station,"Coast and waters from 70°S to 69°S, 78°E to 81°E.",Antarctica,,,2.3,150
+s70e153,153,-70,156,-69,polar,aq,aq_s70e156,Southern Ocean,"Coast and waters from 70°S to 69°S, 153°E to 156°E.",Antarctica,,,59.9,150
+s70e156,156,-70,159,-69,polar,aq,aq_s70e156,Southern Ocean,"Coast and waters from 70°S to 69°S, 156°E to 159°E.",Antarctica,,,213.6,957
+s70e159,159,-70,162,-69,polar,aq,aq_s70e159,Southern Ocean,"Coast and waters from 70°S to 69°S, 159°E to 162°E.",Antarctica,,,146.1,2704
+s70w063,-63,-70,-60,-69,polar,aq,aq_s69w063,Southern Ocean,"Coast and waters from 70°S to 69°S, 63°W to 60°W.",Antarctica,,,301.9,2802
+s70w066,-66,-70,-63,-69,polar,aq,aq_s69w063,Off San Martín Base,"Coast and waters from 70°S to 69°S, 66°W to 63°W.",Antarctica,,,75.6,183
+s70w069,-69,-70,-66,-69,polar,aq,aq_s68w072,Off San Martín Base,"Coast and waters from 70°S to 69°S, 69°W to 66°W.",Antarctica,,,246.5,1372
+s70w072,-72,-70,-69,-69,polar,aq,aq_s68w072,Marguerite Bay,"Coast and waters from 70°S to 69°S, 72°W to 69°W.",Antarctica,,,249.4,1033
+s70w075,-75,-70,-72,-69,polar,aq,aq_s69w075,Bellingshausen Sea,"Coast and waters from 70°S to 69°S, 75°W to 72°W.",Antarctica,,,213.4,2993
+s70w078,-78,-70,-75,-69,polar,aq,aq_s69w075,Southern Ocean,"Coast and waters from 70°S to 69°S, 78°W to 75°W.",Antarctica,,,63.7,3023
+s71e000,0,-71,3,-70,polar,aq,aq_s71e000,Off Troll Station,"Coast and waters from 71°S to 70°S, 0°E to 3°E.",Antarctica,,,218.4,2927
+s71e003,3,-71,6,-70,polar,aq,aq_s71e000,Off Troll Station,"Coast and waters from 71°S to 70°S, 3°E to 6°E.",Antarctica,,,291.1,2313
+s71e006,6,-71,9,-70,polar,aq,aq_s71e009,Southern Ocean,"Coast and waters from 71°S to 70°S, 6°E to 9°E.",Antarctica,,,287.1,1692
+s71e009,9,-71,12,-70,polar,aq,aq_s71e009,Maitri Station,"Coast and waters from 71°S to 70°S, 9°E to 12°E, including Maitri Station.",Antarctica,,,225.2,1755
+s71e012,12,-71,15,-70,polar,aq,aq_s70e015,Off Maitri Station,"Coast and waters from 71°S to 70°S, 12°E to 15°E.",Antarctica,,,238.7,1150
+s71e015,15,-71,18,-70,polar,aq,aq_s70e015,Southern Ocean,"Coast and waters from 71°S to 70°S, 15°E to 18°E.",Antarctica,,,204.3,1264
+s71e018,18,-71,21,-70,polar,aq,aq_s71e018,Southern Ocean,"Coast and waters from 71°S to 70°S, 18°E to 21°E.",Antarctica,,,251.9,2330
+s71e021,21,-71,24,-70,polar,aq,aq_s71e018,Southern Ocean,"Coast and waters from 71°S to 70°S, 21°E to 24°E.",Antarctica,,,298.2,2027
+s71e024,24,-71,27,-70,polar,aq,aq_s71e024,Southern Ocean,"Coast and waters from 71°S to 70°S, 24°E to 27°E.",Antarctica,,,263.5,2663
+s71e027,27,-71,30,-70,polar,aq,aq_s69e030,Southern Ocean,"Coast and waters from 71°S to 70°S, 27°E to 30°E.",Antarctica,,,169.1,2046
+s71e030,30,-71,33,-70,polar,aq,aq_s69e030,Southern Ocean,"Coast and waters from 71°S to 70°S, 30°E to 33°E.",Antarctica,,,118.7,639
+s71e036,36,-71,39,-70,polar,aq,aq_s70e036,Off Showa Station,"Coast and waters from 71°S to 70°S, 36°E to 39°E.",Antarctica,,,61.6,150
+s71e039,39,-71,42,-70,polar,aq,aq_s70e036,Off Showa Station,"Coast and waters from 71°S to 70°S, 39°E to 42°E.",Antarctica,,,10.5,150
+s71e066,66,-71,69,-70,polar,aq,aq_s68e069,Prydz Bay,"Coast and waters from 71°S to 70°S, 66°E to 69°E.",Antarctica,,,176.7,767
+s71e069,69,-71,72,-70,polar,aq,aq_s71e069,Prydz Bay,"Coast and waters from 71°S to 70°S, 69°E to 72°E.",Antarctica,,,208.3,2907
+s71e072,72,-71,75,-70,polar,aq,aq_s71e069,Off Zhongshan Station,"Coast and waters from 71°S to 70°S, 72°E to 75°E.",Antarctica,,,189.2,615
+s71e159,159,-71,162,-70,polar,aq,aq_s70e159,Southern Ocean,"Coast and waters from 71°S to 70°S, 159°E to 162°E.",Antarctica,,,189.0,995
+s71e162,162,-71,165,-70,polar,aq,aq_s70e159,Southern Ocean,"Coast and waters from 71°S to 70°S, 162°E to 165°E.",Antarctica,,,312.2,1894
+s71e165,165,-71,168,-70,polar,aq,aq_s74e168,Southern Ocean,"Coast and waters from 71°S to 70°S, 165°E to 168°E.",Antarctica,,,213.7,2326
+s71w003,-3,-71,0,-70,polar,aq,aq_s71w003,Southern Ocean,"Coast and waters from 71°S to 70°S, 3°W to 0°E.",Antarctica,,,151.1,2875
+s71w006,-6,-71,-3,-70,polar,aq,aq_s71w006,Southern Ocean,"Coast and waters from 71°S to 70°S, 6°W to 3°W.",Antarctica,,,174.6,2880
+s71w009,-9,-71,-6,-70,polar,aq,aq_s71w006,Neumayer Station III,"Coast and waters from 71°S to 70°S, 9°W to 6°W, including Neumayer Station III.",Antarctica,,,159.5,2702
+s71w012,-12,-71,-9,-70,polar,aq,aq_s71w012,Off Novolazarevskaya Station,"Coast and waters from 71°S to 70°S, 12°W to 9°W.",Antarctica,,,30.6,2960
+s71w063,-63,-71,-60,-70,polar,aq,aq_s73w060,Southern Ocean,"Coast and waters from 71°S to 70°S, 63°W to 60°W.",Antarctica,,,360.0,2143
+s71w069,-69,-71,-66,-70,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 71°S to 70°S, 69°W to 66°W.",Antarctica,,,229.8,981
+s71w072,-72,-71,-69,-70,polar,aq,aq_s73w072,Bellingshausen Sea,"Coast and waters from 71°S to 70°S, 72°W to 69°W.",Antarctica,,,471.5,1706
+s71w075,-75,-71,-72,-70,polar,aq,aq_s71w075,Bellingshausen Sea,"Coast and waters from 71°S to 70°S, 75°W to 72°W.",Antarctica,,,200.0,2700
+s71w078,-78,-71,-75,-70,polar,aq,aq_s72w078,Bellingshausen Sea,"Coast and waters from 71°S to 70°S, 78°W to 75°W.",Antarctica,,,123.7,2707
+s72e000,0,-72,3,-71,polar,aq,aq_s71w003,Off Troll Station,"Coast and waters from 72°S to 71°S, 0°E to 3°E.",Antarctica,,,94.8,462
+s72e024,24,-72,27,-71,polar,aq,aq_s71e024,Southern Ocean,"Coast and waters from 72°S to 71°S, 24°E to 27°E.",Antarctica,,,37.4,150
+s72e066,66,-72,69,-71,polar,aq,aq_s73e066,Prydz Bay,"Coast and waters from 72°S to 71°S, 66°E to 69°E.",Antarctica,,,149.8,1053
+s72e069,69,-72,72,-71,polar,aq,aq_s71e069,Prydz Bay,"Coast and waters from 72°S to 71°S, 69°E to 72°E.",Antarctica,,,215.2,2245
+s72e162,162,-72,165,-71,polar,aq,aq_s70e159,Southern Ocean,"Coast and waters from 72°S to 71°S, 162°E to 165°E.",Antarctica,,,32.6,150
+s72e165,165,-72,168,-71,polar,aq,aq_s74e168,Southern Ocean,"Coast and waters from 72°S to 71°S, 165°E to 168°E.",Antarctica,,,66.2,150
+s72e168,168,-72,171,-71,polar,aq,aq_s74e168,Southern Ocean,"Coast and waters from 72°S to 71°S, 168°E to 171°E.",Antarctica,,,325.5,1639
+s72w003,-3,-72,0,-71,polar,aq,aq_s71w003,Southern Ocean,"Coast and waters from 72°S to 71°S, 3°W to 0°E.",Antarctica,,,279.0,1511
+s72w006,-6,-72,-3,-71,polar,aq,aq_s71w006,Southern Ocean,"Coast and waters from 72°S to 71°S, 6°W to 3°W.",Antarctica,,,247.0,1209
+s72w009,-9,-72,-6,-71,polar,aq,aq_s71w006,Off Neumayer Station III,"Coast and waters from 72°S to 71°S, 9°W to 6°W.",Antarctica,,,228.5,1057
+s72w012,-12,-72,-9,-71,polar,aq,aq_s71w012,Novolazarevskaya Station,"Coast and waters from 72°S to 71°S, 12°W to 9°W, including Novolazarevskaya Station.",Antarctica,,,298.6,1397
+s72w015,-15,-72,-12,-71,polar,aq,aq_s71w012,Off Wasa Station,"Coast and waters from 72°S to 71°S, 15°W to 12°W.",Antarctica,,,55.1,2774
+s72w063,-63,-72,-60,-71,polar,aq,aq_s73w060,Weddell Sea,"Coast and waters from 72°S to 71°S, 63°W to 60°W.",Antarctica,,,370.7,1639
+s72w069,-69,-72,-66,-71,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 72°S to 71°S, 69°W to 66°W.",Antarctica,,,251.3,1130
+s72w072,-72,-72,-69,-71,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 72°S to 71°S, 72°W to 69°W.",Antarctica,,,158.4,463
+s72w075,-75,-72,-72,-71,polar,aq,aq_s71w075,Bellingshausen Sea,"Coast and waters from 72°S to 71°S, 75°W to 72°W.",Antarctica,,,434.1,1817
+s72w078,-78,-72,-75,-71,polar,aq,aq_s72w078,Bellingshausen Sea,"Coast and waters from 72°S to 71°S, 78°W to 75°W.",Antarctica,,,141.8,2709
+s72w099,-99,-72,-96,-71,polar,aq,aq_s72w102,Southern Ocean,"Coast and waters from 72°S to 71°S, 99°W to 96°W.",Antarctica,,,184.3,2662
+s72w102,-102,-72,-99,-71,polar,aq,aq_s72w102,Southern Ocean,"Coast and waters from 72°S to 71°S, 102°W to 99°W.",Antarctica,,,163.5,2794
+s72w105,-105,-72,-102,-71,polar,aq,aq_s72w105,Southern Ocean,"Coast and waters from 72°S to 71°S, 105°W to 102°W.",Antarctica,,,7.8,2817
+s73e066,66,-73,69,-72,polar,aq,aq_s73e066,Prydz Bay,"Coast and waters from 73°S to 72°S, 66°E to 69°E.",Antarctica,,,275.1,1443
+s73e069,69,-73,72,-72,polar,aq,aq_s71e069,Prydz Bay,"Coast and waters from 73°S to 72°S, 69°E to 72°E.",Antarctica,,,126.1,476
+s73e165,165,-73,168,-72,polar,aq,aq_s75e165,McMurdo Sound,"Coast and waters from 73°S to 72°S, 165°E to 168°E.",Antarctica,,,40.3,150
+s73e168,168,-73,171,-72,polar,aq,aq_s74e168,Ross Sea,"Coast and waters from 73°S to 72°S, 168°E to 171°E.",Antarctica,,,325.3,1438
+s73w012,-12,-73,-9,-72,polar,aq,aq_s71w012,Off Novolazarevskaya Station,"Coast and waters from 73°S to 72°S, 12°W to 9°W.",Antarctica,,,89.7,395
+s73w015,-15,-73,-12,-72,polar,aq,aq_s73w018,Off Wasa Station,"Coast and waters from 73°S to 72°S, 15°W to 12°W.",Antarctica,,,200.0,2254
+s73w018,-18,-73,-15,-72,polar,aq,aq_s73w018,Weddell Sea,"Coast and waters from 73°S to 72°S, 18°W to 15°W.",Antarctica,,,67.5,2678
+s73w060,-60,-73,-57,-72,polar,aq,aq_s73w060,Weddell Sea,"Coast and waters from 73°S to 72°S, 60°W to 57°W.",Antarctica,,,14.6,2674
+s73w063,-63,-73,-60,-72,polar,aq,aq_s73w060,Weddell Sea,"Coast and waters from 73°S to 72°S, 63°W to 60°W.",Antarctica,,,413.4,1256
+s73w069,-69,-73,-66,-72,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 73°S to 72°S, 69°W to 66°W.",Antarctica,,,201.0,1632
+s73w072,-72,-73,-69,-72,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 73°S to 72°S, 72°W to 69°W.",Antarctica,,,357.2,1730
+s73w075,-75,-73,-72,-72,polar,aq,aq_s71w075,George VI Sound,"Coast and waters from 73°S to 72°S, 75°W to 72°W.",Antarctica,,,237.0,2434
+s73w078,-78,-73,-75,-72,polar,aq,aq_s72w078,Bellingshausen Sea,"Coast and waters from 73°S to 72°S, 78°W to 75°W.",Antarctica,,,49.2,2628
+s73w081,-81,-73,-78,-72,polar,aq,aq_s72w078,Bellingshausen Sea,"Coast and waters from 73°S to 72°S, 81°W to 78°W.",Antarctica,,,25.8,2675
+s73w090,-90,-73,-87,-72,polar,aq,aq_s73w093,Bellingshausen Sea,"Coast and waters from 73°S to 72°S, 90°W to 87°W.",Antarctica,,,168.9,2524
+s73w093,-93,-73,-90,-72,polar,aq,aq_s73w093,Bellingshausen Sea,"Coast and waters from 73°S to 72°S, 93°W to 90°W.",Antarctica,,,151.1,2533
+s73w096,-96,-73,-93,-72,polar,aq,aq_s73w096,Bellingshausen Sea,"Coast and waters from 73°S to 72°S, 96°W to 93°W.",Antarctica,,,268.6,2729
+s73w099,-99,-73,-96,-72,polar,aq,aq_s72w102,Peacock Sound,"Coast and waters from 73°S to 72°S, 99°W to 96°W.",Antarctica,,,440.5,1920
+s73w102,-102,-73,-99,-72,polar,aq,aq_s72w102,Peacock Sound,"Coast and waters from 73°S to 72°S, 102°W to 99°W.",Antarctica,,,191.0,2112
+s73w105,-105,-73,-102,-72,polar,aq,aq_s72w105,Amundsen Sea,"Coast and waters from 73°S to 72°S, 105°W to 102°W.",Antarctica,,,164.3,2530
+s73w108,-108,-73,-105,-72,polar,aq,aq_s72w105,Ross Sea,"Coast and waters from 73°S to 72°S, 108°W to 105°W.",Antarctica,,,8.4,2669
+s74e066,66,-74,69,-73,polar,aq,aq_s73e066,Prydz Bay,"Coast and waters from 74°S to 73°S, 66°E to 69°E.",Antarctica,,,127.8,449
+s74e162,162,-74,165,-73,polar,aq,aq_s75e165,Off Zucchelli Station,"Coast and waters from 74°S to 73°S, 162°E to 165°E.",Antarctica,,,134.6,255
+s74e165,165,-74,168,-73,polar,aq,aq_s75e165,Off Zucchelli Station,"Coast and waters from 74°S to 73°S, 165°E to 168°E.",Antarctica,,,507.0,1788
+s74e168,168,-74,171,-73,polar,aq,aq_s74e168,McMurdo Sound,"Coast and waters from 74°S to 73°S, 168°E to 171°E.",Antarctica,,,224.3,2528
+s74w015,-15,-74,-12,-73,polar,aq,aq_s73w018,Wasa Station,"Coast and waters from 74°S to 73°S, 15°W to 12°W, including Wasa Station.",Antarctica,,,108.4,286
+s74w018,-18,-74,-15,-73,polar,aq,aq_s73w018,Weddell Sea,"Coast and waters from 74°S to 73°S, 18°W to 15°W.",Antarctica,,,214.9,1886
+s74w021,-21,-74,-18,-73,polar,aq,aq_s74w024,Weddell Sea,"Coast and waters from 74°S to 73°S, 21°W to 18°W.",Antarctica,,,77.1,2473
+s74w024,-24,-74,-21,-73,polar,aq,aq_s74w024,Weddell Sea,"Coast and waters from 74°S to 73°S, 24°W to 21°W.",Antarctica,,,23.7,2528
+s74w060,-60,-74,-57,-73,polar,aq,aq_s73w060,Weddell Sea,"Coast and waters from 74°S to 73°S, 60°W to 57°W.",Antarctica,,,14.4,2528
+s74w063,-63,-74,-60,-73,polar,aq,aq_s73w060,Weddell Sea,"Coast and waters from 74°S to 73°S, 63°W to 60°W.",Antarctica,,,446.4,1301
+s74w069,-69,-74,-66,-73,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 74°S to 73°S, 69°W to 66°W.",Antarctica,,,26.5,150
+s74w072,-72,-74,-69,-73,polar,aq,aq_s73w072,George VI Sound,"Coast and waters from 74°S to 73°S, 72°W to 69°W.",Antarctica,,,124.4,789
+s74w075,-75,-74,-72,-73,polar,aq,aq_s71w075,George VI Sound,"Coast and waters from 74°S to 73°S, 75°W to 72°W.",Antarctica,,,360.4,1476
+s74w078,-78,-74,-75,-73,polar,aq,aq_s72w078,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 78°W to 75°W.",Antarctica,,,302.5,1647
+s74w081,-81,-74,-78,-73,polar,aq,aq_s72w078,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 81°W to 78°W.",Antarctica,,,201.0,887
+s74w084,-84,-74,-81,-73,polar,aq,aq_s74w084,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 84°W to 81°W.",Antarctica,,,203.5,2021
+s74w087,-87,-74,-84,-73,polar,aq,aq_s74w084,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 87°W to 84°W.",Antarctica,,,143.6,1164
+s74w090,-90,-74,-87,-73,polar,aq,aq_s73w093,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 90°W to 87°W.",Antarctica,,,175.6,551
+s74w093,-93,-74,-90,-73,polar,aq,aq_s73w093,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 93°W to 90°W.",Antarctica,,,198.4,675
+s74w096,-96,-74,-93,-73,polar,aq,aq_s73w096,Bellingshausen Sea,"Coast and waters from 74°S to 73°S, 96°W to 93°W.",Antarctica,,,119.8,744
+s74w099,-99,-74,-96,-73,polar,aq,aq_s73w096,Peacock Sound,"Coast and waters from 74°S to 73°S, 99°W to 96°W.",Antarctica,,,151.5,544
+s74w102,-102,-74,-99,-73,polar,aq,aq_s75w102,Amundsen Sea,"Coast and waters from 74°S to 73°S, 102°W to 99°W.",Antarctica,,,341.0,1232
+s74w105,-105,-74,-102,-73,polar,aq,aq_s72w105,Amundsen Sea,"Coast and waters from 74°S to 73°S, 105°W to 102°W.",Antarctica,,,216.7,2139
+s74w108,-108,-74,-105,-73,polar,aq,aq_s72w105,Amundsen Sea,"Coast and waters from 74°S to 73°S, 108°W to 105°W.",Antarctica,,,19.0,2525
+s74w114,-114,-74,-111,-73,polar,aq,aq_s74w114,Ross Sea,"Coast and waters from 74°S to 73°S, 114°W to 111°W.",Antarctica,,,7.1,2524
+s74w117,-117,-74,-114,-73,polar,aq,aq_s74w117,Ross Sea,"Coast and waters from 74°S to 73°S, 117°W to 114°W.",Antarctica,,,89.8,2496
+s74w120,-120,-74,-117,-73,polar,aq,aq_s74w117,Ross Sea,"Coast and waters from 74°S to 73°S, 120°W to 117°W.",Antarctica,,,81.7,2458
+s74w123,-123,-74,-120,-73,polar,aq,aq_s74w126,Ross Sea,"Coast and waters from 74°S to 73°S, 123°W to 120°W.",Antarctica,,,169.0,2143
+s74w126,-126,-74,-123,-73,polar,aq,aq_s74w126,Ross Sea,"Coast and waters from 74°S to 73°S, 126°W to 123°W.",Antarctica,,,239.5,2281
+s74w129,-129,-74,-126,-73,polar,aq,aq_s74w129,Wrigley Gulf,"Coast and waters from 74°S to 73°S, 129°W to 126°W.",Antarctica,,,179.5,2182
+s75e162,162,-75,165,-74,polar,aq,aq_s75e165,Zucchelli Station,"Coast and waters from 75°S to 74°S, 162°E to 165°E, including Zucchelli Station.",Antarctica,,,390.0,1240
+s75e165,165,-75,168,-74,polar,aq,aq_s75e165,Off Zucchelli Station,"Coast and waters from 75°S to 74°S, 165°E to 168°E.",Antarctica,,,91.1,2397
+s75w015,-15,-75,-12,-74,polar,aq,aq_s73w018,Off Aboa Station,"Coast and waters from 75°S to 74°S, 15°W to 12°W.",Antarctica,,,17.4,150
+s75w018,-18,-75,-15,-74,polar,aq,aq_s73w018,Weddell Sea,"Coast and waters from 75°S to 74°S, 18°W to 15°W.",Antarctica,,,178.0,1081
+s75w021,-21,-75,-18,-74,polar,aq,aq_s74w024,Weddell Sea,"Coast and waters from 75°S to 74°S, 21°W to 18°W.",Antarctica,,,126.2,2322
+s75w024,-24,-75,-21,-74,polar,aq,aq_s74w024,Weddell Sea,"Coast and waters from 75°S to 74°S, 24°W to 21°W.",Antarctica,,,64.1,2365
+s75w063,-63,-75,-60,-74,polar,aq,aq_s75w063,Weddell Sea,"Coast and waters from 75°S to 74°S, 63°W to 60°W.",Antarctica,,,358.7,1737
+s75w066,-66,-75,-63,-74,polar,aq,aq_s75w063,Weddell Sea,"Coast and waters from 75°S to 74°S, 66°W to 63°W.",Antarctica,,,78.2,179
+s75w102,-102,-75,-99,-74,polar,aq,aq_s75w102,Amundsen Sea,"Coast and waters from 75°S to 74°S, 102°W to 99°W.",Antarctica,,,235.1,1273
+s75w111,-111,-75,-108,-74,polar,aq,aq_s75w111,Amundsen Sea,"Coast and waters from 75°S to 74°S, 111°W to 108°W.",Antarctica,,,134.4,2170
+s75w114,-114,-75,-111,-74,polar,aq,aq_s74w114,Amundsen Sea,"Coast and waters from 75°S to 74°S, 114°W to 111°W.",Antarctica,,,376.3,1906
+s75w117,-117,-75,-114,-74,polar,aq,aq_s74w117,Ross Sea,"Coast and waters from 75°S to 74°S, 117°W to 114°W.",Antarctica,,,250.7,1046
+s75w120,-120,-75,-117,-74,polar,aq,aq_s74w117,Ross Sea,"Coast and waters from 75°S to 74°S, 120°W to 117°W.",Antarctica,,,294.7,1404
+s75w123,-123,-75,-120,-74,polar,aq,aq_s74w126,Ross Sea,"Coast and waters from 75°S to 74°S, 123°W to 120°W.",Antarctica,,,268.8,1447
+s75w126,-126,-75,-123,-74,polar,aq,aq_s74w126,Ross Sea,"Coast and waters from 75°S to 74°S, 126°W to 123°W.",Antarctica,,,221.8,1743
+s75w129,-129,-75,-126,-74,polar,aq,aq_s74w129,Wrigley Gulf,"Coast and waters from 75°S to 74°S, 129°W to 126°W.",Antarctica,,,214.2,1825
+s75w132,-132,-75,-129,-74,polar,aq,aq_s74w129,Wrigley Gulf,"Coast and waters from 75°S to 74°S, 132°W to 129°W.",Antarctica,,,193.9,2062
+s75w135,-135,-75,-132,-74,polar,aq,aq_s75w135,Ross Sea,"Coast and waters from 75°S to 74°S, 135°W to 132°W.",Antarctica,,,217.4,2088
+s75w138,-138,-75,-135,-74,polar,aq,aq_s75w135,Ross Sea,"Coast and waters from 75°S to 74°S, 138°W to 135°W.",Antarctica,,,102.6,2008
+s76e159,159,-76,162,-75,polar,aq,aq_s76e162,McMurdo Sound,"Coast and waters from 76°S to 75°S, 159°E to 162°E.",Antarctica,,,98.2,229
+s76e162,162,-76,165,-75,polar,aq,aq_s76e162,Off Zucchelli Station,"Coast and waters from 76°S to 75°S, 162°E to 165°E.",Antarctica,,,214.2,2098
+s76w021,-21,-76,-18,-75,polar,aq,aq_s74w024,Weddell Sea,"Coast and waters from 76°S to 75°S, 21°W to 18°W.",Antarctica,,,186.7,1135
+s76w024,-24,-76,-21,-75,polar,aq,aq_s74w024,Weddell Sea,"Coast and waters from 76°S to 75°S, 24°W to 21°W.",Antarctica,,,104.6,1675
+s76w027,-27,-76,-24,-75,polar,aq,aq_s76w027,Off Halley Station,"Coast and waters from 76°S to 75°S, 27°W to 24°W.",Antarctica,,,69.3,2056
+s76w066,-66,-76,-63,-75,polar,aq,aq_s75w063,Weddell Sea,"Coast and waters from 76°S to 75°S, 66°W to 63°W.",Antarctica,,,241.4,1171
+s76w069,-69,-76,-66,-75,polar,aq,aq_s77w069,Weddell Sea,"Coast and waters from 76°S to 75°S, 69°W to 66°W.",Antarctica,,,6.8,150
+s76w099,-99,-76,-96,-75,polar,aq,aq_s75w102,Amundsen Sea,"Coast and waters from 76°S to 75°S, 99°W to 96°W.",Antarctica,,,65.7,150
+s76w102,-102,-76,-99,-75,polar,aq,aq_s75w102,Amundsen Sea,"Coast and waters from 76°S to 75°S, 102°W to 99°W.",Antarctica,,,151.8,849
+s76w105,-105,-76,-102,-75,polar,aq,aq_s76w108,Amundsen Sea,"Coast and waters from 76°S to 75°S, 105°W to 102°W.",Antarctica,,,95.1,378
+s76w108,-108,-76,-105,-75,polar,aq,aq_s76w108,Amundsen Sea,"Coast and waters from 76°S to 75°S, 108°W to 105°W.",Antarctica,,,108.9,749
+s76w111,-111,-76,-108,-75,polar,aq,aq_s75w111,Amundsen Sea,"Coast and waters from 76°S to 75°S, 111°W to 108°W.",Antarctica,,,97.3,567
+s76w114,-114,-76,-111,-75,polar,aq,aq_s74w114,Amundsen Sea,"Coast and waters from 76°S to 75°S, 114°W to 111°W.",Antarctica,,,62.1,150
+s76w117,-117,-76,-114,-75,polar,aq,aq_s74w114,Antarctica coast,"Coast and waters from 76°S to 75°S, 117°W to 114°W.",Antarctica,,,14.3,150
+s76w138,-138,-76,-135,-75,polar,aq,aq_s76w141,Ross Sea,"Coast and waters from 76°S to 75°S, 138°W to 135°W.",Antarctica,,,90.7,227
+s76w141,-141,-76,-138,-75,polar,aq,aq_s76w141,Ross Sea,"Coast and waters from 76°S to 75°S, 141°W to 138°W.",Antarctica,,,147.4,738
+s76w144,-144,-76,-141,-75,polar,aq,aq_s76w147,Ross Sea,"Coast and waters from 76°S to 75°S, 144°W to 141°W.",Antarctica,,,156.1,1437
+s76w147,-147,-76,-144,-75,polar,aq,aq_s76w147,Ross Sea,"Coast and waters from 76°S to 75°S, 147°W to 144°W.",Antarctica,,,187.0,2092
+s77e162,162,-77,165,-76,polar,aq,aq_s77e165,Off Zucchelli Station,"Coast and waters from 77°S to 76°S, 162°E to 165°E.",Antarctica,,,215.2,1862
+s77e165,165,-77,168,-76,polar,aq,aq_s77e165,Off McMurdo Station,"Coast and waters from 77°S to 76°S, 165°E to 168°E.",Antarctica,,,13.6,2081
+s77e168,168,-77,171,-76,polar,aq,aq_s77e168,Off McMurdo Station,"Coast and waters from 77°S to 76°S, 168°E to 171°E.",Antarctica,,,16.4,2087
+s77w027,-27,-77,-24,-76,polar,aq,aq_s76w027,Halley Station,"Coast and waters from 77°S to 76°S, 27°W to 24°W, including Halley Station.",Antarctica,,,29.5,150
+s77w030,-30,-77,-27,-76,polar,aq,aq_s76w027,Off Halley Station,"Coast and waters from 77°S to 76°S, 30°W to 27°W.",Antarctica,,,100.0,812
+s77w033,-33,-77,-30,-76,polar,aq,aq_s77w033,Weddell Sea,"Coast and waters from 77°S to 76°S, 33°W to 30°W.",Antarctica,,,65.4,1942
+s77w069,-69,-77,-66,-76,polar,aq,aq_s77w069,Weddell Sea,"Coast and waters from 77°S to 76°S, 69°W to 66°W.",Antarctica,,,95.0,1904
+s77w072,-72,-77,-69,-76,polar,aq,aq_s77w072,Weddell Sea,"Coast and waters from 77°S to 76°S, 72°W to 69°W.",Antarctica,,,176.1,1016
+s77w075,-75,-77,-72,-76,polar,aq,aq_s77w072,Weddell Sea,"Coast and waters from 77°S to 76°S, 75°W to 72°W.",Antarctica,,,101.1,782
+s77w078,-78,-77,-75,-76,polar,aq,aq_s79w075,Weddell Sea,"Coast and waters from 77°S to 76°S, 78°W to 75°W.",Antarctica,,,215.8,899
+s77w147,-147,-77,-144,-76,polar,aq,aq_s76w147,Sulzberger Bay,"Coast and waters from 77°S to 76°S, 147°W to 144°W.",Antarctica,,,365.9,913
+s77w150,-150,-77,-147,-76,polar,aq,aq_s77w153,Sulzberger Bay,"Coast and waters from 77°S to 76°S, 150°W to 147°W.",Antarctica,,,512.5,1902
+s77w153,-153,-77,-150,-76,polar,aq,aq_s77w153,Sulzberger Bay,"Coast and waters from 77°S to 76°S, 153°W to 150°W.",Antarctica,,,87.0,2073
+s78e162,162,-78,165,-77,polar,aq,aq_s77e165,McMurdo Sound,"Coast and waters from 78°S to 77°S, 162°E to 165°E.",Antarctica,,,195.0,1038
+s78e165,165,-78,168,-77,polar,aq,aq_s77e165,McMurdo Station,"Coast and waters from 78°S to 77°S, 165°E to 168°E, including McMurdo Station and Scott Base.",Antarctica,,,215.2,1762
+s78e168,168,-78,171,-77,polar,aq,aq_s77e168,Off McMurdo Station,"Coast and waters from 78°S to 77°S, 168°E to 171°E.",Antarctica,,,83.4,1812
+s78w033,-33,-78,-30,-77,polar,aq,aq_s77w033,Weddell Sea,"Coast and waters from 78°S to 77°S, 33°W to 30°W.",Antarctica,,,49.0,168
+s78w036,-36,-78,-33,-77,polar,aq,aq_s77w033,Belgrano II Base,"Coast and waters from 78°S to 77°S, 36°W to 33°W, including Belgrano II Base.",Antarctica,,,135.7,1326
+s78w045,-45,-78,-42,-77,polar,aq,aq_s78w045,Weddell Sea,"Coast and waters from 78°S to 77°S, 45°W to 42°W.",Antarctica,,,6.1,1923
+s78w048,-48,-78,-45,-77,polar,aq,aq_s78w045,Weddell Sea,"Coast and waters from 78°S to 77°S, 48°W to 45°W.",Antarctica,,,80.3,1689
+s78w051,-51,-78,-48,-77,polar,aq,aq_s78w051,Weddell Sea,"Coast and waters from 78°S to 77°S, 51°W to 48°W.",Antarctica,,,68.9,1951
+s78w075,-75,-78,-72,-77,polar,aq,aq_s79w075,Weddell Sea,"Coast and waters from 78°S to 77°S, 75°W to 72°W.",Antarctica,,,110.7,1409
+s78w078,-78,-78,-75,-77,polar,aq,aq_s79w075,Weddell Sea,"Coast and waters from 78°S to 77°S, 78°W to 75°W.",Antarctica,,,132.1,578
+s78w081,-81,-78,-78,-77,polar,aq,aq_s79w084,Weddell Sea,"Coast and waters from 78°S to 77°S, 81°W to 78°W.",Antarctica,,,109.8,419
+s78w084,-84,-78,-81,-77,polar,aq,aq_s79w084,Weddell Sea,"Coast and waters from 78°S to 77°S, 84°W to 81°W.",Antarctica,,,45.0,150
+s78w147,-147,-78,-144,-77,polar,aq,aq_s76w147,Sulzberger Bay,"Coast and waters from 78°S to 77°S, 147°W to 144°W.",Antarctica,,,206.4,585
+s78w150,-150,-78,-147,-77,polar,aq,aq_s77w153,Sulzberger Bay,"Coast and waters from 78°S to 77°S, 150°W to 147°W.",Antarctica,,,449.4,1271
+s78w153,-153,-78,-150,-77,polar,aq,aq_s77w153,Sulzberger Bay,"Coast and waters from 78°S to 77°S, 153°W to 150°W.",Antarctica,,,223.0,1146
+s78w156,-156,-78,-153,-77,polar,aq,aq_s79w159,Sulzberger Bay,"Coast and waters from 78°S to 77°S, 156°W to 153°W.",Antarctica,,,199.1,579
+s78w159,-159,-78,-156,-77,polar,aq,aq_s79w159,Ross Sea,"Coast and waters from 78°S to 77°S, 159°W to 156°W.",Antarctica,,,227.4,926
+s79e159,159,-79,162,-78,polar,aq,aq_s80e162,Ross Sea,"Coast and waters from 79°S to 78°S, 159°E to 162°E.",Antarctica,,,127.0,254
+s79e162,162,-79,165,-78,polar,aq,aq_s80e162,Ross Sea,"Coast and waters from 79°S to 78°S, 162°E to 165°E.",Antarctica,,,202.1,822
+s79e165,165,-79,168,-78,polar,aq,aq_s77e165,Off Scott Base,"Coast and waters from 79°S to 78°S, 165°E to 168°E.",Antarctica,,,338.6,1673
+s79w036,-36,-79,-33,-78,polar,aq,aq_s77w033,Off Belgrano II Base,"Coast and waters from 79°S to 78°S, 36°W to 33°W.",Antarctica,,,59.1,150
+s79w039,-39,-79,-36,-78,polar,aq,aq_s79w039,Off Belgrano II Base,"Coast and waters from 79°S to 78°S, 39°W to 36°W.",Antarctica,,,79.5,1736
+s79w045,-45,-79,-42,-78,polar,aq,aq_s78w045,Weddell Sea,"Coast and waters from 79°S to 78°S, 45°W to 42°W.",Antarctica,,,150.0,1387
+s79w048,-48,-79,-45,-78,polar,aq,aq_s78w045,Weddell Sea,"Coast and waters from 79°S to 78°S, 48°W to 45°W.",Antarctica,,,30.7,150
+s79w051,-51,-79,-48,-78,polar,aq,aq_s78w051,Weddell Sea,"Coast and waters from 79°S to 78°S, 51°W to 48°W.",Antarctica,,,130.9,810
+s79w069,-69,-79,-66,-78,polar,aq,aq_s79w072,Weddell Sea,"Coast and waters from 79°S to 78°S, 69°W to 66°W.",Antarctica,,,158.4,1495
+s79w072,-72,-79,-69,-78,polar,aq,aq_s79w072,Weddell Sea,"Coast and waters from 79°S to 78°S, 72°W to 69°W.",Antarctica,,,63.3,1603
+s79w075,-75,-79,-72,-78,polar,aq,aq_s79w075,Weddell Sea,"Coast and waters from 79°S to 78°S, 75°W to 72°W.",Antarctica,,,66.1,1737
+s79w078,-78,-79,-75,-78,polar,aq,aq_s79w078,Weddell Sea,"Coast and waters from 79°S to 78°S, 78°W to 75°W.",Antarctica,,,147.8,1701
+s79w081,-81,-79,-78,-78,polar,aq,aq_s79w084,Weddell Sea,"Coast and waters from 79°S to 78°S, 81°W to 78°W.",Antarctica,,,141.4,778
+s79w084,-84,-79,-81,-78,polar,aq,aq_s79w084,Weddell Sea,"Coast and waters from 79°S to 78°S, 84°W to 81°W.",Antarctica,,,293.3,1046
+s79w156,-156,-79,-153,-78,polar,aq,aq_s79w159,Ross Sea,"Coast and waters from 79°S to 78°S, 156°W to 153°W.",Antarctica,,,202.8,563
+s79w159,-159,-79,-156,-78,polar,aq,aq_s79w159,Ross Sea,"Coast and waters from 79°S to 78°S, 159°W to 156°W.",Antarctica,,,122.2,1636
+s79w162,-162,-79,-159,-78,polar,aq,aq_s79w162,Ross Sea,"Coast and waters from 79°S to 78°S, 162°W to 159°W.",Antarctica,,,24.8,1754
+s79w165,-165,-79,-162,-78,polar,aq,aq_s79w162,Ross Sea,"Coast and waters from 79°S to 78°S, 165°W to 162°W.",Antarctica,,,74.3,1595
+s80e159,159,-80,162,-79,polar,aq,aq_s80e162,Ross Sea,"Coast and waters from 80°S to 79°S, 159°E to 162°E.",Antarctica,,,288.7,1130
+s80e162,162,-80,165,-79,polar,aq,aq_s80e162,Ross Sea,"Coast and waters from 80°S to 79°S, 162°E to 165°E.",Antarctica,,,5.1,1620
+s80w024,-24,-80,-21,-79,polar,aq,aq_s80w024,Weddell Sea,"Coast and waters from 80°S to 79°S, 24°W to 21°W.",Antarctica,,,58.9,155
+s80w027,-27,-80,-24,-79,polar,aq,aq_s80w030,Weddell Sea,"Coast and waters from 80°S to 79°S, 27°W to 24°W.",Antarctica,,,75.3,481
+s80w030,-30,-80,-27,-79,polar,aq,aq_s80w030,Weddell Sea,"Coast and waters from 80°S to 79°S, 30°W to 27°W.",Antarctica,,,130.6,695
+s80w033,-33,-80,-30,-79,polar,aq,aq_s80w033,Weddell Sea,"Coast and waters from 80°S to 79°S, 33°W to 30°W.",Antarctica,,,424.2,1566
+s80w036,-36,-80,-33,-79,polar,aq,aq_s80w033,Off Belgrano II Base,"Coast and waters from 80°S to 79°S, 36°W to 33°W.",Antarctica,,,156.1,1465
+s80w039,-39,-80,-36,-79,polar,aq,aq_s79w039,Weddell Sea,"Coast and waters from 80°S to 79°S, 39°W to 36°W.",Antarctica,,,63.0,1642
+s80w045,-45,-80,-42,-79,polar,aq,aq_s78w045,Weddell Sea,"Coast and waters from 80°S to 79°S, 45°W to 42°W.",Antarctica,,,132.5,748
+s80w051,-51,-80,-48,-79,polar,aq,aq_s78w051,Weddell Sea,"Coast and waters from 80°S to 79°S, 51°W to 48°W.",Antarctica,,,95.5,310
+s80w054,-54,-80,-51,-79,polar,aq,aq_s80w054,Weddell Sea,"Coast and waters from 80°S to 79°S, 54°W to 51°W.",Antarctica,,,29.4,1602
+s80w060,-60,-80,-57,-79,polar,aq,aq_s80w060,Weddell Sea,"Coast and waters from 80°S to 79°S, 60°W to 57°W.",Antarctica,,,55.3,1651
+s80w063,-63,-80,-60,-79,polar,aq,aq_s80w066,Weddell Sea,"Coast and waters from 80°S to 79°S, 63°W to 60°W.",Antarctica,,,80.3,1540
+s80w066,-66,-80,-63,-79,polar,aq,aq_s80w066,Weddell Sea,"Coast and waters from 80°S to 79°S, 66°W to 63°W.",Antarctica,,,61.4,1628
+s80w069,-69,-80,-66,-79,polar,aq,aq_s80w069,Weddell Sea,"Coast and waters from 80°S to 79°S, 69°W to 66°W.",Antarctica,,,354.8,1637
+s80w072,-72,-80,-69,-79,polar,aq,aq_s79w072,Weddell Sea,"Coast and waters from 80°S to 79°S, 72°W to 69°W.",Antarctica,,,185.4,1033
+s80w078,-78,-80,-75,-79,polar,aq,aq_s79w078,Weddell Sea,"Coast and waters from 80°S to 79°S, 78°W to 75°W.",Antarctica,,,121.8,1090
+s80w081,-81,-80,-78,-79,polar,aq,aq_s79w084,Weddell Sea,"Coast and waters from 80°S to 79°S, 81°W to 78°W.",Antarctica,,,128.0,662
+s80w084,-84,-80,-81,-79,polar,aq,aq_s79w084,Weddell Sea,"Coast and waters from 80°S to 79°S, 84°W to 81°W.",Antarctica,,,72.6,189
+s80w150,-150,-80,-147,-79,polar,aq,aq_s81w153,Ross Sea,"Coast and waters from 80°S to 79°S, 150°W to 147°W.",Antarctica,,,225.1,596
+s80w153,-153,-80,-150,-79,polar,aq,aq_s81w153,Ross Sea,"Coast and waters from 80°S to 79°S, 153°W to 150°W.",Antarctica,,,157.6,1201
+s80w156,-156,-80,-153,-79,polar,aq,aq_s79w159,Ross Sea,"Coast and waters from 80°S to 79°S, 156°W to 153°W.",Antarctica,,,140.2,1634
+s80w159,-159,-80,-156,-79,polar,aq,aq_s79w159,Ross Sea,"Coast and waters from 80°S to 79°S, 159°W to 156°W.",Antarctica,,,9.3,1624
+s80w162,-162,-80,-159,-79,polar,aq,aq_s79w162,Ross Sea,"Coast and waters from 80°S to 79°S, 162°W to 159°W.",Antarctica,,,164.1,869
+s80w165,-165,-80,-162,-79,polar,aq,aq_s79w162,Ross Sea,"Coast and waters from 80°S to 79°S, 165°W to 162°W.",Antarctica,,,146.0,1119
+s81e156,156,-81,159,-80,polar,aq,aq_s81e159,Ross Sea,"Coast and waters from 81°S to 80°S, 156°E to 159°E.",Antarctica,none,,47.1,150
+s81e159,159,-81,162,-80,polar,aq,aq_s81e159,Ross Sea,"Coast and waters from 81°S to 80°S, 159°E to 162°E.",Antarctica,none,,290.5,1209
+s81w024,-24,-81,-21,-80,polar,aq,aq_s80w024,Weddell Sea,"Coast and waters from 81°S to 80°S, 24°W to 21°W.",Antarctica,none,,7.0,150
+s81w027,-27,-81,-24,-80,polar,aq,aq_s80w030,Weddell Sea,"Coast and waters from 81°S to 80°S, 27°W to 24°W.",Antarctica,none,,64.0,202
+s81w030,-30,-81,-27,-80,polar,aq,aq_s80w030,Weddell Sea,"Coast and waters from 81°S to 80°S, 30°W to 27°W.",Antarctica,none,,70.4,314
+s81w033,-33,-81,-30,-80,polar,aq,aq_s80w033,Weddell Sea,"Coast and waters from 81°S to 80°S, 33°W to 30°W.",Antarctica,none,,115.9,731
+s81w036,-36,-81,-33,-80,polar,aq,aq_s80w033,Weddell Sea,"Coast and waters from 81°S to 80°S, 36°W to 33°W.",Antarctica,none,,99.5,1050
+s81w039,-39,-81,-36,-80,polar,aq,aq_s79w039,Weddell Sea,"Coast and waters from 81°S to 80°S, 39°W to 36°W.",Antarctica,none,,62.1,1462
+s81w042,-42,-81,-39,-80,polar,aq,aq_s81w042,Off Sobral Base,"Coast and waters from 81°S to 80°S, 42°W to 39°W.",Antarctica,none,,13.5,1466
+s81w045,-45,-81,-42,-80,polar,aq,aq_s78w045,Weddell Sea,"Coast and waters from 81°S to 80°S, 45°W to 42°W.",Antarctica,none,,55.3,1341
+s81w048,-48,-81,-45,-80,polar,aq,aq_s82w048,Weddell Sea,"Coast and waters from 81°S to 80°S, 48°W to 45°W.",Antarctica,none,,61.3,896
+s81w051,-51,-81,-48,-80,polar,aq,aq_s80w054,Weddell Sea,"Coast and waters from 81°S to 80°S, 51°W to 48°W.",Antarctica,none,,68.7,520
+s81w054,-54,-81,-51,-80,polar,aq,aq_s80w054,Weddell Sea,"Coast and waters from 81°S to 80°S, 54°W to 51°W.",Antarctica,none,,172.1,599
+s81w057,-57,-81,-54,-80,polar,aq,aq_s80w060,Weddell Sea,"Coast and waters from 81°S to 80°S, 57°W to 54°W.",Antarctica,none,,61.6,1469
+s81w060,-60,-81,-57,-80,polar,aq,aq_s80w060,Weddell Sea,"Coast and waters from 81°S to 80°S, 60°W to 57°W.",Antarctica,none,,144.1,1509
+s81w063,-63,-81,-60,-80,polar,aq,aq_s80w066,Weddell Sea,"Coast and waters from 81°S to 80°S, 63°W to 60°W.",Antarctica,none,,163.4,593
+s81w066,-66,-81,-63,-80,polar,aq,aq_s80w066,Weddell Sea,"Coast and waters from 81°S to 80°S, 66°W to 63°W.",Antarctica,none,,149.5,1263
+s81w069,-69,-81,-66,-80,polar,aq,aq_s80w069,Weddell Sea,"Coast and waters from 81°S to 80°S, 69°W to 66°W.",Antarctica,none,,102.7,1481
+s81w072,-72,-81,-69,-80,polar,aq,aq_s81w075,Weddell Sea,"Coast and waters from 81°S to 80°S, 72°W to 69°W.",Antarctica,none,,91.4,1271
+s81w075,-75,-81,-72,-80,polar,aq,aq_s81w075,Weddell Sea,"Coast and waters from 81°S to 80°S, 75°W to 72°W.",Antarctica,none,,99.1,1361
+s81w078,-78,-81,-75,-80,polar,aq,aq_s79w078,Weddell Sea,"Coast and waters from 81°S to 80°S, 78°W to 75°W.",Antarctica,none,,187.4,648
+s81w081,-81,-81,-78,-80,polar,aq,aq_s79w078,Weddell Sea,"Coast and waters from 81°S to 80°S, 81°W to 78°W.",Antarctica,none,,48.2,150
+s81w150,-150,-81,-147,-80,polar,aq,aq_s81w153,Ross Sea,"Coast and waters from 81°S to 80°S, 150°W to 147°W.",Antarctica,none,,287.8,697
+s81w153,-153,-81,-150,-80,polar,aq,aq_s81w153,Ross Sea,"Coast and waters from 81°S to 80°S, 153°W to 150°W.",Antarctica,none,,139.6,1526
+s81w156,-156,-81,-153,-80,polar,aq,aq_s79w159,Ross Sea,"Coast and waters from 81°S to 80°S, 156°W to 153°W.",Antarctica,none,,18.5,1475
+s82e159,159,-82,162,-81,polar,aq,aq_s82e162,Ross Sea,"Coast and waters from 82°S to 81°S, 159°E to 162°E.",Antarctica,none,,176.7,494
+s82e162,162,-82,165,-81,polar,aq,aq_s82e162,Ross Sea,"Coast and waters from 82°S to 81°S, 162°E to 165°E.",Antarctica,none,,84.0,1299
+s82w039,-39,-82,-36,-81,polar,aq,aq_s79w039,Weddell Sea,"Coast and waters from 82°S to 81°S, 39°W to 36°W.",Antarctica,none,,28.4,150
+s82w042,-42,-82,-39,-81,polar,aq,aq_s81w042,Sobral Base,"Coast and waters from 82°S to 81°S, 42°W to 39°W, including Sobral Base.",Antarctica,none,,95.9,331
+s82w045,-45,-82,-42,-81,polar,aq,aq_s81w042,Off Sobral Base,"Coast and waters from 82°S to 81°S, 45°W to 42°W.",Antarctica,none,,49.6,1240
+s82w048,-48,-82,-45,-81,polar,aq,aq_s82w048,Weddell Sea,"Coast and waters from 82°S to 81°S, 48°W to 45°W.",Antarctica,none,,47.5,1321
+s82w051,-51,-82,-48,-81,polar,aq,aq_s80w054,Weddell Sea,"Coast and waters from 82°S to 81°S, 51°W to 48°W.",Antarctica,none,,56.2,1295
+s82w054,-54,-82,-51,-81,polar,aq,aq_s80w054,Weddell Sea,"Coast and waters from 82°S to 81°S, 54°W to 51°W.",Antarctica,none,,2.9,1313
+s82w063,-63,-82,-60,-81,polar,aq,aq_s80w066,Weddell Sea,"Coast and waters from 82°S to 81°S, 63°W to 60°W.",Antarctica,none,,40.3,1303
+s82w066,-66,-82,-63,-81,polar,aq,aq_s80w069,Weddell Sea,"Coast and waters from 82°S to 81°S, 66°W to 63°W.",Antarctica,none,,256.8,1249
+s82w069,-69,-82,-66,-81,polar,aq,aq_s80w069,Weddell Sea,"Coast and waters from 82°S to 81°S, 69°W to 66°W.",Antarctica,none,,80.2,351
+s82w072,-72,-82,-69,-81,polar,aq,aq_s81w075,Weddell Sea,"Coast and waters from 82°S to 81°S, 72°W to 69°W.",Antarctica,none,,10.4,150
+s82w153,-153,-82,-150,-81,polar,aq,aq_s83w156,Ross Sea,"Coast and waters from 82°S to 81°S, 153°W to 150°W.",Antarctica,none,,40.3,150
+s82w156,-156,-82,-153,-81,polar,aq,aq_s83w156,Ross Sea,"Coast and waters from 82°S to 81°S, 156°W to 153°W.",Antarctica,none,,146.5,676
+s82w159,-159,-82,-156,-81,polar,aq,aq_s82w159,Ross Sea,"Coast and waters from 82°S to 81°S, 159°W to 156°W.",Antarctica,none,,106.6,1297
+s82w162,-162,-82,-159,-81,polar,aq,aq_s82w162,Ross Sea,"Coast and waters from 82°S to 81°S, 162°W to 159°W.",Antarctica,none,,72.0,1287
+s82w165,-165,-82,-162,-81,polar,aq,aq_s82w165,Ross Sea,"Coast and waters from 82°S to 81°S, 165°W to 162°W.",Antarctica,none,,85.5,1234
+s83e159,159,-83,162,-82,polar,aq,aq_s82e162,Ross Sea,"Coast and waters from 83°S to 82°S, 159°E to 162°E.",Antarctica,none,,47.9,150
+s83e162,162,-83,165,-82,polar,aq,aq_s82e162,Ross Sea,"Coast and waters from 83°S to 82°S, 162°E to 165°E.",Antarctica,none,,141.4,477
+s83e165,165,-83,168,-82,polar,aq,aq_s83e168,Ross Sea,"Coast and waters from 83°S to 82°S, 165°E to 168°E.",Antarctica,none,,107.1,959
+s83e168,168,-83,171,-82,polar,aq,aq_s83e168,Ross Sea,"Coast and waters from 83°S to 82°S, 168°E to 171°E.",Antarctica,none,,11.1,1164
+s83w045,-45,-83,-42,-82,polar,aq,aq_s82w048,Weddell Sea,"Coast and waters from 83°S to 82°S, 45°W to 42°W.",Antarctica,none,,93.8,325
+s83w048,-48,-83,-45,-82,polar,aq,aq_s82w048,Weddell Sea,"Coast and waters from 83°S to 82°S, 48°W to 45°W.",Antarctica,none,,130.3,395
+s83w054,-54,-83,-51,-82,polar,aq,aq_s83w057,Weddell Sea,"Coast and waters from 83°S to 82°S, 54°W to 51°W.",Antarctica,none,,57.7,193
+s83w057,-57,-83,-54,-82,polar,aq,aq_s83w057,Weddell Sea,"Coast and waters from 83°S to 82°S, 57°W to 54°W.",Antarctica,none,,111.5,670
+s83w060,-60,-83,-57,-82,polar,aq,aq_s83w060,Weddell Sea,"Coast and waters from 83°S to 82°S, 60°W to 57°W.",Antarctica,none,,28.1,1142
+s83w063,-63,-83,-60,-82,polar,aq,aq_s83w060,Weddell Sea,"Coast and waters from 83°S to 82°S, 63°W to 60°W.",Antarctica,none,,203.4,1086
+s83w066,-66,-83,-63,-82,polar,aq,aq_s80w069,Weddell Sea,"Coast and waters from 83°S to 82°S, 66°W to 63°W.",Antarctica,none,,119.2,502
+s83w069,-69,-83,-66,-82,polar,aq,aq_s80w069,Antarctica coast,"Coast and waters from 83°S to 82°S, 69°W to 66°W.",Antarctica,none,,12.5,150
+s83w153,-153,-83,-150,-82,polar,aq,aq_s83w156,Antarctica coast,"Coast and waters from 83°S to 82°S, 153°W to 150°W.",Antarctica,none,,31.0,150
+s83w156,-156,-83,-153,-82,polar,aq,aq_s83w156,Ross Sea,"Coast and waters from 83°S to 82°S, 156°W to 153°W.",Antarctica,none,,109.1,904
+s83w159,-159,-83,-156,-82,polar,aq,aq_s82w159,Ross Sea,"Coast and waters from 83°S to 82°S, 159°W to 156°W.",Antarctica,none,,27.5,1178
+s83w162,-162,-83,-159,-82,polar,aq,aq_s82w162,Ross Sea,"Coast and waters from 83°S to 82°S, 162°W to 159°W.",Antarctica,none,,3.8,1160
+s83w165,-165,-83,-162,-82,polar,aq,aq_s82w165,Ross Sea,"Coast and waters from 83°S to 82°S, 165°W to 162°W.",Antarctica,none,,52.1,1137
+s83w171,-171,-83,-168,-82,polar,aq,aq_s83w171,Ross Sea,"Coast and waters from 83°S to 82°S, 171°W to 168°W.",Antarctica,none,,15.0,1163
+s83w174,-174,-83,-171,-82,polar,aq,aq_s83w171,Ross Sea,"Coast and waters from 83°S to 82°S, 174°W to 171°W.",Antarctica,none,,104.6,1157
+s83w177,-177,-83,-174,-82,polar,aq,aq_s83w177,Ross Sea,"Coast and waters from 83°S to 82°S, 177°W to 174°W.",Antarctica,none,,25.5,1172
+s84e165,165,-84,168,-83,polar,aq,aq_s83e168,Ross Sea,"Coast and waters from 84°S to 83°S, 165°E to 168°E.",Antarctica,none,,56.4,150
+s84e168,168,-84,171,-83,polar,aq,aq_s83e168,Ross Sea,"Coast and waters from 84°S to 83°S, 168°E to 171°E.",Antarctica,none,,138.8,503
+s84e171,171,-84,174,-83,polar,aq,aq_s84e174,Ross Sea,"Coast and waters from 84°S to 83°S, 171°E to 174°E.",Antarctica,none,,104.0,791
+s84e174,174,-84,177,-83,polar,aq,aq_s84e174,Ross Sea,"Coast and waters from 84°S to 83°S, 174°E to 177°E.",Antarctica,none,,48.1,985
+s84w060,-60,-84,-57,-83,polar,aq,aq_s83w060,Weddell Sea,"Coast and waters from 84°S to 83°S, 60°W to 57°W.",Antarctica,none,,65.0,274
+s84w063,-63,-84,-60,-83,polar,aq,aq_s83w060,Weddell Sea,"Coast and waters from 84°S to 83°S, 63°W to 60°W.",Antarctica,none,,125.2,332
+s84w156,-156,-84,-153,-83,polar,aq,aq_s82w159,Ross Sea,"Coast and waters from 84°S to 83°S, 156°W to 153°W.",Antarctica,none,,11.2,150
+s84w159,-159,-84,-156,-83,polar,aq,aq_s82w159,Ross Sea,"Coast and waters from 84°S to 83°S, 159°W to 156°W.",Antarctica,none,,102.2,353
+s84w162,-162,-84,-159,-83,polar,aq,aq_s82w162,Ross Sea,"Coast and waters from 84°S to 83°S, 162°W to 159°W.",Antarctica,none,,66.3,575
+s84w165,-165,-84,-162,-83,polar,aq,aq_s82w165,Ross Sea,"Coast and waters from 84°S to 83°S, 165°W to 162°W.",Antarctica,none,,165.2,580
+s84w168,-168,-84,-165,-83,polar,aq,aq_s82w165,Ross Sea,"Coast and waters from 84°S to 83°S, 168°W to 165°W.",Antarctica,none,,113.7,540
+s84w171,-171,-84,-168,-83,polar,aq,aq_s83w171,Ross Sea,"Coast and waters from 84°S to 83°S, 171°W to 168°W.",Antarctica,none,,229.7,987
+s84w174,-174,-84,-171,-83,polar,aq,aq_s83w171,Ross Sea,"Coast and waters from 84°S to 83°S, 174°W to 171°W.",Antarctica,none,,70.4,979
+s85e174,174,-85,177,-84,polar,aq,aq_s84e174,Ross Sea,"Coast and waters from 85°S to 84°S, 174°E to 177°E.",Antarctica,none,,7.5,150
+s85e177,177,-85,180,-84,polar,aq,aq_s85e177,Ross Sea,"Coast and waters from 85°S to 84°S, 177°E to 180°E.",Antarctica,none,,65.3,205
+s85w156,-156,-85,-153,-84,polar,aq,aq_s85w159,Antarctica coast,"Coast and waters from 85°S to 84°S, 156°W to 153°W.",Antarctica,none,,20.5,150
+s85w159,-159,-85,-156,-84,polar,aq,aq_s85w159,Ross Sea,"Coast and waters from 85°S to 84°S, 159°W to 156°W.",Antarctica,none,,68.9,213
+s85w162,-162,-85,-159,-84,polar,aq,aq_s85w165,Ross Sea,"Coast and waters from 85°S to 84°S, 162°W to 159°W.",Antarctica,none,,50.9,311
+s85w165,-165,-85,-162,-84,polar,aq,aq_s85w165,Ross Sea,"Coast and waters from 85°S to 84°S, 165°W to 162°W.",Antarctica,none,,177.6,585
+s85w168,-168,-85,-165,-84,polar,aq,aq_s82w165,Ross Sea,"Coast and waters from 85°S to 84°S, 168°W to 165°W.",Antarctica,none,,90.3,793
+s85w171,-171,-85,-168,-84,polar,aq,aq_s83w171,Ross Sea,"Coast and waters from 85°S to 84°S, 171°W to 168°W.",Antarctica,none,,45.8,570
+s85w174,-174,-85,-171,-84,polar,aq,aq_s83w171,Ross Sea,"Coast and waters from 85°S to 84°S, 174°W to 171°W.",Antarctica,none,,33.9,466
+s85w177,-177,-85,-174,-84,polar,aq,aq_s85w177,Ross Sea,"Coast and waters from 85°S to 84°S, 177°W to 174°W.",Antarctica,none,,64.5,454
+s85w180,-180,-85,-177,-84,polar,aq,aq_s85w177,Ross Sea,"Coast and waters from 85°S to 84°S, 180°W to 177°W.",Antarctica,none,,44.2,350

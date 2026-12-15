@@ -1,6 +1,6 @@
 """Build a group of area squares in one Actions job, one after another.
 
-Plain English: the world has about 4,000 squares, far more than one
+Plain English: the world has about 5,000 squares, far more than one
 workflow run can give a job each (GitHub allows 256 jobs in a matrix). So
 the plan job (plan.py) shares the squares out into groups and each job
 runs this script on its group. For every square it:
@@ -8,7 +8,7 @@ runs this script on its group. For every square it:
   1. gets the tide constants: from the bucket's build/tides/ folder if
      they were worked out before, else works them out from a year of a
      Copernicus Marine model (tide_pack/build_tides.py) and puts them in
-     the bucket for next time (they hardly ever change, and 4,000 of them
+     the bucket for next time (they hardly ever change, and 5,000 of them
      are too big to keep in git);
   2. in US squares, gets NOAA's tidal current stations the same way
      (build/currents/);

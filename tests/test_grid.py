@@ -24,11 +24,11 @@ class GridTest(unittest.TestCase):
     def test_the_list_has_no_problems(self):
         self.assertEqual(areas.check(), [])
 
-    def test_about_four_thousand_squares_in_about_a_thousand_packs(self):
-        self.assertGreater(len(areas.AREAS), 3500)
-        self.assertLess(len(areas.AREAS), 5000)
+    def test_about_five_thousand_squares_in_about_1400_packs(self):
+        self.assertGreater(len(areas.AREAS), 4500)
+        self.assertLess(len(areas.AREAS), 5500)
         self.assertGreater(len(areas.PACKS), 700)
-        self.assertLess(len(areas.PACKS), 1500)
+        self.assertLess(len(areas.PACKS), 1600)
 
     def test_every_square_is_in_exactly_one_pack(self):
         seen = {}
@@ -63,12 +63,18 @@ class GridTest(unittest.TestCase):
         batches = {a["batch"] for a in areas.AREAS.values()}
         self.assertEqual(batches, set(areas.BATCHES))
         countries = {a["country"] for a in areas.AREAS.values()}
-        for gone in ("aq", "sj", "gs"):
-            self.assertNotIn(gone, countries)
         self.assertIn("gl", countries)       # Greenland, in the arctic batch
         self.assertEqual(areas.AREAS["n50w002"]["batch"], "popular")
-        self.assertTrue(all(a["bounds"][3] <= 74
+        # The whole world: ice coasts are in the polar batch.
+        polar = [a for a in areas.AREAS.values() if a["batch"] == "polar"]
+        self.assertIn("aq", {a["country"] for a in polar})
+        self.assertTrue(any(a["bounds"][1] >= 78 for a in polar))
+        self.assertTrue(all(a["bounds"][3] <= 74 or a["batch"] == "polar"
                             for a in areas.AREAS.values()))
+        # South of the global tide model's edge: no tides asked for.
+        self.assertTrue(all(areas.tide_source(k) is None
+                            for k, a in areas.AREAS.items()
+                            if a["bounds"][1] < -80))
 
     def test_known_squares(self):
         solent = areas.AREAS["n50w002"]
@@ -86,12 +92,13 @@ class GridTest(unittest.TestCase):
         self.assertEqual(make_grid.square_key(1.5, -1), "s01e001")
 
     def test_widths_divide_the_world(self):
-        for lat0 in range(-56, 74):
+        for lat0 in range(-85, 85):
             w = make_grid.width_for(lat0)
             self.assertAlmostEqual(360 / w, round(360 / w))
         self.assertEqual(make_grid.width_for(0), 1)
         self.assertEqual(make_grid.width_for(50), 1.5)
         self.assertEqual(make_grid.width_for(60), 2)
+        self.assertEqual(make_grid.width_for(80), 3)    # never wider
 
     def test_shared_edges(self):
         a = (-1.5, 50, 0, 51)
@@ -165,7 +172,7 @@ class PlanTest(unittest.TestCase):
         for month in range(1, 7):
             keys = plan.select([plan.monthly(month)])
             # No more than a few squares a job, so no job runs too long.
-            self.assertLessEqual(len(keys) / plan.MAX_JOBS, 3)
+            self.assertLessEqual(len(keys) / plan.MAX_JOBS, 4)
             seen += keys
         self.assertEqual(sorted(seen), sorted(areas.expand(["all"])))
         self.assertEqual(plan.monthly(7), plan.monthly(1))

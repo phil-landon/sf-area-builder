@@ -2,9 +2,9 @@
 # square of coast) and puts them in a public Cloudflare R2 bucket for the
 # app to download.
 #
-# Plain English: the world's coasts are cut into about 4,000 squares (one
-# degree tall, about 100 km wide; area_pack/grid.csv, made by
-# area_pack/make_grid.py), grouped into about 1,000 packs of up to about
+# Plain English: the world's coasts are cut into about 5,000 squares (one
+# degree tall, about 100 km wide or less; area_pack/grid.csv, made by
+# area_pack/make_grid.py), grouped into about 1,400 packs of up to about
 # 20 MB that people download (area_pack/grid_packs.csv). Each square is
 # built on its own by area_pack/build_area_pack.py, from OpenStreetMap
 # (via Overture Maps), OpenSeaMap buoys and lights, the depth sources in
@@ -30,7 +30,7 @@
 #
 # What gets built:
 # - By hand ("Run workflow") on main: the squares, packs or batches named,
-#   e.g. "popular", "coasts", "arctic", "all", a pack such as gb_n50e000,
+#   e.g. "popular", "coasts", "arctic", "polar", "all", a pack such as gb_n50e000,
 #   or squares such as n50w002,n50w003; "coasts:2/4" is the second quarter
 #   of a batch (big batches go in parts so no job runs too long).
 #   Published to the bucket; squares not named keep their live versions.
@@ -261,7 +261,7 @@ jobs:
           done
           # 3. The list, last, so it never names a pack that isn't there.
           #    Phones check it again after 10 minutes.
-          #    Compressed (about 4,000 squares is a few MB of text); phones
+          #    Compressed (about 5,000 squares is a few MB of text); phones
           #    and browsers unpack it as they download it.
           gzip -9 -n -c site/areas.json > areas.json.gz
           aws s3 cp areas.json.gz "s3://$R2_BUCKET/areas.json" --only-show-errors \

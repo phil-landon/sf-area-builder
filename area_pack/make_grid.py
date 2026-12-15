@@ -19,9 +19,11 @@ Each square gets:
   batch    popular  well-known cruising grounds (built first)
            coasts   every other ice-free coast
            arctic   Arctic Canada, Hudson Bay, Arctic Alaska and
-                    Greenland (built last)
-           Squares round Antarctica, Arctic Russia, Svalbard, the
-           sub-Antarctic islands and north of 74 degrees are left out.
+                    Greenland
+           polar    Antarctica and the Southern Ocean islands, Arctic
+                    Russia, Svalbard and everything north of 74 degrees
+                    (built last; squares there stay 3 degrees wide, so
+                    narrower than 90 km)
   country  the country with the most coastline in the square (ISO 3166
            two-letter code, lower case; Jersey and Guernsey are
            "channel_islands")
@@ -53,7 +55,9 @@ NE_FILES = ("ne_10m_coastline", "ne_10m_minor_islands",
             "ne_10m_admin_0_countries", "ne_10m_populated_places_simple",
             "ne_10m_geography_marine_polys")
 
-WIDTHS = (1, 1.5, 2, 3, 4, 6, 12)
+# At most 3 degrees wide: nearer the poles squares are narrower than
+# 90 km rather than wider (a 12-degree square would hold far too much).
+WIDTHS = (1, 1.5, 2, 3)
 GROUP_KB = 16 * 1024          # estimated; real packs up to about 20 MB
 GROUP_MAX_W, GROUP_MAX_H = 6, 4   # degrees, so a pack stays one stretch of coast
 COAST_KB_PER_KM, SEA_KB_PER_KM2 = 1.09, 0.24
@@ -83,9 +87,12 @@ POPULAR = {
     "Thailand and Malaysia": [(97, 5, 101, 9.5)],
 }
 
-# Left out: ice all year or almost no sailing (Antarctica, the French
-# southern lands, Heard Island, South Georgia, Bouvet, Svalbard).
-LEFT_OUT_COUNTRIES = {"aq", "tf", "hm", "gs", "bv", "sj"}
+# The "polar" batch: ice most of the year, built last (Antarctica, the
+# French southern lands, Heard Island, South Georgia, Bouvet, Svalbard,
+# Arctic Russia and everything north of 74 degrees or south of 56).
+POLAR_COUNTRIES = {"aq", "tf", "hm", "gs", "bv", "sj"}
+# Southern Ocean islands are listed with Antarctica.
+SOUTHERN_OCEAN = {"aq", "tf", "hm", "gs", "bv"}
 
 # Baltic and Gulf of Bothnia: a few centimetres of tide, so no tide
 # constants (as for the Stockholm pack).
@@ -94,7 +101,7 @@ NO_TIDE_BOXES = [(12.6, 53.5, 31, 66.5)]
 CONTINENTS = {
     "Europe": "europe", "Asia": "asia", "Africa": "africa",
     "North America": "north_america", "South America": "south_america",
-    "Oceania": "oceania",
+    "Oceania": "oceania", "Antarctica": "antarctica",
 }
 
 # Natural Earth names that read oddly in a list.
@@ -194,18 +201,18 @@ def continent_of(props, lon):
 
 
 def batch_of(bounds, country):
-    """popular, coasts, arctic, or None for squares left out."""
+    """popular, coasts, arctic or polar."""
     w, s, e, n = bounds
-    if country in LEFT_OUT_COUNTRIES or s < -56 or s >= 74:
-        return None             # (north of 74: pack ice most of the year)
+    if country in POLAR_COUNTRIES or s < -56 or s >= 74:
+        return "polar"          # (north of 74: pack ice most of the year)
     if country == "ru" and s >= 60 and w >= 40:
-        return None             # Arctic Russia
+        return "polar"          # Arctic Russia
     if country == "gl":
         return "arctic"
     if country == "ca" and (s >= 66 or (s >= 55 and -96 <= w <= -64)):
         return "arctic"         # Arctic Canada and Hudson Bay
     if s >= 72 or (s >= 66 and not -25 <= w <= 32):
-        return "arctic" if country in ("ca", "us") else None
+        return "arctic" if country in ("ca", "us") else "polar"
     if in_boxes(bounds, [b for bs in POPULAR.values() for b in bs]):
         return "popular"
     return "coasts"
@@ -298,12 +305,15 @@ def make_squares(data_dir):
                 country=country,
                 country_name=(COUNTRY_NAMES.get(country)
                               or best.get("NAME_LONG") or best.get("NAME")),
-                continent=continent_of(best, lon0 + w / 2),
+                continent=("antarctica" if country in SOUTHERN_OCEAN
+                           else continent_of(best, lon0 + w / 2)),
                 coast_km=round(coast_km, 1), est_kb=round(est_kb),
                 places=[(coastal, pop, name, adm1)
                         for coastal, pop, name, adm1 in found],
                 sea=sea_name, near=near,
-                tides="none" if in_boxes(bounds, NO_TIDE_BOXES) else "",
+                # (the global tide model stops at 80 degrees south)
+                tides=("none" if in_boxes(bounds, NO_TIDE_BOXES)
+                       or lat0 < -80 else ""),
                 currents="noaa" if country == "us" else ""))
         print(f"row {lat0}: {len(squares)} squares so far", flush=True)
     return squares
@@ -534,7 +544,7 @@ def main():
     write(squares, packs, a.out)
     by = collections.Counter(p["batch"] for p in packs)
     sq = collections.Counter(s["batch"] for s in squares)
-    for b in ("popular", "coasts", "arctic"):
+    for b in ("popular", "coasts", "arctic", "polar"):
         kb = sum(p["est_kb"] for p in packs if p["batch"] == b)
         print(f"{b}: {sq[b]} squares in {by[b]} packs, about "
               f"{kb / 1048576:.1f} GB")
