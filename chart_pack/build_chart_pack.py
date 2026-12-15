@@ -50,6 +50,7 @@ import argparse
 import datetime
 import json
 import struct
+import time
 
 import numpy as np
 import pyarrow.compute as pc
@@ -159,6 +160,28 @@ def depth_layer(source, bounds, low_water_m):
             + chunk(payload))
 
 
+# Seconds to wait before each new try of a depth source that failed (its
+# server answers 502 at busy times).
+RETRY_WAITS = (30, 90)
+
+
+def fetch_layer(key, bounds, low_water_m, others):
+    """depth_layer for source [key], tried again after a failure. When it
+    still fails and [others] other sources are wanted, the layer is left
+    out so the area builds from those; with no other source it raises."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            return depth_layer(SOURCES[key], bounds, low_water_m)
+        except Exception as e:  # noqa: BLE001 - network errors of all kinds
+            if wait is None:
+                if others:
+                    print(f"{key}: failed ({e}), layer left out")
+                    return None
+                raise
+            print(f"{key}: failed ({e}), trying again in {wait} s")
+            time.sleep(wait)
+
+
 def build(area, keys, low_water_m=None):
     """The chart pack for [area] (from areas.py) as bytes. [low_water_m] is
     how far the lowest tide falls below mean sea level here (taken off
@@ -179,7 +202,8 @@ def build(area, keys, low_water_m=None):
     out += struct.pack("<ddddii", WEST, SOUTH, EAST, NORTH, cols, rows)
     out += chunk(json.dumps(meta).encode())
     out += chunk(rle(land_grid(bounds, cols, rows)))
-    layers = [(k, depth_layer(SOURCES[k], bounds, low_water_m)) for k in keys]
+    layers = [(k, fetch_layer(k, bounds, low_water_m, len(keys) - 1))
+              for k in keys]
     layers = [(k, l) for k, l in layers if l is not None]
     out += struct.pack("<B", len(layers))
     for _, layer in layers:
