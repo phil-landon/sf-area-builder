@@ -58,7 +58,7 @@ def dart():
         "  List<String> depths,",
         "});",
         "",
-        "// One line a square (about 4,000 of them): kept as written.",
+        "// One line a square (about 5,000 of them): kept as written.",
         "// dart format off",
         "const areaCoverage = <AreaCoverage>[",
     ]

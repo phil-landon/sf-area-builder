@@ -32,8 +32,10 @@ run it again: `python3 area_pack/make_grid.py`. `python3 areas.py` lists
 every square with the sources it gets; `--packs` lists the packs.
 
 Batches (grid.csv "batch"): "popular" cruising grounds, other ice-free
-"coasts", and the "arctic" (Arctic Canada, Hudson Bay, Arctic Alaska,
-Greenland). The Area packs job can build one batch at a time.
+"coasts", the "arctic" (Arctic Canada, Hudson Bay, Arctic Alaska,
+Greenland) and the "polar" coasts (Antarctica and the Southern Ocean
+islands, Svalbard, Arctic Russia, everything north of 74 degrees). The
+Area packs job can build one batch, or part of one, at a time.
 """
 
 import csv
@@ -42,7 +44,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 GRID = os.path.join(HERE, "grid.csv")
 GRID_PACKS = os.path.join(HERE, "grid_packs.csv")
-BATCHES = ("popular", "coasts", "arctic")
+BATCHES = ("popular", "coasts", "arctic", "polar")
 
 # Where packs are grouped on the app's Area packs screen: continent, then
 # country (ADR-055). The app translates the names it knows (its
@@ -58,6 +60,7 @@ CONTINENTS = {
     "africa": "Africa",
     "asia": "Asia",
     "oceania": "Oceania",
+    "antarctica": "Antarctica",
 }
 
 

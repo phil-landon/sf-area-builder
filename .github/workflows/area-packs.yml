@@ -2,9 +2,9 @@
 # square of coast) and puts them in a public Cloudflare R2 bucket for the
 # app to download.
 #
-# Plain English: the world's coasts are cut into about 4,000 squares (one
-# degree tall, about 100 km wide; area_pack/grid.csv, made by
-# area_pack/make_grid.py), grouped into about 1,000 packs of up to about
+# Plain English: the world's coasts are cut into about 5,000 squares (one
+# degree tall, about 100 km wide or less; area_pack/grid.csv, made by
+# area_pack/make_grid.py), grouped into about 1,400 packs of up to about
 # 20 MB that people download (area_pack/grid_packs.csv). Each square is
 # built on its own by area_pack/build_area_pack.py, from OpenStreetMap
 # (via Overture Maps), OpenSeaMap buoys and lights, the depth sources in
@@ -30,10 +30,12 @@
 #
 # What gets built:
 # - By hand ("Run workflow") on main: the squares, packs or batches named,
-#   e.g. "popular", "coasts", "arctic", "all", a pack such as gb_n50e000,
-#   or squares such as n50w002,n50w003. Published to the bucket; squares
-#   not named keep their live versions.
-# - Once a month on main: every square (about 10 hours).
+#   e.g. "popular", "coasts", "arctic", "polar", "all", a pack such as gb_n50e000,
+#   or squares such as n50w002,n50w003; "coasts:2/4" is the second quarter
+#   of a batch (big batches go in parts so no job runs too long).
+#   Published to the bucket; squares not named keep their live versions.
+# - Once a month on main, or by hand with nothing named: a sixth of the
+#   world (area_pack/plan.py), so every square is rebuilt twice a year.
 # - On a working branch, when the builders change: three check squares
 #   (or the ones named by hand). Nothing is published from a branch.
 #
@@ -83,7 +85,8 @@ permissions:
   contents: write
 
 env:
-  PACK_URL: ${{ vars.PACK_URL }}
+  # A variable, or a secret of the same name (either works).
+  PACK_URL: ${{ vars.PACK_URL || secrets.PACK_URL }}
   R2_BUCKET: ${{ vars.R2_BUCKET }}
 
 jobs:
@@ -102,13 +105,16 @@ jobs:
           AREAS: ${{ github.event.inputs.areas }}
           BRANCH_BUILD: ${{ github.ref != 'refs/heads/main' && '1' || '0' }}
         run: |
+          # On main, a run without the bucket's address would build for
+          # hours and publish nothing: stop at once instead.
+          if [ "$BRANCH_BUILD" = "0" ] && [ -z "$PACK_URL" ]; then
+            echo "::error::Set the PACK_URL repository variable (the bucket's public address, ending /) before building on main: without it nothing is published."
+            exit 1
+          fi
           groups=$(python3 area_pack/plan.py)
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
           n=$(echo "$groups" | python3 -c "import json,sys; g=json.load(sys.stdin); print(sum(len(x.split(',')) for x in g), 'squares in', len(g), 'jobs')")
           { echo '### Squares to build'; echo "$n"; } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BRANCH_BUILD" = "0" ] && [ -z "$PACK_URL" ]; then
-            echo "::warning::The PACK_URL variable is not set, so the packs' ODbL notice names a placeholder address and nothing will be published."
-          fi
 
   area:
     name: ${{ strategy.job-index }} ${{ matrix.group }}
@@ -259,7 +265,7 @@ jobs:
           done
           # 3. The list, last, so it never names a pack that isn't there.
           #    Phones check it again after 10 minutes.
-          #    Compressed (about 4,000 squares is a few MB of text); phones
+          #    Compressed (about 5,000 squares is a few MB of text); phones
           #    and browsers unpack it as they download it.
           gzip -9 -n -c site/areas.json > areas.json.gz
           aws s3 cp areas.json.gz "s3://$R2_BUCKET/areas.json" --only-show-errors \
