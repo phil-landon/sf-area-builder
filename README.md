@@ -30,9 +30,10 @@ top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 
 ## Where the packs go
 
-The "Area packs" workflow (`.github/workflows/area-packs.yml`) builds every
-square on the 1st of each month (about 10 hours), or by hand a batch
-("popular", "coasts", "arctic"), a pack or some squares, and publishes them
+The "Area packs" workflow (`.github/workflows/area-packs.yml`) rebuilds a
+sixth of the squares on the 1st of each month, so every square is fresh
+twice a year, or by hand a batch ("popular", "coasts", "arctic"), part of
+one ("coasts:2/4"), a pack or some squares, and publishes them
 to a public Cloudflare R2 bucket:
 
 ```

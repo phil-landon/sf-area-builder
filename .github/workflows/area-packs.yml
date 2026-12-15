@@ -31,9 +31,11 @@
 # What gets built:
 # - By hand ("Run workflow") on main: the squares, packs or batches named,
 #   e.g. "popular", "coasts", "arctic", "all", a pack such as gb_n50e000,
-#   or squares such as n50w002,n50w003. Published to the bucket; squares
-#   not named keep their live versions.
-# - Once a month on main: every square (about 10 hours).
+#   or squares such as n50w002,n50w003; "coasts:2/4" is the second quarter
+#   of a batch (big batches go in parts so no job runs too long).
+#   Published to the bucket; squares not named keep their live versions.
+# - Once a month on main, or by hand with nothing named: a sixth of the
+#   world (area_pack/plan.py), so every square is rebuilt twice a year.
 # - On a working branch, when the builders change: three check squares
 #   (or the ones named by hand). Nothing is published from a branch.
 #

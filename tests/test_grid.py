@@ -145,6 +145,35 @@ class PlanTest(unittest.TestCase):
                              env=env, capture_output=True, text=True,
                              check=True).stdout
         self.assertLessEqual(len(json.loads(out)), 250)
+        env.update(AREAS="", BRANCH_BUILD="0")
+        out = subprocess.run([sys.executable, "area_pack/plan.py"], cwd=ROOT,
+                             env=env, capture_output=True, text=True,
+                             check=True).stdout
+        squares = sum(len(g.split(",")) for g in json.loads(out))
+        self.assertLess(squares, len(areas.expand(["all"])) // 5)
+
+    def test_parts_cover_a_batch_once(self):
+        coasts = areas.expand(["coasts"])
+        got = [k for n in range(1, 5) for k in plan.part(coasts, n, 4)]
+        self.assertEqual(sorted(got), sorted(coasts))
+        self.assertEqual(plan.select(["coasts:1/4", "coasts:2/4",
+                                      "coasts:3/4", "coasts:4/4"]),
+                         sorted(coasts))
+
+    def test_six_months_rebuild_every_square(self):
+        seen = []
+        for month in range(1, 7):
+            keys = plan.select([plan.monthly(month)])
+            # No more than a few squares a job, so no job runs too long.
+            self.assertLessEqual(len(keys) / plan.MAX_JOBS, 3)
+            seen += keys
+        self.assertEqual(sorted(seen), sorted(areas.expand(["all"])))
+        self.assertEqual(plan.monthly(7), plan.monthly(1))
+
+    def test_bad_parts_are_refused(self):
+        for bad in ("coasts:0/4", "coasts:5/4", "coasts:half"):
+            with self.assertRaises(SystemExit):
+                plan.select([bad])
 
 
 if __name__ == "__main__":
