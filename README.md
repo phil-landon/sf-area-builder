@@ -72,6 +72,9 @@ python3 -m unittest discover tests  # the tests (no downloads)
 
 ## Licences
 
+The code is all rights reserved: see `LICENSE`. It may be viewed
+here but not copied, changed or shared without permission.
+
 The data in the packs comes under each source's
 own terms, listed in every pack's credits and on the bucket's `index.html`.
 The OpenStreetMap-derived layers are offered under the Open Database

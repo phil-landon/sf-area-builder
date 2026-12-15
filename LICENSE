@@ -1,0 +1,20 @@
+Copyright (c) 2026 the repository owner. All rights reserved.
+
+This repository is public so that its build jobs can run. It is not open
+source and no licence to its code is granted.
+
+You may view the code on GitHub. You may not copy, modify, merge,
+publish, distribute, sublicense or sell any part of it, or use it to
+make derived works, without the repository owner's written permission.
+
+Third-party data
+----------------
+The data this code downloads and the files it builds from that data keep
+their own licences, which are credited in the output files and in the
+README (for example OpenStreetMap data under the Open Database Licence
+1.0, Copernicus Marine Service data, and model data under CC BY 4.0).
+This notice does not change or restrict those licences.
+
+THE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE REPOSITORY OWNER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE CODE OR ITS USE.
