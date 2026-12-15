@@ -417,6 +417,19 @@ def add_lines(layer, geom, tolerance, tiles=None, origin=(0, 0)):
             layer.add(parts, origin=origin)
 
 
+def _areas_only(geom):
+    """The polygon parts of [geom]. Cutting land to the area's frame can
+    leave stray lines and points where land only touches the edge; their
+    mix is a GeometryCollection, which has no boundary."""
+    if geom.is_empty:
+        return Polygon()
+    if geom.geom_type in ("Polygon", "MultiPolygon"):
+        return geom
+    parts = [g for g in getattr(geom, "geoms", [])
+             if g.geom_type in ("Polygon", "MultiPolygon")]
+    return unary_union(parts) if parts else Polygon()
+
+
 def build(area, chart):
     """The offline map for [area] (from areas.py), given the area's chart
     pack as read by check_pack.read(). Returns the .sfmap bytes."""
@@ -430,7 +443,7 @@ def build(area, chart):
     land_u = unary_union(land).intersection(frame)
     # Water inside the coastline (harbours, rivers) is cut out of the land.
     inland_u = unary_union(inland).intersection(land_u) if inland else Polygon()
-    land_u = land_u.difference(inland_u)
+    land_u = _areas_only(land_u.difference(inland_u))
     drying_u = unary_union(drying).intersection(frame).difference(land_u) \
         if drying else Polygon()
     # Built-up areas and marinas are drawn over the land, so trim them to it.
