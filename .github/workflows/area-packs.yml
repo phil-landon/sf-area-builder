@@ -104,13 +104,16 @@ jobs:
           AREAS: ${{ github.event.inputs.areas }}
           BRANCH_BUILD: ${{ github.ref != 'refs/heads/main' && '1' || '0' }}
         run: |
+          # On main, a run without the bucket's address would build for
+          # hours and publish nothing: stop at once instead.
+          if [ "$BRANCH_BUILD" = "0" ] && [ -z "$PACK_URL" ]; then
+            echo "::error::Set the PACK_URL repository variable (the bucket's public address, ending /) before building on main: without it nothing is published."
+            exit 1
+          fi
           groups=$(python3 area_pack/plan.py)
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
           n=$(echo "$groups" | python3 -c "import json,sys; g=json.load(sys.stdin); print(sum(len(x.split(',')) for x in g), 'squares in', len(g), 'jobs')")
           { echo '### Squares to build'; echo "$n"; } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BRANCH_BUILD" = "0" ] && [ -z "$PACK_URL" ]; then
-            echo "::warning::The PACK_URL variable is not set, so the packs' ODbL notice names a placeholder address and nothing will be published."
-          fi
 
   area:
     name: ${{ strategy.job-index }} ${{ matrix.group }}
