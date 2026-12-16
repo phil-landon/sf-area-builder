@@ -133,8 +133,55 @@ def land_grid(bounds, cols, rows):
     return land.astype("uint8")[::-1]  # south row first
 
 
-def depth_layer(source, bounds, low_water_m):
-    """One depth layer, or None when the source has no data here."""
+class UpsideDown(Exception):
+    """A depth layer that reads deep where the land is: its heights and
+    depths are the wrong way round. Never retried or left out quietly."""
+
+
+# A layer is upside down when at least this share of the land squares it
+# has data for read 3 m deep or more (on land they should all "dry").
+# Only judged with at least UPSIDE_DOWN_MIN land squares with data.
+UPSIDE_DOWN_SHARE = 0.5
+UPSIDE_DOWN_MIN = 1000
+
+
+def check_not_upside_down(key, value, layer_bounds, land, bounds):
+    """Raises UpsideDown if [value] (a layer's grid, south row first,
+    over [layer_bounds]) reads deep on most of the land in [land] (the
+    chart's land grid, south row first, over [bounds])."""
+    if land is None:
+        return
+    rows, cols = value.shape
+    lw, ls, le, ln = layer_bounds
+    W, S, E, N = bounds
+    lr, lc = land.shape
+    # Each layer square's centre, as a row and column of the land grid.
+    lat = ls + (np.arange(rows) + 0.5) * (ln - ls) / rows
+    lon = lw + (np.arange(cols) + 0.5) * (le - lw) / cols
+    r = np.floor((lat - S) / (N - S) * lr).astype(int)
+    c = np.floor((lon - W) / (E - W) * lc).astype(int)
+    rin, cin = (r >= 0) & (r < lr), (c >= 0) & (c < lc)
+    if not rin.any() or not cin.any():
+        return
+    on_land = land[np.ix_(r[rin], c[cin])] != 0
+    v = value[np.ix_(rin, cin)]
+    land_with_data = on_land & (v > 0)
+    n = int(land_with_data.sum())
+    if n < UPSIDE_DOWN_MIN:
+        return
+    deep = int((land_with_data & (v >= 30)).sum())
+    print(f"{key}: {100 * deep / n:.0f}% of {n} land squares read 3 m deep "
+          "or more")
+    if deep >= UPSIDE_DOWN_SHARE * n:
+        raise UpsideDown(
+            f"{key}: {deep} of {n} land squares read 3 m deep or more: "
+            "heights and depths are the wrong way round")
+
+
+def depth_layer(source, bounds, low_water_m, land=None):
+    """One depth layer, or None when the source has no data here. With
+    [land] (the chart's land grid, south row first), refuses a layer that
+    is upside down (check_not_upside_down)."""
     WEST, SOUTH, EAST, NORTH = bounds
     pad = 0.02
     g = source.fetch(WEST - pad, SOUTH - pad, EAST + pad, NORTH + pad)
@@ -150,6 +197,8 @@ def depth_layer(source, bounds, low_water_m):
     value = np.clip(np.round(d * 10), 1, 255)
     value = np.where(np.isnan(d), 0, value).astype("uint8")[::-1]
     rows, cols = value.shape
+    check_not_upside_down(source.key, value, (g.west, g.south, g.east, g.north),
+                          land, bounds)
     have = value > 0
     print(f"{source.key}: {cols} x {rows} squares, data in "
           f"{100 * have.mean():.0f}%, deeper than 3 m in "
@@ -165,13 +214,16 @@ def depth_layer(source, bounds, low_water_m):
 RETRY_WAITS = (30, 90)
 
 
-def fetch_layer(key, bounds, low_water_m, others):
+def fetch_layer(key, bounds, low_water_m, others, land=None):
     """depth_layer for source [key], tried again after a failure. When it
     still fails and [others] other sources are wanted, the layer is left
-    out so the area builds from those; with no other source it raises."""
+    out so the area builds from those; with no other source it raises. A
+    layer that is upside down always stops the build."""
     for wait in (*RETRY_WAITS, None):
         try:
-            return depth_layer(SOURCES[key], bounds, low_water_m)
+            return depth_layer(SOURCES[key], bounds, low_water_m, land=land)
+        except UpsideDown:
+            raise
         except Exception as e:  # noqa: BLE001 - network errors of all kinds
             if wait is None:
                 if others:
@@ -201,8 +253,10 @@ def build(area, keys, low_water_m=None):
     out = bytearray(b"SFCHART2")
     out += struct.pack("<ddddii", WEST, SOUTH, EAST, NORTH, cols, rows)
     out += chunk(json.dumps(meta).encode())
-    out += chunk(rle(land_grid(bounds, cols, rows)))
-    layers = [(k, fetch_layer(k, bounds, low_water_m, len(keys) - 1))
+    land = land_grid(bounds, cols, rows)
+    out += chunk(rle(land))
+    layers = [(k, fetch_layer(k, bounds, low_water_m, len(keys) - 1,
+                              land=land))
               for k in keys]
     layers = [(k, l) for k, l in layers if l is not None]
     out += struct.pack("<B", len(layers))
