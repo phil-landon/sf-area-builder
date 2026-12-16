@@ -139,8 +139,13 @@ class UpsideDown(Exception):
 
 
 # A layer is upside down when at least this share of the land squares it
-# has data for read 3 m deep or more (on land they should all "dry").
-# Only judged with at least UPSIDE_DOWN_MIN land squares with data.
+# has data for read 3 m deep or more (on land they should all "dry"), and,
+# where it has data for enough sea squares, at least this share of those
+# read as drying. The sea half stops a false alarm in a square that is
+# nearly all sea, where the few land readings can disagree with the land
+# outline (lagoons, harbours, a shifted coast) while the sea is plainly
+# the right way up. Each half is only judged with at least
+# UPSIDE_DOWN_MIN squares with data.
 UPSIDE_DOWN_SHARE = 0.5
 UPSIDE_DOWN_MIN = 1000
 
@@ -172,6 +177,18 @@ def check_not_upside_down(key, value, layer_bounds, land, bounds):
     deep = int((land_with_data & (v >= 30)).sum())
     print(f"{key}: {100 * deep / n:.0f}% of {n} land squares read 3 m deep "
           "or more")
+    if deep < UPSIDE_DOWN_SHARE * n:
+        return
+    sea_with_data = ~on_land & (v > 0)
+    m = int(sea_with_data.sum())
+    if m >= UPSIDE_DOWN_MIN:
+        dry = int((sea_with_data & (v == 1)).sum())
+        print(f"{key}: {100 * dry / m:.0f}% of {m} sea squares read as "
+              "drying")
+        if dry < UPSIDE_DOWN_SHARE * m:
+            print(f"{key}: the sea reads deep, so the layer is the right way "
+                  "up; its land readings disagree with the land outline")
+            return
     if deep >= UPSIDE_DOWN_SHARE * n:
         raise UpsideDown(
             f"{key}: {deep} of {n} land squares read 3 m deep or more: "
