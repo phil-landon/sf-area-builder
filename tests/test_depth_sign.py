@@ -109,6 +109,22 @@ class UpsideDownCheckTest(unittest.TestCase):
         bcp.check_not_upside_down("emodnet", self.layer(1, 1), self.bounds,
                                   self.land(), self.bounds)
 
+    def test_deep_land_readings_with_a_deep_sea_pass(self):
+        # A square that is nearly all sea, whose few land readings are
+        # deep (lagoons or harbours inside the land outline): the sea reads
+        # deep, so the layer is the right way up.
+        bcp.check_not_upside_down("emodnet", self.layer(255, 255),
+                                  self.bounds, self.land(), self.bounds)
+
+    def test_upside_down_with_too_little_sea_to_judge(self):
+        # Nearly all land, read deep, with only a sliver of sea: judged on
+        # the land alone.
+        land = np.ones((100, 100), "uint8")
+        land[0, 0] = 0
+        with self.assertRaises(bcp.UpsideDown):
+            bcp.check_not_upside_down("emodnet", self.layer(1, 255),
+                                      self.bounds, land, self.bounds)
+
     def test_too_little_land_to_judge(self):
         land = np.zeros((100, 100), "uint8")
         land[99, 99] = 1
