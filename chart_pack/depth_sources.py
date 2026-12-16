@@ -266,14 +266,15 @@ class Emodnet(DepthSource):
         with rasterio.MemoryFile(io.BytesIO(body)) as mem, mem.open() as src:
             (w, s, e, n), a = _read_window(src, west, south, east, north)
         values = a.compressed()
-        # The WCS serves elevation (negative under water). Most of our area
-        # is sea, so if most values are positive the service has switched
-        # to depths; handle both and say which.
-        elevation = np.median(values) < 0
-        print(f"EMODnet: {a.shape[1]} x {a.shape[0]} squares, values "
-              f"{values.min():.1f}..{values.max():.1f}, read as "
-              f"{'elevation' if elevation else 'depth'}")
-        depth = (-a if elevation else a).filled(np.nan)
+        # The WCS serves elevation: negative under water, positive on land.
+        # (This once guessed from the median value, assuming most of the
+        # box was sea; on squares that are mostly land the guess turned the
+        # whole sea into "dries" and the land into deep water. The chart
+        # builder now checks the result against the land instead.)
+        if values.size:
+            print(f"EMODnet: {a.shape[1]} x {a.shape[0]} squares, "
+                  f"elevation {values.min():.1f}..{values.max():.1f} m")
+        depth = (-a).filled(np.nan)
         return Grid(w, s, e, n, depth)
 
 
