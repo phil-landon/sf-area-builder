@@ -209,6 +209,8 @@ def build(key, sources=None, chart_from=None):
     return manifest, out
 
 
+# The words the list takes from areas.py rather than the built pack.
+WORDS = ("name", "description", "region")
 LISTED = ("key", "name", "description", "region", "bounds", "built",
           "version", "tides", "tidesNote")
 
@@ -260,9 +262,12 @@ def write_index(out_dir, live_objects=None, live_list=None):
     if live_objects is not None and missing:
         import publish
         entries.update(publish.keep_live(missing, live_objects, live_list))
-    # Where each area is grouped in the app comes from areas.py, not the
-    # pack, so moving an area to another country needs no pack rebuild.
-    listing = [{**entries[k], **place(k), "pack": AREAS[k]["pack"]}
+    # Where each area is grouped in the app, and its name, come from
+    # areas.py, not the pack, so moving or renaming an area needs no pack
+    # rebuild (a pack built before keeps its old name inside until its
+    # next build).
+    listing = [{**entries[k], **place(k), **{f: AREAS[k][f] for f in WORDS},
+                "pack": AREAS[k]["pack"]}
                for k in AREAS if k in entries]
     if live_objects is not None:
         left = [k for k in AREAS if k not in entries]

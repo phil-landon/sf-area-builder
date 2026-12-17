@@ -8,7 +8,10 @@ The coasts are cut into about 5,000 **squares**, one degree tall and about
 (about 2 MB). Neighbouring squares on one stretch of coast in one country
 are grouped into about 1,400 **packs** of up to about 20 MB, which is what
 people download (`area_pack/grid_packs.csv`). Both are made by
-`area_pack/make_grid.py` from Natural Earth. Each square holds:
+`area_pack/make_grid.py` from Natural Earth. A square is named after its
+biggest coastal town, or the nearest town and which way it lies ("North of
+Kirkwall"), or its sea; no two squares, and no two packs, in one country
+share a name. Each square holds:
 
 - a **chart**: where the land is and how deep the water is, for a route
   planner (`chart_pack/`);
