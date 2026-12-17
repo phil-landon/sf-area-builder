@@ -87,6 +87,21 @@ class KeepLiveTest(unittest.TestCase):
         # The place comes from areas.py, not the old entry.
         self.assertEqual(by_key["n50w002"]["country"], "gb")
 
+    def test_a_renamed_area_is_listed_by_its_new_name(self):
+        import areas
+        live = {"areas": [{"key": "n59w004", "version": "abc",
+                           "name": "Off Kirkwall", "description": "Old.",
+                           "url": "gb/n59w004-abc.sfarea.gz"}]}
+        objects = _ls(("2026-12-01", 900, "areas.json"),
+                      ("2026-12-01", 5, "gb/n59w004-abc.sfarea.gz"))
+        listing = self._publish(["n59e018"], objects, live)
+        by_key = {e["key"]: e for e in listing}
+        self.assertEqual(by_key["n59w004"]["name"],
+                         areas.AREAS["n59w004"]["name"])
+        self.assertEqual(by_key["n59w004"]["description"],
+                         areas.AREAS["n59w004"]["description"])
+        self.assertEqual(by_key["n59w004"]["version"], "abc")
+
     def test_an_unreadable_live_list_stops_the_publish(self):
         objects = _ls(("2026-12-01", 900, "areas.json"))
         for live in (None, "not json"):

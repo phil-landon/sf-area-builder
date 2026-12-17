@@ -85,6 +85,52 @@ class GridTest(unittest.TestCase):
         self.assertEqual(areas.currents_source("n41w074"), "noaa")
         self.assertIsNone(areas.currents_source("n50w002"))
 
+    def test_names_never_repeat_within_a_country(self):
+        # The app lists squares and packs by country; three squares off
+        # Orkney and Shetland were all "Off Kirkwall".
+        for items in (areas.AREAS, areas.PACKS):
+            seen = {}
+            for k, a in items.items():
+                name = (a["country"], a["name"])
+                self.assertNotIn(name, seen, f"{k} and {seen.get(name)}")
+                seen[name] = k
+        names = {k: areas.AREAS[k]["name"]
+                 for k in ("n59w004", "n59w006", "n60w004")}
+        self.assertEqual(names, {"n59w004": "North of Kirkwall",
+                                 "n59w006": "West of Kirkwall",
+                                 "n60w004": "West of Lerwick"})
+
+    def test_compass(self):
+        self.assertEqual(make_grid.compass(0, 10), "North")
+        self.assertEqual(make_grid.compass(-10, 0), "West")
+        self.assertEqual(make_grid.compass(7, -7), "Southeast")
+        self.assertEqual(make_grid.compass(-10, 4), "West")
+        self.assertEqual(make_grid.compass(-10, 6), "Northwest")
+        self.assertEqual(make_grid.corner((-4, 59, -2, 60)), "59°N 4°W")
+        self.assertEqual(make_grid.corner((30.5, -75, 33.5, -74)),
+                         "75°S 30.5°E")
+
+    def test_repeated_names_are_told_apart(self):
+        def sq(key, w, s, near="", near_dir="", sea="", country="gb"):
+            return dict(key=key, bounds=(w, s, w + 2, s + 1),
+                        country=country, places=[], near=near,
+                        near_dir=near_dir, sea=sea, country_name="X")
+        squares = [
+            sq("a", -4, 59, "Kirkwall", "North"),
+            sq("b", -6, 59, "Kirkwall", "West"),
+            sq("c", -6, 60, "Kirkwall", "West"),     # same way twice
+            sq("d", -2, 58, "Wick", "East"),          # once: stays "Off"
+            sq("e", 10, 70, sea="Weddell Sea"),
+            sq("f", 12, 70, sea="Weddell Sea"),
+            sq("g", 14, 70, sea="Weddell Sea", country="no"),
+        ]
+        make_grid.name_squares(squares)
+        self.assertEqual([s["name"] for s in squares], [
+            "North of Kirkwall", "West of Kirkwall (59°N 6°W)",
+            "West of Kirkwall (60°N 6°W)", "Off Wick",
+            "Weddell Sea (70°N 10°E)", "Weddell Sea (70°N 12°E)",
+            "Weddell Sea"])
+
     def test_keys(self):
         self.assertEqual(make_grid.square_key(-1.5, 50), "n50w002")
         self.assertEqual(make_grid.square_key(0, 50), "n50e000")

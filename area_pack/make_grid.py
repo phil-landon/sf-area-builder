@@ -27,8 +27,13 @@ Each square gets:
   country  the country with the most coastline in the square (ISO 3166
            two-letter code, lower case; Jersey and Guernsey are
            "channel_islands")
-  name     its biggest coastal town (Natural Earth populated places), or
-           the sea it is in
+  name     its biggest coastal town (Natural Earth populated places);
+           with no town in it, "Off" the town nearest its coast, or the
+           sea it is in. Names never repeat within a country (the app
+           lists squares by country): a repeated "Off Kirkwall" becomes
+           "North of Kirkwall", and a name that still repeats gets the
+           square's south-west corner, "Weddell Sea (75°S 30°W)". Pack
+           names never repeat within a country either.
   est_kb   estimated pack size: 1.09 KB per km of coast + 0.24 KB per
            square km of sea, fitted to the first 20 packs (+-30%)
 
@@ -282,11 +287,11 @@ def make_squares(data_dir):
                 found.append((coastal, p.get("pop_max") or 0, p["name"],
                               p.get("adm1name") or ""))
             found.sort(reverse=True)
-            near = ""
+            near, near_dir = "", ""
             if not found:
-                i = int(place_tree.nearest(bb.centroid))
-                if places[i][0].distance(bb) < 1.5:
-                    near = places[i][1]["name"]
+                near, near_dir = nearest_place(
+                    bb, [p for p in pieces if not p.is_empty], places,
+                    place_tree)
             sea_name = ""
             if not found:
                 most = 0
@@ -310,13 +315,50 @@ def make_squares(data_dir):
                 coast_km=round(coast_km, 1), est_kb=round(est_kb),
                 places=[(coastal, pop, name, adm1)
                         for coastal, pop, name, adm1 in found],
-                sea=sea_name, near=near,
+                sea=sea_name, near=near, near_dir=near_dir,
                 # (the global tide model stops at 80 degrees south)
                 tides=("none" if in_boxes(bounds, NO_TIDE_BOXES)
                        or lat0 < -80 else ""),
                 currents="noaa" if country == "us" else ""))
         print(f"row {lat0}: {len(squares)} squares so far", flush=True)
     return squares
+
+
+COMPASS = ("East", "Northeast", "North", "Northwest", "West", "Southwest",
+           "South", "Southeast")
+
+
+def compass(dx, dy):
+    """"North" for a step of (dx, dy) (km east, km north): one of eight."""
+    return COMPASS[round(math.degrees(math.atan2(dy, dx)) / 45) % 8]
+
+
+def nearest_place(bb, coast, places, place_tree):
+    """For a square with no town in it: the town nearest the square's
+    coast (within 1.5 degrees of the square), and which way the coast
+    lies from it ("North"). Measured on the coast, not the square's
+    middle, so a square whose only land is near another town's islands
+    is named after that town (squares off Orkney and Shetland were all
+    "Off Kirkwall" when measured from the middle). Returns ("", "") when no town is that close."""
+    from shapely.affinity import scale
+    from shapely.ops import unary_union
+    if not coast:
+        return "", ""
+    k = math.cos(math.radians((bb.bounds[1] + bb.bounds[3]) / 2))
+    line = scale(unary_union(coast), xfact=k, yfact=1, origin=(0, 0))
+    best = None
+    for i in place_tree.query(bb.buffer(1.5)):
+        g, p = places[i]
+        if g.distance(bb) >= 1.5:
+            continue
+        d = line.distance(scale(g, xfact=k, yfact=1, origin=(0, 0)))
+        if best is None or (d, p["name"]) < best[:2]:
+            best = (d, p["name"], g)
+    if best is None:
+        return "", ""
+    mid = unary_union(coast).centroid
+    _, name, g = best
+    return name, compass((mid.x - g.x) * k, mid.y - g.y)
 
 
 def sea_neighbours(squares, data_dir):
@@ -416,6 +458,47 @@ def square_name(s):
     return s["sea"] or f"{s['country_name']} coast"
 
 
+def corner(bounds):
+    """"59°N 4°W": a square's south-west corner, as in its key."""
+    w, s = bounds[0], bounds[1]
+    return (f"{abs(s):g}°{'N' if s >= 0 else 'S'} "
+            f"{abs(w):g}°{'E' if w >= 0 else 'W'}")
+
+
+def unique_names(items, name_of, off_name=None,
+                 square_of=lambda it: it):
+    """Names for [items] (squares or packs), none repeated within a
+    country, since the app lists them by country. A repeated "Off
+    Kirkwall" becomes "North of Kirkwall" (off_name gives it); a name that
+    still repeats gets the south-west corner of its square (square_of; a
+    pack's is the square its key names, so it never repeats): "Weddell
+    Sea (75°S 30°W)". Returns {id(item): name}."""
+    names = {id(it): name_of(it) for it in items}
+    for _ in range(2):
+        seen = collections.Counter((it["country"], names[id(it)])
+                                   for it in items)
+        for it in items:
+            n = names[id(it)]
+            if seen[(it["country"], n)] < 2:
+                continue
+            if _ == 0 and off_name and off_name(it):
+                names[id(it)] = off_name(it)
+            elif _ == 1:
+                names[id(it)] = f"{n} ({corner(square_of(it)['bounds'])})"
+    return names
+
+
+def name_squares(squares):
+    """Gives every square its name (s["name"]), unique within its country."""
+    def off(s):
+        if s["places"] or not s["near"] or not s.get("near_dir"):
+            return None
+        return f"{s['near_dir']} of {s['near']}"
+    names = unique_names(squares, square_name, off)
+    for s in squares:
+        s["name"] = names[id(s)]
+
+
 def where(bounds):
     w, s, e, n = bounds
 
@@ -465,11 +548,15 @@ def pack_title(sq, names):
         return f"{names[0]} and {names[1]}"
     if names:
         return names[0]
-    for s in sq:
-        if s["near"]:
-            return f"Off {s['near']}"
-    seas = [s["sea"] for s in sq if s["sea"]]
-    return seas[0] if seas else f"{sq[0]['country_name']} coast"
+    # No town in the pack: "Off" the town nearest its biggest coast, or
+    # the sea (made unique within the country later, in pack_rows).
+    return square_name(lead_square(sq))
+
+
+def lead_square(sq):
+    """The square a pack with no town in it is named after: the one with
+    a town nearby and the most coast."""
+    return max(sq, key=lambda s: (bool(s["near"]), s["coast_km"], s["key"]))
 
 
 def pack_rows(groups):
@@ -500,9 +587,19 @@ def pack_rows(groups):
             country=country, country_name=sq[0]["country_name"],
             continent=sq[0]["continent"], batch=sq[0]["batch"],
             bounds=bounds, squares=[s["key"] for s in sq],
-            est_kb=sum(s["est_kb"] for s in sq)))
+            est_kb=sum(s["est_kb"] for s in sq), lead=lead_square(sq), first=first))
         for s in sq:
             s["pack"] = key
+    def off(p):
+        s = p["lead"]
+        if (s["places"] or not s["near"] or not s.get("near_dir")
+                or p["name"] != square_name(s)):
+            return None
+        return f"{s['near_dir']} of {s['near']}"
+    names = unique_names(packs, lambda p: p["name"], off,
+                         lambda p: p["first"])
+    for p in packs:
+        p["name"] = names[id(p)]
     return packs
 
 
@@ -515,7 +612,7 @@ def write(squares, packs, out_dir):
         for s in sorted(squares, key=lambda s: s["key"]):
             wr.writerow([s["key"], *[f"{v:g}" for v in s["bounds"]],
                          s["batch"], s["country"], s["pack"],
-                         square_name(s), describe_square(s),
+                         s.get("name") or square_name(s), describe_square(s),
                          region_of([s]), s["tides"], s["currents"],
                          s["coast_km"], s["est_kb"]])
     with open(os.path.join(out_dir, "grid_packs.csv"), "w", newline="") as f:
@@ -540,7 +637,11 @@ def main():
     squares = make_squares(a.data)
     keys = [s["key"] for s in squares]
     assert len(keys) == len(set(keys)), "square keys repeat"
+    name_squares(squares)
     packs = pack_rows(group(squares, sea_neighbours(squares, a.data)))
+    for items in (squares, packs):
+        names = collections.Counter((i["country"], i["name"]) for i in items)
+        assert max(names.values()) == 1, names.most_common(1)
     write(squares, packs, a.out)
     by = collections.Counter(p["batch"] for p in packs)
     sq = collections.Counter(s["batch"] for s in squares)
