@@ -60,6 +60,7 @@ from rasterio.features import rasterize
 from rasterio.transform import from_bounds
 from scipy.ndimage import binary_dilation
 from shapely import wkb
+from shapely.geometry import box
 
 import os
 import sys
@@ -84,8 +85,36 @@ def cell_lon(bounds):
 
 OVERTURE = "overturemaps-us-west-2/release/2026-11-18.0/theme=base/type=land/"
 NO_GO_SUBTYPES = {"land", "rock", "sand", "wetland"}
+# Shapes Overture lists as land that are not land. An archipelago outline
+# (OpenStreetMap place=archipelago) only gathers a group of islands and
+# takes in all the sea between them: "The Bahamas" covers 26 square
+# degrees, so whole squares of open sea came out as land and their builds
+# were refused as upside down. The coastline and each island are shapes
+# of their own, so nothing is lost by skipping the outline.
+NOT_LAND_CLASSES = {"archipelago"}
 COASTLINE_CREDIT = ("Coastline: (c) OpenStreetMap contributors, available "
                     "under the Open Database Licence (ODbL), via Overture Maps.")
+
+
+def is_no_go(subtype, cls):
+    """True when a shape from Overture's land layer is somewhere a boat
+    can't go (land, rock, sand, wetland), and not a grouping outline."""
+    return subtype in NO_GO_SUBTYPES and cls not in NOT_LAND_CLASSES
+
+
+def warn_whole_square(cls, names, geom, bounds):
+    """Print a warning when one named shape (an island, a peninsula...)
+    covers the whole square. A square of the grid always has some coast,
+    so that shape is probably another outline that takes in sea, and the
+    build may be refused as upside down. Returns True when it warned. The
+    unnamed coastline-made land shapes are cut into squares of their own
+    and can cover a square honestly, so they are left alone."""
+    if cls in (None, "land") or not geom.covers(box(*bounds)):
+        return False
+    name = (names or {}).get("primary") or "no name"
+    print(f"::warning::a land shape ({cls}: {name}) covers the whole square: "
+          "if this square is mostly sea, add its class to NOT_LAND_CLASSES")
+    return True
 
 
 def land_shapes(bounds):
@@ -94,11 +123,19 @@ def land_shapes(bounds):
     d = ds.dataset(OVERTURE, filesystem=s3, format="parquet")
     f = ((pc.field("bbox", "xmin") < EAST) & (pc.field("bbox", "xmax") > WEST)
          & (pc.field("bbox", "ymin") < NORTH) & (pc.field("bbox", "ymax") > SOUTH))
-    t = d.to_table(columns=["subtype", "geometry"], filter=f).to_pydict()
-    for sub, g in zip(t["subtype"], t["geometry"]):
-        if sub in NO_GO_SUBTYPES:
+    t = d.to_table(columns=["subtype", "class", "names", "geometry"],
+                   filter=f).to_pydict()
+    yield from pick_land(zip(t["subtype"], t["class"], t["names"],
+                             t["geometry"]), bounds)
+
+
+def pick_land(rows, bounds):
+    """The no-go polygons among (subtype, class, names, WKB) rows."""
+    for sub, cls, names, g in rows:
+        if is_no_go(sub, cls):
             geom = wkb.loads(g)
             if geom.geom_type in ("Polygon", "MultiPolygon"):
+                warn_whole_square(cls, names, geom, bounds)
                 yield geom
 
 

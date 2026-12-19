@@ -71,6 +71,9 @@ DETAIL_TOLERANCE = 0.00003  # ~3 m
 TILE = 0.1  # degrees: the detailed copies are cut into squares this big
 
 LAND_SUBTYPES = {"land"}  # the coastline-derived land and islands
+# Not land, though listed as land: an archipelago outline takes in all the
+# sea between its islands (the same list as the chart builder's).
+NOT_LAND_CLASSES = {"archipelago"}
 DRYING = {("sand", "beach"), ("sand", "sand"), ("wetland", "wetland"),
           ("rock", "shingle"), ("rock", "bare_rock"), ("reef", "reef")}
 BUILT_UP = {"residential", "developed"}
@@ -136,6 +139,8 @@ def read_overture(bounds):
     t = _overture("theme=base/type=land/", bounds,
                   ["subtype", "class", "geometry"])
     for sub, cls, g in zip(t["subtype"], t["class"], t["geometry"]):
+        if cls in NOT_LAND_CLASSES:
+            continue
         if sub in LAND_SUBTYPES or (sub, cls) in DRYING:
             geom = wkb.loads(g)
             if geom.geom_type in ("Polygon", "MultiPolygon"):
