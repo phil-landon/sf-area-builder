@@ -14,7 +14,9 @@ script makes those shapes for one area:
     router uses, so the map and the routes agree);
   * town and village names, and names of bays and channels;
   * buoys, beacons and lights from OpenSeaMap (the seamarks in
-    OpenStreetMap), when the OpenStreetMap server can be reached.
+    OpenStreetMap), from the area's OpenStreetMap extract
+    (osm_extract.py), or from a public OpenStreetMap server (Overpass)
+    when there is no extract yet.
 
 Every shape is stored twice: a simplified copy for when you are zoomed out
 (fast to draw) and a detailed copy cut into small squares for when you are
@@ -189,8 +191,23 @@ def read_overture(bounds):
     return land, drying, built, marinas, piers, places, waters, inland
 
 
+def seamarks_from(features):
+    """Buoys, beacons and lights among the area's extract features
+    (osm_extract.load)."""
+    out = []
+    for f in features:
+        kind = _seamark_kind(f["tags"])
+        if kind is not None:
+            out.append((Point(f["lon"], f["lat"]), kind,
+                        f["tags"].get("seamark:name")
+                        or f["tags"].get("name") or ""))
+    print("seamarks (extract):", len(out))
+    return out
+
+
 def read_seamarks(bounds):
-    """Buoys, beacons and lights from OpenStreetMap, or [] if unreachable."""
+    """Buoys, beacons and lights from Overpass, or [] if unreachable. Only
+    used when the area has no OpenStreetMap extract (osm_extract.py)."""
     west, south, east, north = bounds
     query = (f'[out:json][timeout:120];node["seamark:type"]'
              f'({south},{west},{north},{east});out;')
@@ -446,16 +463,19 @@ def _areas_only(geom):
     return unary_union(parts) if parts else Polygon()
 
 
-def build(area, chart):
+def build(area, chart, features=None):
     """The offline map for [area] (from areas.py), given the area's chart
-    pack as read by check_pack.read(). Returns the .sfmap bytes."""
+    pack as read by check_pack.read() and its OpenStreetMap extract
+    features (osm_extract.load; None to ask Overpass for the seamarks).
+    Returns the .sfmap bytes."""
     bounds = area["bounds"]
     origin = (bounds[0], bounds[1])
     frame = box(*bounds)
     tiles = list(_tiles(bounds))
     (land, drying, built, marinas, piers, places, waters,
      inland) = read_overture(bounds)
-    seamarks = read_seamarks(bounds)
+    seamarks = (seamarks_from(features) if features is not None
+                else read_seamarks(bounds))
     land_u = unary_union(land).intersection(frame)
     # Water inside the coastline (harbours, rivers) is cut out of the land.
     inland_u = unary_union(inland).intersection(land_u) if inland else Polygon()

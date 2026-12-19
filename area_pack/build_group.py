@@ -12,7 +12,10 @@ runs this script on its group. For every square it:
      are too big to keep in git);
   2. in US squares, gets NOAA's tidal current stations the same way
      (build/currents/);
-  3. builds the pack (build_area_pack.py);
+  3. builds the pack (build_area_pack.py), with the buoys, lights and
+     places from the bucket's OpenStreetMap extract (build/osm/, made by
+     the workflow's osm jobs with osm_extract.py), fetched once for the
+     whole group;
   4. on main, uploads the pack to the bucket straight away (its name
      carries its version, so nothing a phone is reading changes; the list,
      areas.json, is only written by the last job, once every group is
@@ -42,6 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 
+import osm_extract  # noqa: E402
 from areas import AREAS, currents_source, expand, tide_source  # noqa: E402
 
 TIDES_DIR = os.path.join(ROOT, "tide_pack", "constants")
@@ -129,6 +133,30 @@ def currents(key, log):
               "downloaded; built with the model's streams only")
 
 
+def fetch_osm(keys):
+    """Copies the group's squares from every region's OpenStreetMap
+    extract (build/osm/vFORMAT/REGION/KEY.json.gz, and each region's
+    _built.json) into osm_extract.CACHE_DIR, in one listing of the
+    bucket. True if any region's extract was there."""
+    b = bucket()
+    if not b:
+        return bool(osm_extract.available())
+    include = ["--include", "*/_built.json"]
+    for key in keys:
+        include += ["--include", f"*/{key}.json.gz"]
+    ok = aws("cp", f"s3://{b}/{CACHE}/osm/v{osm_extract.FORMAT}/",
+             osm_extract.CACHE_DIR, "--recursive", "--exclude", "*",
+             *include, quiet=True)
+    regions = osm_extract.available()
+    if not ok or not regions:
+        print("::warning::no OpenStreetMap extract in the bucket yet: "
+              "buoys and lights from Overpass, packs without places")
+    else:
+        print("OpenStreetMap extract:", ", ".join(
+            f"{r} ({i['built']})" for r, i in sorted(regions.items())))
+    return bool(regions)
+
+
 def upload_pack(out_dir, key):
     """Uploads the pack just built (named in its areas/KEY.json)."""
     import json
@@ -164,6 +192,7 @@ def main():
     keys = expand([k.strip() for k in a.areas.split(",") if k.strip()])
     upload = os.environ.get("UPLOAD_PACKS") == "1" and bucket() is not None
     os.makedirs(os.path.join(a.out_dir, "areas"), exist_ok=True)
+    fetch_osm(keys)
     failed, report = [], []
     for i, key in enumerate(keys, 1):
         print(f"::group::{key} ({i} of {len(keys)}): {AREAS[key]['name']}")

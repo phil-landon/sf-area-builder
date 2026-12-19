@@ -6,6 +6,9 @@ or however the Download options allow) and keeps. It holds:
   * the chart pack: where the land is and how deep the water is, which the
     router uses (chart_pack/build_chart_pack.py);
   * the offline map you see under the route (build_basemap.py);
+  * the places: marinas, harbours, anchorages, fuel, slipways, moorings
+    and boating services, with their details (places.py), when the
+    area's OpenStreetMap extract exists (osm_extract.py);
   * the tide constants (heights and streams), so tides can be worked out
     on the phone for years ahead, when tide_pack/constants/KEY.sftide
     exists (made by tide_pack/build_tides.py), with finer streams for
@@ -41,8 +44,11 @@ Area pack format (.sfarea version 1, little-endian, before compression):
          or null (currentStations: how many NOAA current stations); tidesNote says
          why an area has none.
   then each section's bytes, in the order listed. kind is "chart" (format
-  SFCHART2), "map" (format SFMAP001) or "tides" (format SFTIDE01). The app skips kinds
-  it doesn't know, so old apps can read newer packs.
+  SFCHART2), "map" (format SFMAP001), "places" (format SFPLACE1) or
+  "tides" (format SFTIDE01). The app skips kinds it doesn't know, so old
+  apps can read newer packs. A pack built without an OpenStreetMap
+  extract has no "places" section; one with no places mapped has an
+  empty one.
 
 Usage:
   python3 build_area_pack.py OUT_DIR [--areas solent,clyde] [--sources emodnet,gebco]
@@ -79,6 +85,8 @@ import build_chart_pack  # noqa: E402
 import check_pack  # noqa: E402
 import narrow_streams  # noqa: E402
 import noaa_currents  # noqa: E402
+import osm_extract  # noqa: E402
+import places  # noqa: E402
 from areas import (AREAS, PACKS, currents_source, depth_sources,  # noqa: E402
                    pack_place, place, tide_source)
 
@@ -92,7 +100,8 @@ from areas import (AREAS, PACKS, currents_source, depth_sources,  # noqa: E402
 PACK_SITE = (os.environ.get("PACK_URL", "").strip()
              or "https://example.org/packs/").rstrip("/") + "/"
 ODBL_NOTICE = (
-    "The land and map layers of this pack are made from OpenStreetMap data "
+    "The land, map and places layers of this pack are made from "
+    "OpenStreetMap data "
     "and are available under the Open Database Licence (ODbL 1.0), free, "
     f"from {PACK_SITE} (formats described at {PACK_SITE}odbl.html).")
 # Packs over 25 MiB are too much for a phone on a marina's WiFi (and were
@@ -135,13 +144,24 @@ def build(key, sources=None, chart_from=None):
         chart = build_chart_pack.build(area, sources, low_water)
     parsed = _read_chart(chart)
     meta_chart = parsed[0]
-    basemap = build_basemap.build(area, parsed)
+    # Buoys, lights and places from the month's OpenStreetMap extract
+    # (osm_extract.py); without one, buoys come from Overpass and the pack
+    # has no places.
+    features = osm_extract.load(key)
+    if features is None:
+        print(f"::warning::{key}: no OpenStreetMap extract in "
+              f"{osm_extract.CACHE_DIR}; buoys from Overpass, no places")
+    basemap = build_basemap.build(area, parsed, features)
     map_meta = json.loads(basemap[12:12 + struct.unpack_from("<I", basemap, 8)[0]])
     credits = [meta_chart.get("coastlineCredit", "")]
     credits += [l.get("credit", "") for l, _, _ in parsed[3]]
     credits += map_meta["credits"]
     credits = [c for i, c in enumerate(credits) if c and c not in credits[:i]]
     sections = [("chart", "SFCHART2", chart), ("map", "SFMAP001", basemap)]
+    if features is not None:
+        place_bytes, _ = places.build(area, features)
+        sections.append(("places", "SFPLACE1", place_bytes))
+        credits.append(places.CREDIT)
     tide_info = None
     tides_note = None
     if tides:
