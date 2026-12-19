@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up OpenStreetMap data near Cowes, for test_osm_extract.py: one
+     of each kind of place, things that must be left out, a buoy, and a
+     marina mapped twice (a node and an outline). -->
+<osm version="0.6" generator="hand">
+  <node id="1" version="1" lat="50.7600" lon="-1.2950">
+    <tag k="seamark:type" v="harbour"/>
+    <tag k="seamark:harbour:category" v="marina"/>
+  </node>
+  <node id="2" version="1" lat="50.7610" lon="-1.2960">
+    <tag k="waterway" v="fuel"/>
+    <tag k="name" v="Harbour fuel berth"/>
+    <tag k="fuel:diesel" v="yes"/>
+  </node>
+  <node id="3" version="1" lat="50.7500" lon="-1.3000">
+    <tag k="amenity" v="fuel"/>
+    <tag k="boat" v="yes"/>
+  </node>
+  <node id="4" version="1" lat="50.7400" lon="-1.3100">
+    <tag k="amenity" v="fuel"/>
+    <tag k="name" v="Road garage"/>
+  </node>
+  <node id="5" version="1" lat="50.7650" lon="-1.2900">
+    <tag k="leisure" v="slipway"/>
+    <tag k="surface" v="concrete"/>
+  </node>
+  <node id="6" version="1" lat="50.7700" lon="-1.2500">
+    <tag k="seamark:type" v="anchorage"/>
+    <tag k="seamark:name" v="Osborne Bay"/>
+  </node>
+  <node id="7" version="1" lat="50.7800" lon="-1.2000">
+    <tag k="seamark:type" v="anchorage"/>
+    <tag k="seamark:anchorage:category" v="tanker"/>
+  </node>
+  <node id="8" version="1" lat="50.7620" lon="-1.2930">
+    <tag k="seamark:type" v="mooring"/>
+    <tag k="seamark:mooring:category" v="buoy"/>
+  </node>
+  <node id="9" version="1" lat="50.7630" lon="-1.2930">
+    <tag k="seamark:type" v="mooring"/>
+    <tag k="seamark:mooring:category" v="dolphin"/>
+  </node>
+  <node id="11" version="1" lat="50.7680" lon="-1.2950">
+    <tag k="seamark:type" v="buoy_lateral"/>
+    <tag k="seamark:buoy_lateral:category" v="port"/>
+    <tag k="seamark:name" v="No 1"/>
+    <tag k="seamark:buoy_lateral:colour" v="red"/>
+  </node>
+  <node id="12" version="1" lat="50.7590" lon="-1.2940">
+    <tag k="seamark:type" v="small_craft_facility"/>
+    <tag k="seamark:small_craft_facility:category" v="toilets;showers"/>
+  </node>
+  <node id="13" version="1" lat="50.7595" lon="-1.2945">
+    <tag k="waterway" v="water_point"/>
+  </node>
+  <node id="14" version="1" lat="50.7605" lon="-1.2970">
+    <tag k="shop" v="ship_chandler"/>
+    <tag k="name" v="Chandlery"/>
+    <tag k="note" v="left out of the packs"/>
+  </node>
+  <node id="15" version="1" lat="50.8000" lon="-1.1000">
+    <tag k="harbour" v="yes"/>
+    <tag k="name" v="Fishing harbour"/>
+  </node>
+  <!-- The marina's outline, named, around node 1. -->
+  <node id="101" version="1" lat="50.7595" lon="-1.2958"/>
+  <node id="102" version="1" lat="50.7595" lon="-1.2942"/>
+  <node id="103" version="1" lat="50.7605" lon="-1.2942"/>
+  <node id="104" version="1" lat="50.7605" lon="-1.2958"/>
+  <way id="10" version="1">
+    <nd ref="101"/><nd ref="102"/><nd ref="103"/><nd ref="104"/><nd ref="101"/>
+    <tag k="leisure" v="marina"/>
+    <tag k="name" v="Town Quay Marina"/>
+    <tag k="phone" v="+44 1983 000000"/>
+    <tag k="vhf" v="80"/>
+  </way>
+  <!-- A marina mapped as a multipolygon relation. -->
+  <node id="201" version="1" lat="50.7800" lon="-1.3000"/>
+  <node id="202" version="1" lat="50.7800" lon="-1.2980"/>
+  <node id="203" version="1" lat="50.7810" lon="-1.2980"/>
+  <node id="204" version="1" lat="50.7810" lon="-1.3000"/>
+  <way id="21" version="1">
+    <nd ref="201"/><nd ref="202"/><nd ref="203"/><nd ref="204"/><nd ref="201"/>
+  </way>
+  <relation id="20" version="1">
+    <member type="way" ref="21" role="outer"/>
+    <tag k="type" v="multipolygon"/>
+    <tag k="leisure" v="marina"/>
+    <tag k="name" v="River Marina"/>
+  </relation>
+</osm>

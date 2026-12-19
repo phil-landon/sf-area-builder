@@ -17,6 +17,9 @@ share a name. Each square holds:
   planner (`chart_pack/`);
 - an **offline map**: land, harbours, marinas, drying areas, depth shading,
   names, buoys, beacons and lights (`area_pack/build_basemap.py`);
+- **places**: marinas, harbours, anchorages, fuel, slipways, visitor
+  moorings and boating services, with names and details such as phone,
+  VHF and website (`area_pack/places.py`);
 - **tide constants** for heights and streams, so tides can be worked out
   offline for years ahead (`tide_pack/`), with NOAA tidal current stations
   in US bays.
@@ -24,6 +27,7 @@ share a name. Each square holds:
 | | Europe | USA | Elsewhere |
 |---|---|---|---|
 | Land and map | OpenStreetMap via Overture Maps, OpenSeaMap | same | same |
+| Buoys, lights and places | OpenStreetMap and OpenSeaMap tags, from Geofabrik's monthly extract (`area_pack/osm_extract.py`) | same | same |
 | Depths | EMODnet + GEBCO | NOAA BlueTopo + GEBCO | GEBCO |
 | Tides | Copernicus Marine North West Shelf or Iberia-Biscay-Ireland | Copernicus Marine global tide + NOAA current stations | Copernicus Marine global tide |
 
@@ -47,6 +51,8 @@ gb/n50w002-<version>.sfarea.gz   a folder per country; the version is in the nam
                                  so a published file never changes
 build/tides/, build/currents/    tide constants and NOAA stations worked out before,
                                  so they aren't worked out again
+build/osm/                       the month's OpenStreetMap extract, a file a square
+                                 for each continent (area_pack/osm_extract.py)
 ```
 
 GitHub allows 256 jobs a run, so the squares are shared out into at most

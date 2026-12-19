@@ -10,6 +10,10 @@ area, so nothing needs a signal once it's on the phone:
   (under 10, 5 and 2 m at low tide, from the chart pack's depth layers),
   coastline, piers, place and water names, and OpenSeaMap buoys, beacons and
   lights;
+- the **places**, from `places.py`: marinas, harbours, anchorages, fuel,
+  slipways, visitor moorings and boating services (water, pump-out,
+  chandlery, boatyard), each a point with its name and details (phone,
+  VHF, website, berths, fuel) from the OpenStreetMap tags;
 - the area's **tide constants** (heights and streams), when there is tide
   data for it.
 
@@ -31,8 +35,15 @@ kept in the bucket's `build/currents/`) and blends them into the streams
 near each station. Depths measured from mean sea level (GEBCO, BlueTopo)
 have the area's low-tide drop taken off, worked out from its tide constants.
 
-The formats are described at the top of `build_area_pack.py` and
-`build_basemap.py`. The OpenStreetMap-derived layers are offered under the
+Buoys, lights and places come from a monthly OpenStreetMap extract
+(`osm_extract.py`): the workflow's "osm" jobs download each Geofabrik
+continent, keep the boating features with osmium and put a small file a
+square in the bucket's `build/osm/`; each square's build reads its own.
+A square with no extract (none made yet) gets its buoys from Overpass, as
+before, and no places.
+
+The formats are described at the top of `build_area_pack.py`,
+`build_basemap.py` and `places.py`. The OpenStreetMap-derived layers are offered under the
 ODbL on the pack site (`site/odbl.html`, published with the packs).
 
 ## Building
@@ -49,8 +60,10 @@ contents, so phones skip unchanged packs) and `COUNTRY/KEY-VERSION.sfarea.gz`
 (a folder per country, the version in the name so a published file never
 changes). The job publishes them to a Cloudflare R2 bucket (`publish.py`).
 `--chart-from PACK.sfchart` reuses an existing chart pack instead of
-downloading depths; without the OpenStreetMap server the map is built
-without buoys and lights.
+downloading depths. For buoys, lights and places by hand, make an
+extract of a small OpenStreetMap file first (`osm_extract.py filter`,
+then `split ... osm/europe --region europe` into `area_pack/osm/`);
+without one, buoys come from Overpass and the pack has no places.
 
 A square is about 0.5 to 5 MB to download.
 

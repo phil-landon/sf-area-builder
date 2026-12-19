@@ -4,14 +4,18 @@
 <h1>OpenStreetMap data in these area packs</h1>
 <p>Each area pack (<code>COUNTRY/KEY-VERSION.sfarea.gz</code>, listed in
 <a href="areas.json">areas.json</a>) contains layers made from
-OpenStreetMap data, via Overture Maps:</p>
+OpenStreetMap data, via Overture Maps and Geofabrik's daily copies of
+OpenStreetMap:</p>
 <ul>
 <li>the <b>land grid</b> in the chart section (squares about 55 m across
 marked as land where OpenStreetMap land, rock, sand or wetland touches
 them, grown by one square);</li>
 <li>the <b>map</b> section (land, built-up areas, marinas, inland water,
 drying areas, coastline, piers, names, and OpenSeaMap buoys, beacons and
-lights).</li>
+lights);</li>
+<li>the <b>places</b> section (marinas, harbours, anchorages, fuel,
+slipways, visitor moorings and boating services, each with its
+OpenStreetMap id, position, name and some of its tags).</li>
 </ul>
 <p>These layers are a derived database of OpenStreetMap, &copy;
 OpenStreetMap contributors. They are made available here, free, under the
@@ -36,6 +40,10 @@ layers.</li>
 then each feature as a subtype byte, a label, and its parts as zig-zag
 varint coordinate steps of 0.00001 degree from the area's south-west
 corner.</li>
+<li><code>places</code> (format SFPLACE1): the 8 bytes
+<code>SFPLACE1</code>, a little-endian uint32 length and that many bytes
+of JSON: a list of places, each with its OpenStreetMap id (n node, w way,
+r relation), kind, name, longitude, latitude and tags.</li>
 <li><code>tides</code> (format SFTIDE01): harmonic tide constants.</li>
 </ul>
 <p>The full descriptions are at the top of the build scripts, whose source

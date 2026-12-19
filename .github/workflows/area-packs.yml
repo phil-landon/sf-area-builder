@@ -7,7 +7,9 @@
 # area_pack/make_grid.py), grouped into about 1,400 packs of up to about
 # 20 MB that people download (area_pack/grid_packs.csv). Each square is
 # built on its own by area_pack/build_area_pack.py, from OpenStreetMap
-# (via Overture Maps), OpenSeaMap buoys and lights, the depth sources in
+# (via Overture Maps), OpenSeaMap buoys and lights and the places
+# (marinas, anchorages, fuel, slipways...) from this month's OpenStreetMap
+# extract, the depth sources in
 # chart_pack/depth_sources.py (EMODnet in Europe, NOAA BlueTopo in the US,
 # GEBCO everywhere) and the tide constants.
 #
@@ -27,6 +29,17 @@
 # build/tides/ folder and only worked out when missing or out of date.
 # US squares also get NOAA's tidal current stations (public domain), kept
 # the same way in build/currents/.
+#
+# OpenStreetMap extract (the "osm" jobs, area_pack/osm_extract.py): once
+# a month each of Geofabrik's continents is downloaded
+# (download.geofabrik.de; europe is about 30 GB), cut down with
+# osmium to the buoys, lights and boating places, and split into a small
+# file a square in the bucket's build/osm/vN/REGION/. The square builds
+# read those instead of asking Overpass. A region is only downloaded again
+# when its extract is 25 days old (on a branch: only when there is none,
+# and only europe and north-america, where the check squares are). If a
+# region fails, the squares keep last month's extract; a square with no
+# extract at all gets its buoys from Overpass and no places.
 #
 # What gets built:
 # - By hand ("Run workflow") on main: the squares, packs or batches named,
@@ -116,10 +129,108 @@ jobs:
           n=$(echo "$groups" | python3 -c "import json,sys; g=json.load(sys.stdin); print(sum(len(x.split(',')) for x in g), 'squares in', len(g), 'jobs')")
           { echo '### Squares to build'; echo "$n"; } >> "$GITHUB_STEP_SUMMARY"
 
-  area:
-    name: ${{ strategy.job-index }} ${{ matrix.group }}
+  osm:
+    name: OpenStreetMap ${{ matrix.region }}
     needs: plan
     if: needs.plan.outputs.groups != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        # area_pack/osm_extract.py REGIONS (tests check they match)
+        region: [africa, antarctica, asia, australia-oceania, central-america, europe, north-america, russia, south-america]
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      REGION: ${{ matrix.region }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Decide whether this region needs a new extract
+        id: need
+        run: |
+          if [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_BUCKET" ] || [ -z "$AWS_ACCESS_KEY_ID" ]; then
+            echo "No bucket to keep an extract in: skipped"
+            echo "build=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "AWS_ENDPOINT_URL=https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" >> "$GITHUB_ENV"
+          export AWS_ENDPOINT_URL="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          days=25
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            # Branch runs build the check squares only: any extract will do.
+            days=3650
+            case "$REGION" in
+              europe|north-america) ;;
+              *) echo "Branch run: $REGION not needed"; echo "build=0" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            esac
+          fi
+          prefix="build/osm/v$(python3 area_pack/osm_extract.py format)/$REGION"
+          echo "PREFIX=$prefix" >> "$GITHUB_ENV"
+          if aws s3 cp "s3://$R2_BUCKET/$prefix/_built.json" stamp.json --only-show-errors 2>/dev/null \
+              && python3 area_pack/osm_extract.py fresh stamp.json --days "$days"; then
+            echo "The $REGION extract is fresh: $(cat stamp.json)"
+            echo "build=0" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Make room and install osmium
+        if: steps.need.outputs.build == '1'
+        run: |
+          # The europe file is about 30 GB: clear tools this job never uses.
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool
+          pip install shapely
+
+      - name: Download ${{ matrix.region }} and keep the boating features
+        if: steps.need.outputs.build == '1'
+        run: |
+          set -euo pipefail
+          # The biggest disk: /mnt where the runner has one, else the temp folder.
+          work="$RUNNER_TEMP/osm"
+          if [ -d /mnt ] && sudo mkdir -p /mnt/osm && sudo chown "$(id -u)" /mnt/osm \
+              && [ "$(df --output=avail /mnt | tail -1)" -gt "$(df --output=avail "$RUNNER_TEMP" | tail -1)" ]; then
+            work=/mnt/osm
+          fi
+          mkdir -p "$work"
+          url="https://download.geofabrik.de/$REGION-latest.osm.pbf"
+          started=$(date +%s)
+          curl -fL --retry 5 --retry-delay 60 -sS -A "area-pack-builder/1" -o "$work/in.osm.pbf" "$url"
+          curl -fL --retry 5 -sS -A "area-pack-builder/1" -o "$work/in.md5" "$url.md5"
+          echo "$(cut -d' ' -f1 "$work/in.md5")  $work/in.osm.pbf" | md5sum -c -
+          echo "downloaded $(du -h "$work/in.osm.pbf" | cut -f1) in $(( ($(date +%s) - started) / 60 )) min"
+          python3 -u area_pack/osm_extract.py filter "$work/in.osm.pbf" "$work/features.geojsonseq"
+          rm "$work/in.osm.pbf"
+          python3 -u area_pack/osm_extract.py split "$work/features.geojsonseq" osm-out --region "$REGION"
+          echo "### OpenStreetMap $REGION: $(cat osm-out/_built.json), $(( ($(date +%s) - started) / 60 )) min" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Put the extract in the bucket
+        if: steps.need.outputs.build == '1'
+        run: |
+          set -euo pipefail
+          # The square files first, then the stamp that says they're there.
+          aws s3 sync osm-out/ "s3://$R2_BUCKET/$PREFIX/" --delete --exclude _built.json \
+            --only-show-errors --cache-control no-cache
+          aws s3 cp osm-out/_built.json "s3://$R2_BUCKET/$PREFIX/_built.json" \
+            --only-show-errors --cache-control no-cache
+          echo "$(ls osm-out | wc -l) files in $PREFIX"
+
+  area:
+    name: ${{ strategy.job-index }} ${{ matrix.group }}
+    needs: [plan, osm]
+    # Runs even if a region's extract failed (its squares keep the last one).
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     strategy:
