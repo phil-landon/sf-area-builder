@@ -206,8 +206,11 @@ jobs:
           mkdir -p "$work"
           url="https://download.geofabrik.de/$REGION-latest.osm.pbf"
           started=$(date +%s)
-          curl -fL --retry 5 --retry-delay 60 -sS -A "area-pack-builder/1" -o "$work/in.osm.pbf" "$url"
-          curl -fL --retry 5 -sS -A "area-pack-builder/1" -o "$work/in.md5" "$url.md5"
+          # --retry-all-errors: the server sometimes refuses the connection
+          # outright (curl exit 7, central-america twice on 2026-12-19), which
+          # plain --retry does not count as worth retrying.
+          curl -fL --retry 6 --retry-delay 60 --retry-all-errors -sS -A "area-pack-builder/1" -o "$work/in.osm.pbf" "$url"
+          curl -fL --retry 6 --retry-delay 30 --retry-all-errors -sS -A "area-pack-builder/1" -o "$work/in.md5" "$url.md5"
           echo "$(cut -d' ' -f1 "$work/in.md5")  $work/in.osm.pbf" | md5sum -c -
           echo "downloaded $(du -h "$work/in.osm.pbf" | cut -f1) in $(( ($(date +%s) - started) / 60 )) min"
           python3 -u area_pack/osm_extract.py filter "$work/in.osm.pbf" "$work/features.geojsonseq"

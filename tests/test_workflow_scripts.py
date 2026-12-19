@@ -54,6 +54,20 @@ def bash_steps(path):
 
 
 class WorkflowScriptsTest(unittest.TestCase):
+    def test_every_download_retries_a_refused_connection(self):
+        # Plain --retry gives up at once when the server refuses the
+        # connection (curl exit 7): the central-america extract failed so
+        # twice on 2026-12-19 while the other regions downloaded.
+        found = 0
+        for path in glob.glob(os.path.join(WORKFLOWS, "*.yml")):
+            for job, name, script in bash_steps(path):
+                for line in script.splitlines():
+                    if re.match(r"\s*curl\s", line):
+                        found += 1
+                        with self.subTest(job=job, step=name, line=line):
+                            self.assertIn("--retry-all-errors", line)
+        self.assertGreater(found, 0)
+
     def test_every_run_step_is_valid_bash(self):
         paths = sorted(glob.glob(os.path.join(WORKFLOWS, "*.yml")))
         self.assertTrue(paths, "no workflows found")
