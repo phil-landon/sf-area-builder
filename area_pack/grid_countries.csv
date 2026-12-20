@@ -1,0 +1,181 @@
+key,name,continent
+ae,United Arab Emirates,asia
+ag,Antigua and Barbuda,north_america
+ai,Anguilla,north_america
+al,Albania,europe
+ao,Angola,africa
+aq,Antarctica,antarctica
+ar,Argentina,south_america
+as,American Samoa,oceania
+au,Australia,oceania
+ax,Åland Islands,europe
+az,Azerbaijan,asia
+bb,Barbados,north_america
+bd,Bangladesh,asia
+bg,Bulgaria,europe
+bj,Benin,africa
+bm,Bermuda,north_america
+bn,Brunei,asia
+br,Brazil,south_america
+bs,Bahamas,north_america
+bz,Belize,north_america
+ca,Canada,north_america
+cd,DR Congo,africa
+cg,Republic of the Congo,africa
+ci,Côte d'Ivoire,africa
+ck,Cook Islands,oceania
+cl,Chile,south_america
+cm,Cameroon,africa
+cn,China,asia
+co,Colombia,south_america
+cr,Costa Rica,north_america
+cu,Cuba,north_america
+cv,Cape Verde,africa
+cw,Curaçao,north_america
+cy,Cyprus,asia
+de,Germany,europe
+dj,Djibouti,africa
+dk,Denmark,europe
+dm,Dominica,north_america
+do,Dominican Republic,north_america
+dz,Algeria,africa
+ec,Ecuador,south_america
+ee,Estonia,europe
+eg,Egypt,africa
+eh,Western Sahara,africa
+er,Eritrea,africa
+es,Spain,europe
+fi,Finland,europe
+fj,Fiji,oceania
+fk,Falkland Islands,south_america
+fm,Micronesia,oceania
+fo,Faeroe Islands,europe
+fr,France,europe
+ga,Gabon,africa
+gb,United Kingdom,europe
+gd,Grenada,north_america
+ge,Georgia,asia
+gh,Ghana,africa
+gl,Greenland,north_america
+gm,Gambia,africa
+gn,Guinea,africa
+gq,Equatorial Guinea,africa
+gr,Greece,europe
+gs,South Georgia and the Islands,antarctica
+gt,Guatemala,north_america
+gu,Guam,oceania
+gw,Guinea-Bissau,africa
+gy,Guyana,south_america
+hk,Hong Kong,asia
+hm,Heard I. and McDonald Islands,antarctica
+hn,Honduras,north_america
+hr,Croatia,europe
+ht,Haiti,north_america
+id,Indonesia,asia
+ie,Ireland,europe
+il,Israel,asia
+in,India,asia
+io,British Indian Ocean Territory,asia
+iq,Iraq,asia
+ir,Iran,asia
+is,Iceland,europe
+it,Italy,europe
+jm,Jamaica,north_america
+jp,Japan,asia
+ke,Kenya,africa
+kh,Cambodia,asia
+ki,Kiribati,oceania
+km,Comoros,africa
+kn,Saint Kitts and Nevis,north_america
+kp,North Korea,asia
+kr,South Korea,asia
+kw,Kuwait,asia
+ky,Cayman Islands,north_america
+kz,Kazakhstan,asia
+lb,Lebanon,asia
+lc,Saint Lucia,north_america
+lk,Sri Lanka,asia
+lr,Liberia,africa
+lt,Lithuania,europe
+lv,Latvia,europe
+ly,Libya,africa
+ma,Morocco,africa
+me,Montenegro,europe
+mg,Madagascar,africa
+mh,Marshall Islands,oceania
+mm,Myanmar,asia
+mp,Northern Mariana Islands,oceania
+mr,Mauritania,africa
+ms,Montserrat,north_america
+mt,Malta,europe
+mu,Mauritius,africa
+mv,Maldives,asia
+mx,Mexico,north_america
+my,Malaysia,asia
+mz,Mozambique,africa
+na,Namibia,africa
+nc,New Caledonia,oceania
+nf,Norfolk Island,oceania
+ng,Nigeria,africa
+ni,Nicaragua,north_america
+nl,Netherlands,europe
+no,Norway,europe
+nr,Nauru,oceania
+nu,Niue,oceania
+nz,New Zealand,oceania
+om,Oman,asia
+pa,Panama,north_america
+pe,Peru,south_america
+pf,French Polynesia,oceania
+pg,Papua New Guinea,oceania
+ph,Philippines,asia
+pk,Pakistan,asia
+pl,Poland,europe
+pm,Saint Pierre and Miquelon,north_america
+pn,Pitcairn Islands,oceania
+pr,Puerto Rico,north_america
+pt,Portugal,europe
+pw,Palau,oceania
+qa,Qatar,asia
+ro,Romania,europe
+ru,Russia,europe
+sa,Saudi Arabia,asia
+sb,Solomon Islands,oceania
+sc,Seychelles,africa
+sd,Sudan,africa
+se,Sweden,europe
+sh,Saint Helena,africa
+sl,Sierra Leone,africa
+sn,Senegal,africa
+so,Somalia,africa
+sr,Suriname,south_america
+st,São Tomé and Principe,africa
+sv,El Salvador,north_america
+sy,Syria,asia
+tc,Turks and Caicos Islands,north_america
+tf,French Southern and Antarctic Lands,antarctica
+tg,Togo,africa
+th,Thailand,asia
+tl,Timor-Leste,asia
+tm,Turkmenistan,asia
+tn,Tunisia,africa
+to,Tonga,oceania
+tr,Turkey,asia
+tt,Trinidad and Tobago,north_america
+tv,Tuvalu,oceania
+tw,Taiwan,asia
+tz,Tanzania,africa
+ua,Ukraine,europe
+um,United States Minor Outlying Islands,north_america
+us,United States,north_america
+uy,Uruguay,south_america
+vc,Saint Vincent and the Grenadines,north_america
+ve,Venezuela,south_america
+vg,British Virgin Islands,north_america
+vi,United States Virgin Islands,north_america
+vn,Vietnam,asia
+vu,Vanuatu,oceania
+wf,Wallis and Futuna Islands,oceania
+ws,Samoa,oceania
+ye,Yemen,asia
+za,South Africa,africa

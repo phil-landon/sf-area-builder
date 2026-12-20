@@ -4,8 +4,9 @@
 #
 # Plain English: the world's coasts are cut into about 5,000 squares (one
 # degree tall, about 100 km wide or less; area_pack/grid.csv, made by
-# area_pack/make_grid.py), grouped into about 1,400 packs of up to about
-# 20 MB that people download (area_pack/grid_packs.csv). Each square is
+# area_pack/make_grid.py), grouped into about 250 packs of up to 20 MB
+# that people download, a country each or an area of a big one
+# (area_pack/grid_packs.csv). Each square is
 # built on its own by area_pack/build_area_pack.py, from OpenStreetMap
 # (via Overture Maps), OpenSeaMap buoys and lights and the places
 # (marinas, anchorages, fuel, slipways...) from this month's OpenStreetMap

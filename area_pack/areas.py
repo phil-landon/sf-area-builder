@@ -9,11 +9,13 @@ tall and about 100 km wide, wherever a coastline crosses (made by
 make_grid.py from Natural Earth; see its notes). Each square is built on
 its own, so a phone's router only holds the squares a route crosses.
 
-PACKS (grid_packs.csv) are what people download: neighbouring squares of
-one coast in one country, up to about 20 MB. areas.json lists both: every
-square, with the pack it belongs to, and every pack, with its squares.
-The app shows the packs, grouped by continent and country, and downloads
-all of a pack's squares together.
+PACKS (grid_packs.csv) are what people download: a whole country up to
+20 MB ("country"), small neighbouring countries together ("countries",
+Uruguay with Argentina), or an area of a country over 20 MB ("area").
+areas.json lists both: every square, with the pack it belongs to, and
+every pack, with its squares and countries. The app lists the countries
+by continent and downloads all of a pack's squares together.
+grid_countries.csv names every country and its continent.
 
 Everything else is worked out from where a square is:
 
@@ -44,6 +46,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 GRID = os.path.join(HERE, "grid.csv")
 GRID_PACKS = os.path.join(HERE, "grid_packs.csv")
+GRID_COUNTRIES = os.path.join(HERE, "grid_countries.csv")
 BATCHES = ("popular", "coasts", "arctic", "polar")
 
 # Where packs are grouped on the app's Area packs screen: continent, then
@@ -76,12 +79,19 @@ def _read_grid():
             packs[r["key"]] = dict(
                 name=r["name"], description=r["description"],
                 region=r["region"], country=r["country"],
+                countries=(r.get("countries") or r["country"]).split(),
+                kind=r.get("kind") or "area",
                 batch=r["batch"],
                 bounds=tuple(float(r[k]) for k in
                              ("west", "south", "east", "north")),
                 squares=r["squares"].split(),
                 est_kb=int(r["est_kb"]))
             countries[r["country"]] = (r["continent"], r["country_name"])
+    # Every country, also those listed only inside another country's
+    # pack (Uruguay in Argentina's).
+    with open(GRID_COUNTRIES, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            countries[r["key"]] = (r["continent"], r["name"])
     with open(GRID, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             options = {}
@@ -219,6 +229,10 @@ def check():
                 problems.append(f"pack {p}: square {k} doesn't name it")
         if info["country"] not in COUNTRIES:
             problems.append(f"pack {p}: unknown country")
+        got = {AREAS[k]["country"] for k in info["squares"] if k in AREAS}
+        if got != set(info["countries"]):
+            problems.append(f"pack {p}: countries {info['countries']} but "
+                            f"its squares are in {sorted(got)}")
     return problems
 
 

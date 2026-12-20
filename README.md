@@ -5,10 +5,13 @@ needs there with no signal, made from open data.
 
 The coasts are cut into about 5,000 **squares**, one degree tall and about
 100 km wide (narrower near the poles) (`area_pack/grid.csv`), each built as its own small file
-(about 2 MB). Neighbouring squares on one stretch of coast in one country
-are grouped into about 1,400 **packs** of up to about 20 MB, which is what
-people download (`area_pack/grid_packs.csv`). Both are made by
-`area_pack/make_grid.py` from Natural Earth. A square is named after its
+(under 1 MB on average). People download **packs** of squares
+(`area_pack/grid_packs.csv`), about 250 of them: a whole country when it
+comes to 20 MB or less; a country under 10 MB together with its small
+neighbours (up to 20 MB and five countries); and a country over 20 MB
+split into areas of up to 20 MB along its coast. Both are made by
+`area_pack/make_grid.py` from Natural Earth, grouped by the squares' real
+sizes in the published list. A square is named after its
 biggest coastal town, or the nearest town and which way it lies ("North of
 Kirkwall"), or its sea; no two squares, and no two packs, in one country
 share a name. Each square holds:
@@ -76,6 +79,10 @@ Settings it needs, under Settings → Secrets and variables → Actions:
 pip install -r requirements.txt
 python3 area_pack/build_area_pack.py site --areas n50w002
 python3 area_pack/areas.py          # every area and the sources it gets
+python3 area_pack/make_grid.py --sizes areas.json
+                                    # regroup the packs by the real sizes in
+                                    # the published list (saved from the
+                                    # bucket); the next run publishes them
 python3 -m unittest discover tests  # the tests (no downloads)
 ```
 
