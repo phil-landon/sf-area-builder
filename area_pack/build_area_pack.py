@@ -321,6 +321,9 @@ def pack_listing(listing):
             "areas": [e["key"] for e in got],
             "downloadBytes": sum(e.get("downloadBytes", 0) for e in got),
             "complete": len(got) == len(info["squares"]),
+            # "country", "countries" (small neighbours in one pack) or
+            # "area" (part of a big country), and its countries.
+            "kind": info["kind"], "countries": info["countries"],
             **pack_place(key)})
     return out
 

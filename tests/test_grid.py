@@ -24,11 +24,11 @@ class GridTest(unittest.TestCase):
     def test_the_list_has_no_problems(self):
         self.assertEqual(areas.check(), [])
 
-    def test_about_five_thousand_squares_in_about_1400_packs(self):
+    def test_about_five_thousand_squares_in_about_250_packs(self):
         self.assertGreater(len(areas.AREAS), 4500)
         self.assertLess(len(areas.AREAS), 5500)
-        self.assertGreater(len(areas.PACKS), 700)
-        self.assertLess(len(areas.PACKS), 1600)
+        self.assertGreater(len(areas.PACKS), 180)
+        self.assertLess(len(areas.PACKS), 400)
 
     def test_every_square_is_in_exactly_one_pack(self):
         seen = {}
@@ -38,26 +38,65 @@ class GridTest(unittest.TestCase):
                 seen[k] = p
         self.assertEqual(set(seen), set(areas.AREAS))
 
-    def test_packs_are_at_most_about_twenty_megabytes(self):
-        # Estimated sizes; the estimate can be 30% out, so the grouping
-        # stops at 16 MB.
+    def test_packs_are_at_most_twenty_megabytes(self):
+        # Real sizes from the published list (make_grid.py --sizes).
         for p, info in areas.PACKS.items():
             self.assertLessEqual(info["est_kb"], make_grid.GROUP_KB, p)
             self.assertEqual(info["est_kb"],
                              sum(areas.AREAS[k]["est_kb"]
                                  for k in info["squares"]), p)
 
-    def test_a_pack_is_one_country_and_one_batch(self):
-        for p, info in areas.PACKS.items():
-            for k in info["squares"]:
-                self.assertEqual(areas.AREAS[k]["country"], info["country"], p)
-                self.assertEqual(areas.AREAS[k]["batch"], info["batch"], p)
+    def test_a_country_is_one_pack_unless_it_is_over_twenty_megabytes(self):
+        kb, packs_of = {}, {}
+        for k, a in areas.AREAS.items():
+            kb[a["country"]] = kb.get(a["country"], 0) + a["est_kb"]
+            packs_of.setdefault(a["country"], set()).add(a["pack"])
+        for c, total in kb.items():
+            if total <= make_grid.GROUP_KB:
+                self.assertEqual(len(packs_of[c]), 1, c)
+                self.assertIn(areas.PACKS[next(iter(packs_of[c]))]["kind"],
+                              ("country", "countries"), c)
+            else:
+                self.assertGreater(len(packs_of[c]), 1, c)
+                for p in packs_of[c]:
+                    self.assertEqual(areas.PACKS[p]["kind"], "area", c)
+                    self.assertEqual(areas.PACKS[p]["countries"], [c], p)
 
-    def test_a_pack_stays_within_its_box(self):
+    def test_known_packs(self):
+        self.assertEqual(areas.PACKS["ie"]["name"], "Ireland")
+        self.assertEqual(areas.PACKS["ie"]["kind"], "country")
+        # Uruguay (about 1 MB) goes with its neighbour Argentina.
+        uy = areas.AREAS["s35w055"]["pack"]
+        self.assertIn("ar", areas.PACKS[uy]["countries"])
+        self.assertEqual(areas.PACKS[uy]["kind"], "countries")
+        # The UK (about 85 MB) is split into areas; the Solent is in one.
+        solent = areas.PACKS[areas.AREAS["n50w002"]["pack"]]
+        self.assertEqual(solent["kind"], "area")
+        self.assertEqual(solent["country"], "gb")
+
+    def test_a_pack_of_countries_is_named_by_them(self):
         for p, info in areas.PACKS.items():
-            w, s, e, n = info["bounds"]
-            self.assertLessEqual(e - w, make_grid.GROUP_MAX_W + 1e-9, p)
-            self.assertLessEqual(n - s, make_grid.GROUP_MAX_H + 1e-9, p)
+            if info["kind"] != "countries":
+                continue
+            self.assertGreater(len(info["countries"]), 1, p)
+            self.assertLessEqual(len(info["countries"]),
+                                 make_grid.MAX_COUNTRIES, p)
+            self.assertLessEqual(info["est_kb"], make_grid.GROUP_KB, p)
+            for c in info["countries"]:
+                self.assertIn(areas.COUNTRIES[c][1], info["name"], p)
+
+    def test_an_area_is_one_stretch_of_coast(self):
+        # Every square is near another of its pack (pieces off the coast
+        # are folded in only when near), so an area is never two coasts
+        # far apart.
+        for p, info in areas.PACKS.items():
+            if info["kind"] != "area" or len(info["squares"]) < 2:
+                continue
+            boxes = [areas.AREAS[k]["bounds"] for k in info["squares"]]
+            for i, b in enumerate(boxes):
+                near = min(make_grid.box_gap(b, c)
+                           for j, c in enumerate(boxes) if j != i)
+                self.assertLessEqual(near, make_grid.PIECE_GAP_DEG, p)
 
     def test_batches_and_left_out_places(self):
         batches = {a["batch"] for a in areas.AREAS.values()}
@@ -165,6 +204,54 @@ class GridTest(unittest.TestCase):
             xs = [s["bounds"][0] for s in g]
             self.assertFalse(min(xs) <= 4 and max(xs) >= 5, g)
         self.assertEqual(sum(len(g) for g in groups), 10)
+
+    def test_box_gap_crosses_the_180th_meridian(self):
+        self.assertEqual(make_grid.box_gap((0, 0, 1, 1), (1, 0, 2, 1)), 0)
+        self.assertEqual(make_grid.box_gap((179, 0, 180, 1),
+                                           (-180, 0, -179, 1)), 0)
+        self.assertAlmostEqual(make_grid.box_gap((0, 0, 1, 1),
+                                                 (0, 3, 1, 4)), 2)
+
+    @staticmethod
+    def _country(c, x, kb, continent="europe"):
+        return [dict(key=f"{c}{i}", country=c, continent=continent,
+                     bounds=(x + i, 0, x + i + 1, 1), est_kb=kb)
+                for i in range(2)]
+
+    def test_small_neighbours_join_each_other_first(self):
+        # a 2 MB, b 2 MB, c 16 MB in a row: a and b join; then the pack
+        # (4 MB, still small) joins c as there is room (20 MB).
+        a = self._country("a", 0, 1024)
+        b = self._country("b", 2, 1024)
+        c = self._country("c", 4, 8 * 1024)
+        packs = make_grid.join_small([a, b, c], {("a", "b"), ("b", "c")})
+        self.assertEqual(len(packs), 1)
+        # Over the limit, c stays alone.
+        c = self._country("c", 4, 9 * 1024)
+        packs = make_grid.join_small([a, b, c], {("a", "b"), ("b", "c")})
+        self.assertEqual(sorted(len(p) for p in packs), [2, 4])
+
+    def test_countries_that_are_not_neighbours_stay_apart(self):
+        a = self._country("a", 0, 1024)
+        b = self._country("b", 50, 1024)
+        packs = make_grid.join_small([a, b], set())
+        self.assertEqual(len(packs), 2)
+
+    def test_neighbours_need_the_same_continent_and_to_be_near(self):
+        sq = (self._country("a", 0, 1)
+              + self._country("b", 2, 1)
+              + self._country("c", 4, 1, continent="africa")
+              + self._country("d", 9, 1))
+        self.assertEqual(make_grid.country_neighbours(sq), {("a", "b")})
+
+    def test_a_small_piece_joins_the_nearest_area_with_room(self):
+        sq = [dict(key=f"s{i}", bounds=(x, 0, x + 1, 1), est_kb=kb)
+              for i, (x, kb) in enumerate([(0, 9000), (10, 9000),
+                                           (12, 1000), (40, 500)])]
+        parts = make_grid.fold_pieces([[sq[0]], [sq[1]], [sq[2]], [sq[3]]])
+        keys = sorted(sorted(s["key"] for s in p) for p in parts)
+        # s2 joins s1 (1 degree away); s3 is too far from all of them.
+        self.assertEqual(keys, [["s0"], ["s1", "s2"], ["s3"]])
 
     def test_expand(self):
         pack = areas.AREAS["n50w002"]["pack"]

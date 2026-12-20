@@ -7,10 +7,17 @@ across and every width divides 360). A square is kept when a coastline
 crosses it. Each square is built as its own small area (about 2 MB), so a
 phone's router only ever holds the squares a route crosses.
 
-People download packs, not squares: neighbouring squares in the same
-country are grouped into one pack until the group would pass about 16 MB
-(estimated), so a pack is at most about 20 MB (the estimate can be 30%
-out). Islands and short coasts make smaller packs.
+People download packs, not squares, and a pack is a country
+(2026-12-20): every country whose squares come to 20 MB or less is one
+pack. A country under 10 MB is put in one pack with a neighbouring
+country (squares within about a degree of each other, same continent)
+while the pack stays at 20 MB or less, smallest first, so the list
+isn't full of tiny countries. A country over 20 MB is split into areas:
+neighbouring squares along one coast, grouped smallest first up to
+20 MB and at most 15 x 10 degrees, and a piece under 5 MB left over
+(an island off the coast) joins the nearest area of the country that
+has room. Sizes are the real download sizes from the last published
+list (--sizes), else the estimate below scaled to them.
 
 Each square gets:
   key      n50w002: the south edge (n or s, degrees) and the west edge
@@ -34,15 +41,22 @@ Each square gets:
            "North of Kirkwall", and a name that still repeats gets the
            square's south-west corner, "Weddell Sea (75°S 30°W)". Pack
            names never repeat within a country either.
-  est_kb   estimated pack size: 1.09 KB per km of coast + 0.24 KB per
-           square km of sea, fitted to the first 20 packs (+-30%)
+  est_kb   download size in KB: the real one from the published list
+           given with --sizes, else estimated (1.09 KB per km of coast +
+           0.24 KB per square km of sea, fitted to the first 20 packs)
+           times EST_SCALE, the estimate's overshoot measured on the
+           whole world (2026-12-20)
 
-Writes area_pack/grid.csv (one row a square) and area_pack/grid_packs.csv
-(one row a pack). Both are committed: the grid only changes when this
+Writes area_pack/grid.csv (one row a square), area_pack/grid_packs.csv
+(one row a pack) and area_pack/grid_countries.csv (each country's name and
+continent). Both are committed: the grid only changes when this
 script does, so pack keys stay the same from one build to the next.
 
 Usage (needs shapely and numpy, and the internet for Natural Earth):
-  python3 area_pack/make_grid.py [--data DIR]
+  python3 area_pack/make_grid.py [--data DIR] [--sizes areas.json]
+
+--sizes is the published list (areas.json, saved from the bucket), so
+packs are grouped by the squares' real sizes.
 """
 
 import argparse
@@ -63,9 +77,16 @@ NE_FILES = ("ne_10m_coastline", "ne_10m_minor_islands",
 # At most 3 degrees wide: nearer the poles squares are narrower than
 # 90 km rather than wider (a 12-degree square would hold far too much).
 WIDTHS = (1, 1.5, 2, 3)
-GROUP_KB = 16 * 1024          # estimated; real packs up to about 20 MB
-GROUP_MAX_W, GROUP_MAX_H = 6, 4   # degrees, so a pack stays one stretch of coast
+GROUP_KB = 20 * 1024          # a pack: at most 20 MB to download
+SMALL_COUNTRY_KB = 10 * 1024  # a country under this joins a neighbour
+PIECE_KB = 5 * 1024           # a leftover piece of a big country under this
+                              # joins the nearest area of the country
+GROUP_MAX_W, GROUP_MAX_H = 15, 10   # degrees: an area of a big country
+PIECE_GAP_DEG = 3.0           # ...if that area is this close (degrees)
+MAX_COUNTRIES = 5             # in one pack of small countries
+NEIGHBOUR_DEG = 1.0           # countries this close (degrees) are neighbours
 COAST_KB_PER_KM, SEA_KB_PER_KM2 = 1.09, 0.24
+EST_SCALE = 0.26              # the estimate is about 4 times the real size
 
 # Well-known cruising grounds (west, south, east, north): a square whose
 # middle is in one of these boxes is "popular".
@@ -118,7 +139,9 @@ COUNTRY_NAMES = {
     "fm": "Micronesia", "vn": "Vietnam", "ci": "Côte d'Ivoire",
     "cv": "Cape Verde", "tl": "Timor-Leste", "ps": "Palestine",
     "mo": "Macau", "hk": "Hong Kong", "tw": "Taiwan", "bs": "Bahamas",
-    "gm": "Gambia", "fk": "Falkland Islands",
+    "gm": "Gambia", "fk": "Falkland Islands", "cy": "Cyprus",
+    "so": "Somalia", "co": "Colombia", "au": "Australia", "fr": "France",
+    "ph": "Philippines",
 }
 
 
@@ -274,8 +297,9 @@ def make_squares(data_dir):
             if batch is None:
                 continue
             land_frac = min(1.0, land / bb.area)
-            est_kb = max(150, COAST_KB_PER_KM * coast_km
-                         + SEA_KB_PER_KM2 * km2(bounds, 1 - land_frac))
+            est_kb = EST_SCALE * max(150, COAST_KB_PER_KM * coast_km
+                                     + SEA_KB_PER_KM2
+                                     * km2(bounds, 1 - land_frac))
             # Places in the square, those near the coast (about 20 km)
             # first, then by population.
             found = []
@@ -411,10 +435,11 @@ def shared_edge(a, b):
     return None
 
 
-def group(squares, pairs, limit_kb=GROUP_KB):
+def group(squares, pairs, limit_kb=GROUP_KB, max_w=GROUP_MAX_W,
+          max_h=GROUP_MAX_H):
     """Merge neighbouring squares ([pairs], from sea_neighbours), smallest
-    first, while a pack stays under limit_kb and GROUP_MAX_W x
-    GROUP_MAX_H degrees. Returns lists of squares."""
+    first, while a pack stays under limit_kb and max_w x max_h degrees.
+    Returns lists of squares."""
     n = len(squares)
     owner = list(range(n))
     members = {i: [i] for i in range(n)}
@@ -432,7 +457,7 @@ def group(squares, pairs, limit_kb=GROUP_KB):
                 continue        # one of them grew earlier in this pass
             u = [min(bb[a][0], bb[b][0]), min(bb[a][1], bb[b][1]),
                  max(bb[a][2], bb[b][2]), max(bb[a][3], bb[b][3])]
-            if u[2] - u[0] > GROUP_MAX_W or u[3] - u[1] > GROUP_MAX_H:
+            if u[2] - u[0] > max_w or u[3] - u[1] > max_h:
                 continue
             for m in members[b]:
                 owner[m] = a
@@ -442,6 +467,159 @@ def group(squares, pairs, limit_kb=GROUP_KB):
             del size[b]
             changed = True
     return [[squares[i] for i in sorted(ms)] for ms in members.values()]
+
+
+def apply_sizes(squares, path):
+    """Gives each square listed in the published list at [path]
+    (areas.json) its real download size, in KB. Returns how many."""
+    if not path:
+        return 0
+    with open(path, encoding="utf-8") as f:
+        listed = {a["key"]: a.get("downloadBytes")
+                  for a in json.load(f)["areas"]}
+    n = 0
+    for s in squares:
+        b = listed.get(s["key"])
+        if b:
+            s["est_kb"] = max(1, round(b / 1024))
+            n += 1
+    return n
+
+
+def box_gap(a, b):
+    """Degrees between two boxes (west, south, east, north), 0 when they
+    touch: east-west measured at their latitude, across the 180th
+    meridian too."""
+    dy = max(0.0, max(a[1], b[1]) - min(a[3], b[3]))
+    dx = min(max(0.0, max(a[0], b[0] + o) - min(a[2], b[2] + o))
+             for o in (-360, 0, 360))
+    lat = min(abs(v) for v in (a[1], a[3], b[1], b[3]))
+    return max(dx * math.cos(math.radians(min(lat, 89))), dy)
+
+
+def country_neighbours(squares, deg=NEIGHBOUR_DEG):
+    """Pairs of countries (keys, sorted) on the same continent with
+    squares within [deg] degrees of each other."""
+    rows = collections.defaultdict(list)
+    for s in squares:
+        rows[int(math.floor(s["bounds"][1]))].append(s)
+    reach = int(math.ceil(deg)) + 1
+    out = set()
+    for s in squares:
+        row = int(math.floor(s["bounds"][1]))
+        for r in range(row - reach, row + reach + 1):
+            for t in rows.get(r, ()):
+                if (t["country"] == s["country"]
+                        or t["continent"] != s["continent"]):
+                    continue
+                pair = tuple(sorted((s["country"], t["country"])))
+                if pair in out:
+                    continue
+                if box_gap(s["bounds"], t["bounds"]) <= deg:
+                    out.add(pair)
+    return out
+
+
+def _kb(sq):
+    return sum(s["est_kb"] for s in sq)
+
+
+def _gap(a, b):
+    """Degrees between the nearest squares of two groups."""
+    return min(box_gap(s["bounds"], t["bounds"]) for s in a for t in b)
+
+
+def fold_pieces(parts, piece_kb=PIECE_KB, limit_kb=GROUP_KB,
+                max_gap=PIECE_GAP_DEG):
+    """Joins each piece under piece_kb (an island off a big country's
+    coast) to the nearest other part with room within max_gap degrees,
+    smallest piece first. A piece far from the rest (Martinique, of
+    France) stays a pack of its own."""
+    parts = [list(p) for p in parts]
+    done = set()
+    while True:
+        small = [p for p in parts
+                 if _kb(p) < piece_kb and id(p) not in done]
+        if not small or len(parts) < 2:
+            return parts
+        p = min(small, key=lambda p: (_kb(p), p[0]["key"]))
+        room = [q for q in parts
+                if q is not p and _kb(p) + _kb(q) <= limit_kb
+                and _gap(p, q) <= max_gap]
+        if not room:
+            done.add(id(p))
+            continue
+        q = min(room, key=lambda q: (_gap(p, q), _kb(q), q[0]["key"]))
+        q.extend(p)
+        parts.remove(p)
+        done.discard(id(q))
+
+
+def join_small(countries, neighbours, small_kb=SMALL_COUNTRY_KB,
+               limit_kb=GROUP_KB, max_countries=MAX_COUNTRIES):
+    """Puts countries under small_kb in one pack with a neighbour
+    ([neighbours], pairs of country keys), smallest pack first, while
+    together they are at limit_kb or less and max_countries or fewer (so
+    a name stays readable). Small countries join each other first (both
+    under small_kb, so a pack stops growing at about small_kb); then a
+    pack still under small_kb joins any neighbour with room (Uruguay
+    with Argentina). [countries] is a list of
+    whole countries (lists of squares); returns the packs."""
+    owner = {sq[0]["country"]: i for i, sq in enumerate(countries)}
+    packs = {i: list(sq) for i, sq in enumerate(countries)}
+    both_small = True
+    while True:
+        best = None
+        for a, b in neighbours:
+            if a not in owner or b not in owner:
+                continue
+            i, j = owner[a], owner[b]
+            if i == j:
+                continue
+            ki, kj = _kb(packs[i]), _kb(packs[j])
+            small = (max(ki, kj) if both_small else min(ki, kj)) < small_kb
+            n = len({s["country"] for s in packs[i] + packs[j]})
+            if not small or ki + kj > limit_kb or n > max_countries:
+                continue
+            cand = (ki + kj, min(i, j), max(i, j))
+            if best is None or cand < best:
+                best = cand
+        if best is None:
+            if not both_small:
+                return [packs[i] for i in sorted(packs)]
+            both_small = False
+            continue
+        _, i, j = best
+        for s in packs[j]:
+            owner[s["country"]] = i
+        packs[i] += packs.pop(j)
+
+
+def country_packs(squares, pairs):
+    """The packs (lists of squares) and what each is: "country" (all of
+    one country), "countries" (small neighbours together) or "area" (part
+    of a country over GROUP_KB). [pairs] come from sea_neighbours."""
+    by = collections.defaultdict(list)
+    for i, s in enumerate(squares):
+        by[s["country"]].append(i)
+    pairs_of = collections.defaultdict(list)
+    for i, j in pairs:
+        pairs_of[squares[i]["country"]].append((i, j))
+    whole, out = [], []
+    for c in sorted(by):
+        idx = by[c]
+        sq = [squares[i] for i in idx]
+        if _kb(sq) <= GROUP_KB:
+            whole.append(sq)
+            continue
+        local = {i: n for n, i in enumerate(idx)}
+        parts = group(sq, [(local[i], local[j]) for i, j in pairs_of[c]])
+        out += [(p, "area") for p in fold_pieces(parts)]
+    for p in join_small(whole, country_neighbours(squares)):
+        kind = "country" if len({s["country"] for s in p}) == 1 else \
+            "countries"
+        out.append((p, kind))
+    return out
 
 
 def join_names(names):
@@ -559,9 +737,22 @@ def lead_square(sq):
     return max(sq, key=lambda s: (bool(s["near"]), s["coast_km"], s["key"]))
 
 
+def countries_of(sq):
+    """The countries in a pack, biggest first: [(key, name)]."""
+    kb, names = collections.Counter(), {}
+    for s in sq:
+        kb[s["country"]] += s["est_kb"]
+        names[s["country"]] = s["country_name"]
+    return [(c, names[c]) for c in sorted(kb, key=lambda c: (-kb[c], c))]
+
+
 def pack_rows(groups):
+    """Rows for grid_packs.csv from country_packs (a pack and its kind;
+    a bare list of squares is an area)."""
     packs, used = [], set()
-    for sq in groups:
+    for g in groups:
+        sq, kind = g if isinstance(g, tuple) else (g, "area")
+        sq = sorted(sq, key=lambda s: s["key"])
         ranked = sorted({(p[0], p[1], p[2]) for s in sq for p in s["places"]},
                         reverse=True)
         if any(r[0] for r in ranked):    # coastal places only, if any
@@ -570,29 +761,43 @@ def pack_rows(groups):
         for _, _, name in ranked:
             if name not in names:
                 names.append(name)
-        first = max(sq, key=lambda s: s["est_kb"])
-        country = sq[0]["country"]
-        key = f"{country}_{first['key']}"
-        assert key not in used, key
-        used.add(key)
-        title = pack_title(sq, names)
+        first = max(sq, key=lambda s: (s["est_kb"], s["key"]))
+        countries = countries_of(sq)
+        country = countries[0][0]
+        lead = [s for s in sq if s["country"] == country]
         bounds = (min(s["bounds"][0] for s in sq),
                   min(s["bounds"][1] for s in sq),
                   max(s["bounds"][2] for s in sq),
                   max(s["bounds"][3] for s in sq))
-        desc = (f"Coast and waters from {where(bounds)}"
-                + (f", including {join_names(names[:6])}." if names else "."))
+        including = (f", including {join_names(names[:6])}." if names
+                     else ".")
+        if kind == "country":
+            key, title = country, lead[0]["country_name"]
+            desc = f"The whole coast of {title}{including}"
+        elif kind == "countries":
+            key = "_".join(sorted(c for c, _ in countries))
+            title = join_names(sorted(n for _, n in countries))
+            desc = f"The whole coasts of {title}{including}"
+        else:
+            key = f"{country}_{first['key']}"
+            title = pack_title(sq, names)
+            desc = f"Coast and waters from {where(bounds)}{including}"
+        assert key not in used, key
+        used.add(key)
+        batch = collections.Counter(s["batch"] for s in sq).most_common(1)
         packs.append(dict(
-            key=key, name=title, description=desc, region=region_of(sq),
-            country=country, country_name=sq[0]["country_name"],
-            continent=sq[0]["continent"], batch=sq[0]["batch"],
+            key=key, name=title, description=desc, region=region_of(lead),
+            country=country, country_name=lead[0]["country_name"],
+            countries=[c for c, _ in countries], kind=kind,
+            continent=sq[0]["continent"], batch=batch[0][0],
             bounds=bounds, squares=[s["key"] for s in sq],
-            est_kb=sum(s["est_kb"] for s in sq), lead=lead_square(sq), first=first))
+            est_kb=sum(s["est_kb"] for s in sq), lead=lead_square(sq),
+            first=first))
         for s in sq:
             s["pack"] = key
     def off(p):
         s = p["lead"]
-        if (s["places"] or not s["near"] or not s.get("near_dir")
+        if (p["kind"] != "area" or s["places"] or not s["near"] or not s.get("near_dir")
                 or p["name"] != square_name(s)):
             return None
         return f"{s['near_dir']} of {s['near']}"
@@ -618,13 +823,26 @@ def write(squares, packs, out_dir):
     with open(os.path.join(out_dir, "grid_packs.csv"), "w", newline="") as f:
         wr = csv.writer(f, lineterminator="\n")
         wr.writerow(["key", "name", "description", "region", "country",
-                     "country_name", "continent", "batch", "west", "south",
-                     "east", "north", "squares", "est_kb"])
+                     "country_name", "countries", "kind", "continent",
+                     "batch", "west", "south", "east", "north", "squares",
+                     "est_kb"])
         for p in sorted(packs, key=lambda p: p["key"]):
             wr.writerow([p["key"], p["name"], p["description"], p["region"],
-                         p["country"], p["country_name"], p["continent"],
+                         p["country"], p["country_name"],
+                         " ".join(p["countries"]), p["kind"], p["continent"],
                          p["batch"], *[f"{v:g}" for v in p["bounds"]],
                          " ".join(p["squares"]), p["est_kb"]])
+    with open(os.path.join(out_dir, "grid_countries.csv"), "w",
+              newline="") as f:
+        wr = csv.writer(f, lineterminator="\n")
+        wr.writerow(["key", "name", "continent"])
+        # One continent a country: where most of its squares are
+        # (France's overseas squares are listed with France in Europe).
+        where_ = collections.defaultdict(collections.Counter)
+        for s in squares:
+            where_[(s["country"], s["country_name"])][s["continent"]] += 1
+        for (c, name), n in sorted(where_.items()):
+            wr.writerow([c, name, n.most_common(1)[0][0]])
 
 
 def main():
@@ -632,13 +850,17 @@ def main():
     ap.add_argument("--data", default=os.path.join(
         os.environ.get("TMPDIR", "/tmp"), "naturalearth"))
     ap.add_argument("--out", default=HERE)
+    ap.add_argument("--sizes", help="the published areas.json, for the "
+                    "squares' real sizes")
     a = ap.parse_args()
     fetch(a.data)
     squares = make_squares(a.data)
+    print(f"{apply_sizes(squares, a.sizes)} squares have their real size")
     keys = [s["key"] for s in squares]
     assert len(keys) == len(set(keys)), "square keys repeat"
     name_squares(squares)
-    packs = pack_rows(group(squares, sea_neighbours(squares, a.data)))
+    packs = pack_rows(country_packs(squares,
+                                    sea_neighbours(squares, a.data)))
     for items in (squares, packs):
         names = collections.Counter((i["country"], i["name"]) for i in items)
         assert max(names.values()) == 1, names.most_common(1)
@@ -649,6 +871,8 @@ def main():
         kb = sum(p["est_kb"] for p in packs if p["batch"] == b)
         print(f"{b}: {sq[b]} squares in {by[b]} packs, about "
               f"{kb / 1048576:.1f} GB")
+    kinds = collections.Counter(p["kind"] for p in packs)
+    print(", ".join(f"{n} {k}" for k, n in sorted(kinds.items())))
 
 
 if __name__ == "__main__":
