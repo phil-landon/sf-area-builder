@@ -28,6 +28,9 @@ Everything else is worked out from where a square is:
     global ~9 km tide everywhere else). The Baltic has none (a few
     centimetres of tide): grid.csv says tides "none" there.
   * NOAA tidal current stations on top, in US squares (currents "noaa").
+  * the water level (SEA_LEVELS below): the Caspian Sea's surface is about
+    29 m below the ocean's, so depths measured from mean sea level (GEBCO)
+    are measured from the Caspian's surface there instead.
 
 To change the squares or how they are grouped, change make_grid.py and
 run it again: `python3 area_pack/make_grid.py`. `python3 areas.py` lists
@@ -67,6 +70,41 @@ CONTINENTS = {
 }
 
 
+# Seas whose surface is not at mean sea level, as (name, box, level, note).
+# Depth sources measured from mean sea level (GEBCO) give heights of the
+# sea floor above the ocean's mean sea level, so in such a sea every depth
+# is off by the sea's level: in the Caspian, where the surface is ~29 m
+# below the ocean, shallows 2 m deep read 31 m deep, and the land around
+# it, below the ocean's level too, reads as deep water. The chart builder
+# measures those depths from the sea's own surface instead
+# (build_chart_pack.build, water_level_m).
+#
+# The Caspian: 29 m below the ocean in July 2025 (Baltic height system),
+# its lowest in two centuries and still falling by about 0.3 m a year.
+# -30.0 m is a little lower than today's surface, so depths come out a
+# little shallower than they are (the safe side). Look at it again each
+# year; when the sea falls below it, lower it. The box holds the whole
+# Caspian and no other sea (the Black Sea is west of 42 E, the Gulf south
+# of 31 N).
+SEA_LEVELS = [
+    ("Caspian Sea", (46.0, 36.0, 56.0, 48.0), -30.0,
+     "The Caspian Sea's surface is about 29 m below the ocean's and still "
+     "falling, so depths here are measured from a surface 30 m below mean "
+     "sea level, a little below today's (they show a little shallower than "
+     "they are)."),
+]
+
+
+def sea_level(bounds):
+    """(level, note) for the sea a square lies in, from SEA_LEVELS, or
+    None for the ocean."""
+    w, s, e, n = bounds
+    for _, (bw, bs, be, bn), level, note in SEA_LEVELS:
+        if w >= bw and s >= bs and e <= be and n <= bn:
+            return level, note
+    return None
+
+
 def area(name, description, region, country, bounds, **options):
     return dict(name=name, description=description, region=region,
                 country=country, bounds=tuple(bounds), **options)
@@ -104,10 +142,13 @@ def _read_grid():
                     options["low_water_m"] = 0.5
             if r["currents"]:
                 options["currents"] = r["currents"]
+            bounds = [float(r[k]) for k in ("west", "south", "east", "north")]
+            level = sea_level(bounds)
+            if level:
+                options["water_level_m"], options["water_level_note"] = level
             areas[r["key"]] = area(
                 r["name"], r["description"], r["region"], r["country"],
-                [float(r[k]) for k in ("west", "south", "east", "north")],
-                pack=r["pack"], batch=r["batch"], est_kb=int(r["est_kb"]),
+                bounds, pack=r["pack"], batch=r["batch"], est_kb=int(r["est_kb"]),
                 **options)
     return areas, packs, countries
 

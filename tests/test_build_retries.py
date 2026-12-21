@@ -32,7 +32,7 @@ class DepthRetryTest(unittest.TestCase):
     def test_a_failed_source_is_tried_again(self):
         calls = []
 
-        def layer(source, bounds, low, land=None):
+        def layer(source, bounds, low, land=None, water_level_m=0.0):
             calls.append(1)
             if len(calls) < 3:
                 raise OSError("HTTP Error 502: Bad Gateway")
