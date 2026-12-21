@@ -14,6 +14,11 @@ Sources live in depth_sources.py. Coastline (free, credit required):
 Depth layers measured from mean sea level (GEBCO, NOAA BlueTopo) have the
 area's low-water drop taken off (how far the lowest tide falls below mean
 sea level there; see build(low_water_m=...)), so every layer is below LAT.
+In a sea whose surface is not at mean sea level (the Caspian, ~29 m below
+the ocean; areas.py SEA_LEVELS) those layers are measured from the sea's
+own surface first (build(water_level_m=...)): GEBCO gives the sea floor's
+height above the ocean's level, so without this the Caspian's 2 m shallows
+read 31 m deep and the land around it reads as deep water.
 
 Safety choices (all conservative):
   * A square counts as land if land touches any part of it, and land is then
@@ -232,10 +237,12 @@ def check_not_upside_down(key, value, layer_bounds, land, bounds):
             "heights and depths are the wrong way round")
 
 
-def depth_layer(source, bounds, low_water_m, land=None):
+def depth_layer(source, bounds, low_water_m, land=None, water_level_m=0.0):
     """One depth layer, or None when the source has no data here. With
     [land] (the chart's land grid, south row first), refuses a layer that
-    is upside down (check_not_upside_down)."""
+    is upside down (check_not_upside_down). [water_level_m] is the height
+    of the sea's surface above mean sea level (-30 in the Caspian): depths
+    from a "msl" source are measured from that surface."""
     WEST, SOUTH, EAST, NORTH = bounds
     pad = 0.02
     g = source.fetch(WEST - pad, SOUTH - pad, EAST + pad, NORTH + pad)
@@ -245,9 +252,13 @@ def depth_layer(source, bounds, low_water_m, land=None):
     d = g.depth
     info = source.info()
     if source.datum_kind == "msl":
-        d = d - low_water_m
+        d = d + water_level_m - low_water_m
         info["datum"] = (f"{info['datum']} ({low_water_m:.1f} m here)"
                          if "low-tide drop" in info["datum"] else info["datum"])
+        if water_level_m:
+            info["datum"] = (f"{info['datum']}; measured from the sea's own "
+                             f"surface, {-water_level_m:.1f} m below mean "
+                             "sea level")
     value = np.clip(np.round(d * 10), 1, 255)
     value = np.where(np.isnan(d), 0, value).astype("uint8")[::-1]
     rows, cols = value.shape
@@ -268,14 +279,16 @@ def depth_layer(source, bounds, low_water_m, land=None):
 RETRY_WAITS = (30, 90)
 
 
-def fetch_layer(key, bounds, low_water_m, others, land=None):
+def fetch_layer(key, bounds, low_water_m, others, land=None,
+                water_level_m=0.0):
     """depth_layer for source [key], tried again after a failure. When it
     still fails and [others] other sources are wanted, the layer is left
     out so the area builds from those; with no other source it raises. A
     layer that is upside down always stops the build."""
     for wait in (*RETRY_WAITS, None):
         try:
-            return depth_layer(SOURCES[key], bounds, low_water_m, land=land)
+            return depth_layer(SOURCES[key], bounds, low_water_m, land=land,
+                               water_level_m=water_level_m)
         except UpsideDown:
             raise
         except Exception as e:  # noqa: BLE001 - network errors of all kinds
@@ -292,8 +305,10 @@ def build(area, keys, low_water_m=None):
     """The chart pack for [area] (from areas.py) as bytes. [low_water_m] is
     how far the lowest tide falls below mean sea level here (taken off
     depths measured from mean sea level); None uses the area's low_water_m
-    or 3 m."""
+    or 3 m. Depths from mean sea level are measured from the area's
+    water_level_m (areas.py SEA_LEVELS) when it has one."""
     bounds = area["bounds"]
+    water_level_m = area.get("water_level_m", 0.0)
     if low_water_m is None:
         low_water_m = area.get("low_water_m", DEFAULT_LOW_WATER_M)
     WEST, SOUTH, EAST, NORTH = bounds
@@ -310,7 +325,7 @@ def build(area, keys, low_water_m=None):
     land = land_grid(bounds, cols, rows)
     out += chunk(rle(land))
     layers = [(k, fetch_layer(k, bounds, low_water_m, len(keys) - 1,
-                              land=land))
+                              land=land, water_level_m=water_level_m))
               for k in keys]
     layers = [(k, l) for k, l in layers if l is not None]
     out += struct.pack("<B", len(layers))
@@ -318,7 +333,8 @@ def build(area, keys, low_water_m=None):
         out += layer
     print("chart pack", len(out), "bytes; land grid", cols, "x", rows,
           "; layers:", ", ".join(k for k, _ in layers),
-          f"; low-water drop {low_water_m:.1f} m")
+          f"; low-water drop {low_water_m:.1f} m"
+          + (f"; sea surface {water_level_m:.1f} m" if water_level_m else ""))
     return bytes(out)
 
 

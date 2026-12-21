@@ -11,7 +11,9 @@ Needs numpy, rasterio and the chart pack's own requirements.
 """
 
 import io
+import json
 import os
+import struct
 import sys
 import unittest
 from unittest import mock
@@ -140,6 +142,95 @@ class UpsideDownCheckTest(unittest.TestCase):
                 bcp.fetch_layer("emodnet", self.bounds, 3.0, others=1,
                                 land=self.land())
         sleep.assert_not_called()
+
+
+@unittest.skipIf(bcp is None, "build requirements not installed")
+class SeaLevelTest(unittest.TestCase):
+    """The Caspian's surface is ~29 m below the ocean's. GEBCO gives
+    heights above the ocean's mean sea level, so its depths there must be
+    measured from the Caspian's own surface: n47e049 and n47e051 (land
+    20 m below the ocean's level) were refused as upside down, and the
+    Caspian's 2 m shallows were published as 31 m deep."""
+
+    bounds = (49.5, 47.0, 51.0, 48.0)
+
+    def source(self, elevation):
+        """A fake "msl" source with [elevation] (north row first)."""
+        b = self.bounds
+        depth = -np.asarray(elevation, "float32")
+        src = ds.DepthSource(key="gebco", name="GEBCO", url="",
+                             credit="", licence="", year=2024,
+                             resolution_m=460, datum="Mean sea level, less "
+                             "the low-tide drop here", description="",
+                             datum_kind="msl")
+        src.fetch = lambda *a: ds.Grid(b[0], b[1], b[2], b[3], depth)
+        return src
+
+    def read(self, layer):
+        info_len = int.from_bytes(layer[:4], "little")
+        info = json.loads(layer[4:4 + info_len])
+        rest = layer[4 + info_len + 40:]
+        runs = rest[4:]
+        values = []
+        for i in range(0, len(runs), 3):
+            v, k = struct.unpack("<BH", runs[i:i + 3])
+            values += [v] * k
+        return info, values
+
+    def test_caspian_squares_get_its_level(self):
+        import areas
+        for key in ("n47e049", "n47e051", "n46e051", "n40e049", "n36e052"):
+            self.assertEqual(areas.AREAS[key]["water_level_m"], -30.0, key)
+        for key in ("n50w002", "n45e036", "n41e028", "n29e048"):
+            if key in areas.AREAS:
+                self.assertNotIn("water_level_m", areas.AREAS[key], key)
+
+    def test_every_caspian_square_is_inside_the_box(self):
+        import areas
+        box = areas.SEA_LEVELS[0][1]
+        for key, a in areas.AREAS.items():
+            if areas.overlaps(a["bounds"], box):
+                self.assertIn("water_level_m", a, key)
+
+    def test_land_below_the_ocean_is_not_upside_down(self):
+        # All land, 20 m below the ocean's level, by the Caspian: with its
+        # level it dries; without, it is refused (what failed on main).
+        land = np.ones((100, 100), "uint8")
+        e = np.full((50, 50), -20.0)
+        bcp.depth_layer(self.source(e), self.bounds, 1.0, land=land,
+                        water_level_m=-30.0)
+        with self.assertRaises(bcp.UpsideDown):
+            bcp.depth_layer(self.source(e), self.bounds, 1.0, land=land)
+
+    def test_shallows_read_shallow(self):
+        # Sea floor 32 m below the ocean's level: 2 m under a surface 30 m
+        # below it, less a 1 m low-water drop, is 1 m (10 tenths).
+        layer = bcp.depth_layer(self.source(np.full((10, 10), -32.0)),
+                                self.bounds, 1.0, water_level_m=-30.0)
+        info, values = self.read(layer)
+        self.assertEqual(set(values), {10})
+        self.assertIn("30.0 m below mean sea level", info["datum"])
+
+    def test_ocean_depths_unchanged(self):
+        layer = bcp.depth_layer(self.source(np.full((10, 10), -32.0)),
+                                self.bounds, 1.0)
+        info, values = self.read(layer)
+        self.assertEqual(set(values), {255})
+        self.assertNotIn("below mean sea level", info["datum"])
+
+    def test_build_passes_the_level_on(self):
+        import areas
+        seen = {}
+
+        def fake(key, bounds, low_water_m, others, land=None,
+                 water_level_m=0.0):
+            seen[key] = water_level_m
+            return None
+
+        with mock.patch.object(bcp, "fetch_layer", side_effect=fake), \
+                mock.patch.object(bcp, "land_shapes", return_value=[]):
+            bcp.build(areas.AREAS["n47e051"], ["gebco"], 1.0)
+        self.assertEqual(seen, {"gebco": -30.0})
 
 
 if __name__ == "__main__":
