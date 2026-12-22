@@ -92,7 +92,8 @@ python3 area_pack/make_grid.py --sizes areas.json
                                     # regroup the packs by the real sizes in
                                     # the published list (saved from the
                                     # bucket); the next run publishes them
-python3 area_pack/add_inland.py     # then fill the inland gaps again
+python3 area_pack/add_inland.py --sizes areas.json
+                                    # then fill the inland gaps again
                                     # (make_grid.py writes the coast
                                     # squares only)
 python3 -m unittest discover tests  # the tests (no downloads)

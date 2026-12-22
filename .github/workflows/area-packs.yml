@@ -424,10 +424,9 @@ jobs:
         run: |
           set -o pipefail
           python3 area_pack/publish.py stale --list site/areas.json --objects objects.txt --days 2 > stale.txt
-          while IFS= read -r name; do
-            [ -n "$name" ] || continue
-            aws s3 rm "s3://$R2_BUCKET/$name" --only-show-errors
-          done < stale.txt
+          # Sixteen at a time: one by one, 5,000 files took over an hour.
+          xargs -r -d '\n' -P 16 -I{} \
+            aws s3 rm "s3://$R2_BUCKET/{}" --only-show-errors < stale.txt
           echo "$(grep -c . stale.txt || true) old pack files deleted"
 
       - name: Note when nothing was published

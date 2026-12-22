@@ -5,8 +5,10 @@ square already there with the same key.
 Run from the repo root:  python3 -m unittest discover tests
 """
 
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -139,6 +141,22 @@ class PacksTest(unittest.TestCase):
         squares, packs = add_inland.without_inland([coast, s], [p])
         self.assertEqual(squares, [coast])
         self.assertEqual({k: str(v) for k, v in packs[0].items()}, before)
+
+    def test_real_sizes_come_from_the_list_and_are_kept(self):
+        new = [dict(square("n00e000", 0, 0), est_kb=100),
+               dict(square("n00e001", 1, 0), est_kb=100),
+               dict(square("n00e002", 2, 0), est_kb=100)]
+        before = [dict(square("n00e000", 0, 0), tides="inland", est_kb="700"),
+                  dict(square("n00e001", 1, 0), tides="inland", est_kb="800"),
+                  # a coast square that has since become an inland one
+                  dict(square("n00e002", 2, 0), tides="fes", est_kb="900")]
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "areas.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"areas": [{"key": "n00e000",
+                                      "downloadBytes": 5 * 1024}]}, f)
+            self.assertEqual(add_inland.give_sizes(new, before, path), 1)
+        self.assertEqual([s["est_kb"] for s in new], [5, 800, 100])
 
     def test_the_rest_make_packs_under_the_limit(self):
         rows = [dict(square(f"s{x}", x, 0, kb=9000), region="X",
