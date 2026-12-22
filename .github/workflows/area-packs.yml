@@ -37,7 +37,7 @@
 # osmium to the buoys, lights and boating places, and split into a small
 # file a square in the bucket's build/osm/vN/REGION/. The square builds
 # read those instead of asking Overpass. A region is only downloaded again
-# when its extract is 25 days old (on a branch: only when there is none,
+# when its extract is 25 days old or lacks a new inland square (on a branch: only when there is none,
 # and only europe and north-america, where the check squares are). If a
 # region fails, the squares keep last month's extract; a square with no
 # extract at all gets its buoys from Overpass and no places.
@@ -165,10 +165,13 @@ jobs:
           fi
           echo "AWS_ENDPOINT_URL=https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" >> "$GITHUB_ENV"
           export AWS_ENDPOINT_URL="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          # On main an extract older than a new inland square is made again.
           days=25
+          newer="--region $REGION"
           if [ "${{ github.ref }}" != "refs/heads/main" ]; then
             # Branch runs build the check squares only: any extract will do.
             days=3650
+            newer=""
             case "$REGION" in
               europe|north-america) ;;
               *) echo "Branch run: $REGION not needed"; echo "build=0" >> "$GITHUB_OUTPUT"; exit 0 ;;
@@ -177,7 +180,7 @@ jobs:
           prefix="build/osm/v$(python3 area_pack/osm_extract.py format)/$REGION"
           echo "PREFIX=$prefix" >> "$GITHUB_ENV"
           if aws s3 cp "s3://$R2_BUCKET/$prefix/_built.json" stamp.json --only-show-errors 2>/dev/null \
-              && python3 area_pack/osm_extract.py fresh stamp.json --days "$days"; then
+              && python3 area_pack/osm_extract.py fresh stamp.json --days "$days" $newer; then
             echo "The $REGION extract is fresh: $(cat stamp.json)"
             echo "build=0" >> "$GITHUB_OUTPUT"
           else

@@ -33,7 +33,8 @@ Everything else is worked out from where a square is:
     are measured from the Caspian's surface there instead.
 
 To change the squares or how they are grouped, change make_grid.py and
-run it again: `python3 area_pack/make_grid.py`. `python3 areas.py` lists
+run it again: `python3 area_pack/make_grid.py`, then add the inland
+squares again (add_inland.py). `python3 areas.py` lists
 every square with the sources it gets; `--packs` lists the packs.
 
 Batches (grid.csv "batch"): "popular" cruising grounds, other ice-free
@@ -133,7 +134,12 @@ def _read_grid():
     with open(GRID, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             options = {}
-            if r["tides"]:
+            if r["tides"] == "inland":      # add_inland.py: no sea here
+                options["inland"] = True
+                options["tides"] = "none"
+                options["tides_note"] = (
+                    "This square is inland, so there is no tide data for it.")
+            elif r["tides"]:
                 options["tides"] = r["tides"]
                 if r["tides"] == "none":
                     options["tides_note"] = (

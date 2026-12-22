@@ -1966,6 +1966,7 @@ n51e156,156,51,157.5,52,coasts,ru,ru_n58e162,Off Bol'sheretsk,"Coast and waters 
 n51e157,157.5,51,159,52,coasts,ru,ru_n58e162,South of Petropavlovsk-Kamchatsky (51°N 157.5°E),"Coast and waters from 51°N to 52°N, 157.5°E to 159°E.",Russia,,,89.9,206
 n51e177,177,51,178.5,52,coasts,us,us_n53w168,Bering Sea (51°N 177°E),"Coast and waters from 51°N to 52°N, 177°E to 178.5°E.",United States,,noaa,122.1,267
 n51e178,178.5,51,180,52,coasts,us,us_n53w168,Bering Sea (51°N 178.5°E),"Coast and waters from 51°N to 52°N, 178.5°E to 180°E.",United States,,noaa,222.4,307
+n51w002,-1.5,51,0,52,popular,gb,gb_n51e000,London,"Land from 51°N to 52°N, 1.5°W to 0°E, including London, Reading, Luton and Oxford.",United Kingdom: Westminster,inland,,0.0,1200
 n51w003,-3,51,-1.5,52,popular,gb,gb_n50w006,Bristol,"Coast and waters from 51°N to 52°N, 3°W to 1.5°W, including Bristol and Bath.",United Kingdom: Bristol,,,128.5,1481
 n51w005,-4.5,51,-3,52,popular,gb,gb_n50w006,Cardiff,"Coast and waters from 51°N to 52°N, 4.5°W to 3°W, including Cardiff and Swansea.",United Kingdom: Cardiff,,,357.9,1774
 n51w006,-6,51,-4.5,52,popular,gb,gb_n50w006,West of Swansea,"Coast and waters from 51°N to 52°N, 6°W to 4.5°W.",United Kingdom,,,232.3,1714
@@ -2001,6 +2002,8 @@ n52e174,174,52,175.5,53,coasts,us,us_n53w168,Bering Sea (52°N 174°E),"Coast an
 n52e175,175.5,52,177,53,coasts,us,us_n53w168,Bering Sea (52°N 175.5°E),"Coast and waters from 52°N to 53°N, 175.5°E to 177°E.",United States,,noaa,18.5,213
 n52e177,177,52,178.5,53,coasts,us,us_n53w168,Bering Sea (52°N 177°E),"Coast and waters from 52°N to 53°N, 177°E to 178.5°E.",United States,,noaa,38.2,214
 n52e178,178.5,52,180,53,coasts,us,us_n53w168,Bering Sea (52°N 178.5°E),"Coast and waters from 52°N to 53°N, 178.5°E to 180°E.",United States,,noaa,13.4,201
+n52w002,-1.5,52,0,53,popular,gb,gb_n51e000,Nottingham,"Land from 52°N to 53°N, 1.5°W to 0°E, including Nottingham, Leicester and Peterborough.",United Kingdom: Nottingham,inland,,0.0,1200
+n52w003,-3,52,-1.5,53,popular,gb,gb_n50w006,Birmingham,"Land from 52°N to 53°N, 3°W to 1.5°W, including Birmingham and Coventry.",United Kingdom: West Midlands,inland,,0.0,1200
 n52w005,-4.5,52,-3,53,popular,gb,gb_n50w006,North of Swansea,"Coast and waters from 52°N to 53°N, 4.5°W to 3°W.",United Kingdom,,,177.7,1190
 n52w006,-6,52,-4.5,53,popular,gb,gb_n50w006,Southeast of Dublin,"Coast and waters from 52°N to 53°N, 6°W to 4.5°W.",United Kingdom,,,115.5,1741
 n52w008,-7.5,52,-6,53,popular,ie,ie,Waterford,"Coast and waters from 52°N to 53°N, 7.5°W to 6°W, including Waterford and Kilkenny.",Ireland: Kilkenny,,,291.7,1134

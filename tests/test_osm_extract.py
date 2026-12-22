@@ -173,6 +173,21 @@ class FreshTest(unittest.TestCase):
         self.assertFalse(osm_extract.fresh(self.stamp(built="soon"), 25,
                                            today))
 
+    def test_an_extract_older_than_an_inland_square_is_stale(self):
+        today = datetime.date(2026, 12, 30)
+        old = self.stamp(format=osm_extract.FORMAT, built="2026-12-29")
+        self.assertTrue(osm_extract.fresh(old, 25, today))
+        self.assertFalse(osm_extract.fresh(old, 25, today, ["n52w003"]))
+        new = self.stamp(format=osm_extract.FORMAT, built="2026-12-29",
+                         inland=["n52w002", "n52w003"])
+        self.assertTrue(osm_extract.fresh(new, 25, today, ["n52w003"]))
+
+    def test_inland_squares_belong_to_their_own_region(self):
+        self.assertIn("n52w003", osm_extract.inland_squares("europe"))
+        self.assertNotIn("n52w003", osm_extract.inland_squares("asia"))
+        self.assertEqual(set(osm_extract.CONTINENTS_OF),
+                         set(osm_extract.REGIONS))
+
 
 class RulesTest(unittest.TestCase):
     def test_every_seamark_the_map_draws_is_kept(self):

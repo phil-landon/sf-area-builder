@@ -14,7 +14,9 @@ split into areas of up to 20 MB along its coast. Both are made by
 sizes in the published list. A square is named after its
 biggest coastal town, or the nearest town and which way it lies ("North of
 Kirkwall"), or its sea; no two squares, and no two packs, in one country
-share a name. Each square holds:
+share a name. For some countries `area_pack/add_inland.py` adds the squares
+between the coasts too (land only, no tides), so the map has the same
+detail all over; they join the packs next to them. Each square holds:
 
 - a **chart**: where the land is and how deep the water is, for a route
   planner (`chart_pack/`);
@@ -88,6 +90,9 @@ python3 area_pack/make_grid.py --sizes areas.json
                                     # regroup the packs by the real sizes in
                                     # the published list (saved from the
                                     # bucket); the next run publishes them
+python3 area_pack/add_inland.py gb  # then add the inland squares of these
+                                    # countries again (make_grid.py writes
+                                    # the coast squares only)
 python3 -m unittest discover tests  # the tests (no downloads)
 ```
 

@@ -19,7 +19,8 @@ area, so nothing needs a signal once it's on the phone:
 
 The areas are the squares of the worldwide grid (`grid.csv`, grouped into
 the packs people download in `grid_packs.csv`), made by `make_grid.py`
-from Natural Earth; `areas.py` reads them. Which data a square gets is
+from Natural Earth, with the inland squares of some countries added by
+`add_inland.py` (tides "inland" in `grid.csv`); `areas.py` reads them. Which data a square gets is
 worked out from where it is:
 
 | | Europe | USA | Elsewhere |
@@ -39,7 +40,8 @@ Buoys, lights and places come from a monthly OpenStreetMap extract
 (`osm_extract.py`): the workflow's "osm" jobs download each Geofabrik
 continent, keep the boating features with osmium and put a small file a
 square in the bucket's `build/osm/`; each square's build reads its own.
-A square with no extract (none made yet) gets its buoys from Overpass, as
+A new inland square makes its region's extract again on the next run, so
+it has its places at once. A square with no extract (none made yet) gets its buoys from Overpass, as
 before, and no places.
 
 The formats are described at the top of `build_area_pack.py`,
