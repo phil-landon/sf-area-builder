@@ -3,15 +3,19 @@ ae,United Arab Emirates,asia
 ag,Antigua and Barbuda,north_america
 ai,Anguilla,north_america
 al,Albania,europe
+am,Armenia,asia
 ao,Angola,africa
 aq,Antarctica,antarctica
 ar,Argentina,south_america
 as,American Samoa,oceania
+at,Austria,europe
 au,Australia,oceania
 ax,Åland Islands,europe
 az,Azerbaijan,asia
+ba,Bosnia and Herzegovina,europe
 bb,Barbados,north_america
 bd,Bangladesh,asia
+be,Belgium,europe
 bg,Bulgaria,europe
 bj,Benin,africa
 bm,Bermuda,north_america
@@ -22,6 +26,7 @@ bz,Belize,north_america
 ca,Canada,north_america
 cd,DR Congo,africa
 cg,Republic of the Congo,africa
+ch,Switzerland,europe
 ci,Côte d'Ivoire,africa
 ck,Cook Islands,oceania
 cl,Chile,south_america
@@ -33,6 +38,7 @@ cu,Cuba,north_america
 cv,Cape Verde,africa
 cw,Curaçao,north_america
 cy,Cyprus,asia
+cz,Czech Republic,europe
 de,Germany,europe
 dj,Djibouti,africa
 dk,Denmark,europe
@@ -45,6 +51,7 @@ eg,Egypt,africa
 eh,Western Sahara,africa
 er,Eritrea,africa
 es,Spain,europe
+et,Ethiopia,africa
 fi,Finland,europe
 fj,Fiji,oceania
 fk,Falkland Islands,south_america
@@ -81,6 +88,7 @@ ir,Iran,asia
 is,Iceland,europe
 it,Italy,europe
 jm,Jamaica,north_america
+jo,Jordan,asia
 jp,Japan,asia
 ke,Kenya,africa
 kh,Cambodia,asia
@@ -92,6 +100,7 @@ kr,South Korea,asia
 kw,Kuwait,asia
 ky,Cayman Islands,north_america
 kz,Kazakhstan,asia
+la,Laos,asia
 lb,Lebanon,asia
 lc,Saint Lucia,north_america
 lk,Sri Lanka,asia
@@ -103,6 +112,7 @@ ma,Morocco,africa
 me,Montenegro,europe
 mg,Madagascar,africa
 mh,Marshall Islands,oceania
+mk,North Macedonia,europe
 mm,Myanmar,asia
 mp,Northern Mariana Islands,oceania
 mr,Mauritania,africa
@@ -138,6 +148,7 @@ pt,Portugal,europe
 pw,Palau,oceania
 qa,Qatar,asia
 ro,Romania,europe
+rs,Serbia,europe
 ru,Russia,europe
 sa,Saudi Arabia,asia
 sb,Solomon Islands,oceania
@@ -145,6 +156,7 @@ sc,Seychelles,africa
 sd,Sudan,africa
 se,Sweden,europe
 sh,Saint Helena,africa
+si,Slovenia,europe
 sl,Sierra Leone,africa
 sn,Senegal,africa
 so,Somalia,africa
@@ -177,5 +189,6 @@ vn,Vietnam,asia
 vu,Vanuatu,oceania
 wf,Wallis and Futuna Islands,oceania
 ws,Samoa,oceania
+xk,Kosovo,europe
 ye,Yemen,asia
 za,South Africa,africa

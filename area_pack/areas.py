@@ -33,8 +33,8 @@ Everything else is worked out from where a square is:
     are measured from the Caspian's surface there instead.
 
 To change the squares or how they are grouped, change make_grid.py and
-run it again: `python3 area_pack/make_grid.py`, then add the inland
-squares again (add_inland.py). `python3 areas.py` lists
+run it again: `python3 area_pack/make_grid.py`, then fill the inland
+gaps again (add_inland.py). `python3 areas.py` lists
 every square with the sources it gets; `--packs` lists the packs.
 
 Batches (grid.csv "batch"): "popular" cruising grounds, other ice-free
@@ -213,6 +213,8 @@ def depth_sources(key):
     a = AREAS[key]
     if a.get("depths"):
         return list(a["depths"])
+    if a.get("inland"):         # no sea; low land would read as deep water
+        return []
     import sys
     import os
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),

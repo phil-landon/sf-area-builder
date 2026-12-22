@@ -24,9 +24,10 @@ class GridTest(unittest.TestCase):
     def test_the_list_has_no_problems(self):
         self.assertEqual(areas.check(), [])
 
-    def test_about_five_thousand_squares_in_about_250_packs(self):
-        self.assertGreater(len(areas.AREAS), 4500)
-        self.assertLess(len(areas.AREAS), 5500)
+    def test_about_five_thousand_coast_squares_in_about_250_packs(self):
+        coast = [a for a in areas.AREAS.values() if not a.get("inland")]
+        self.assertGreater(len(coast), 4500)
+        self.assertLess(len(coast), 5500)
         self.assertGreater(len(areas.PACKS), 180)
         self.assertLess(len(areas.PACKS), 400)
 
@@ -49,6 +50,8 @@ class GridTest(unittest.TestCase):
     def test_a_country_is_one_pack_unless_it_is_over_twenty_megabytes(self):
         kb, packs_of = {}, {}
         for k, a in areas.AREAS.items():
+            if a.get("inland"):     # test_inland.py
+                continue
             kb[a["country"]] = kb.get(a["country"], 0) + a["est_kb"]
             packs_of.setdefault(a["country"], set()).add(a["pack"])
         for c, total in kb.items():
@@ -305,7 +308,7 @@ class PlanTest(unittest.TestCase):
         for month in range(1, 7):
             keys = plan.select([plan.monthly(month)])
             # No more than a few squares a job, so no job runs too long.
-            self.assertLessEqual(len(keys) / plan.MAX_JOBS, 4)
+            self.assertLessEqual(len(keys) / plan.MAX_JOBS, 5)
             seen += keys
         self.assertEqual(sorted(seen), sorted(areas.expand(["all"])))
         self.assertEqual(plan.monthly(7), plan.monthly(1))

@@ -189,6 +189,8 @@ class SeaLevelTest(unittest.TestCase):
         import areas
         box = areas.SEA_LEVELS[0][1]
         for key, a in areas.AREAS.items():
+            if a.get("inland"):     # no depths, so no water level
+                continue
             if areas.overlaps(a["bounds"], box):
                 self.assertIn("water_level_m", a, key)
 

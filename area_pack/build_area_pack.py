@@ -222,6 +222,8 @@ def build(key, sources=None, chart_from=None):
         "sections": [{"kind": k, "format": f, "bytes": len(b)}
                      for k, f, b in sections],
     }
+    if area.get("inland"):      # no sea: of no use to a route planner
+        manifest["inland"] = True
     m = json.dumps(manifest).encode()
     out = b"SFAREA01" + struct.pack("<I", len(m)) + m
     for _, _, b in sections:
@@ -250,6 +252,8 @@ def write_pack(out_dir, key, sources, chart_from, bundle):
         raise SystemExit(f"{key}: {size // 1048576} MB is over the 25 MB "
                          "limit for one pack; make the area smaller")
     entry = {k: manifest[k] for k in LISTED}
+    if manifest.get("inland"):
+        entry["inland"] = True
     with open(path, "rb") as f:
         # The app checks the download against this before using it.
         sha256 = hashlib.sha256(f.read()).hexdigest()

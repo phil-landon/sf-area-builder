@@ -19,8 +19,7 @@ area, so nothing needs a signal once it's on the phone:
 
 The areas are the squares of the worldwide grid (`grid.csv`, grouped into
 the packs people download in `grid_packs.csv`), made by `make_grid.py`
-from Natural Earth, with the inland squares of some countries added by
-`add_inland.py` (tides "inland" in `grid.csv`); `areas.py` reads them. Which data a square gets is
+from Natural Earth, with the gaps between the coasts filled by `add_inland.py` (tides "inland" in `grid.csv`); `areas.py` reads them. Which data a square gets is
 worked out from where it is:
 
 | | Europe | USA | Elsewhere |
