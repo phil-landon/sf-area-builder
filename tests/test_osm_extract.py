@@ -247,7 +247,23 @@ class RulesTest(unittest.TestCase):
             flow = yaml.safe_load(f)
         regions = flow["jobs"]["osm"]["strategy"]["matrix"]["region"]
         self.assertEqual(tuple(regions), osm_extract.REGIONS)
-        self.assertIn("osm", flow["jobs"]["area"]["needs"])
+        self.assertIn("osm_last", flow["jobs"]["area"]["needs"])
+
+    def test_a_refused_region_is_tried_on_other_machines(self):
+        # The server refuses some machines however often they ask:
+        # australia-oceania failed so twice on 2026-12-22, seven tries each.
+        with open(os.path.join(ROOT, ".github", "workflows",
+                               "area-packs.yml")) as f:
+            jobs = yaml.safe_load(f)["jobs"]
+        tries = ["osm", "osm_again", "osm_last"]
+        for before, name in zip(tries, tries[1:]):
+            self.assertIn(before, jobs[name]["needs"])
+            self.assertIn("always()", jobs[name]["if"])
+            for part in ("strategy", "env", "steps"):
+                self.assertEqual(jobs[name][part], jobs["osm"][part])
+        # Only the last try decides whether the run failed.
+        self.assertEqual([bool(jobs[n].get("continue-on-error"))
+                          for n in tries], [True, True, False])
 
 
 @unittest.skipUnless(shutil.which("osmium"), "osmium-tool not installed")
