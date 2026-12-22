@@ -19,6 +19,11 @@ packs of their own ("Inland France: ..."), at most GROUP_KB each.
 
 Usage (needs shapely, and the internet for Natural Earth):
   python3 area_pack/add_inland.py [--max-gap 1000] [--data DIR]
+                                  [--sizes areas.json]
+
+--sizes is the published list (saved from the bucket), so packs are put
+together by the inland squares' real sizes. Without it a square keeps the
+size it has in grid.csv, and a new one gets a guess from its neighbours.
 
 It starts from the coast squares each time, so it can be run again: always
 do so after make_grid.py, which writes the coast squares only.
@@ -201,6 +206,16 @@ def guess_kb(bounds, coast):
     return near[len(near) // 2] if near else INLAND_KB
 
 
+def give_sizes(new, before, path=None):
+    """Gives the inland rows [new] the size they had in the grid [before],
+    then the real one from the published list at [path], if any. Returns how
+    many got a real size."""
+    had = {s["key"]: int(s["est_kb"]) for s in before if s["tides"] == INLAND}
+    for s in new:
+        s["est_kb"] = had.get(s["key"], s["est_kb"])
+    return mg.apply_sizes(new, path)
+
+
 def choose_pack(bounds, country, squares, packs, kb):
     """The pack row an inland square joins: of [packs] of [country] with
     room for [kb], the one sharing the most edge with it, then the smallest;
@@ -355,6 +370,8 @@ def main():
     ap.add_argument("--max-gap", type=float, default=MAX_GAP_KM)
     ap.add_argument("--data", default=os.path.join(
         os.environ.get("TMPDIR", "/tmp"), "naturalearth"))
+    ap.add_argument("--sizes", help="the published areas.json, for the "
+                    "inland squares' real sizes")
     a = ap.parse_args()
     mg.fetch(a.data)
     square_fields, squares = read("grid.csv")
@@ -372,6 +389,7 @@ def main():
                    mg.load(a.data, "ne_10m_populated_places_simple"),
                    coast, known)
     tell_apart(new, coast)
+    print(f"{give_sizes(new, squares, a.sizes)} have their real size")
     # Join the coast packs with room, working inwards from the coast.
     placed, waiting, joined = list(coast), list(new), True
     while joined:
