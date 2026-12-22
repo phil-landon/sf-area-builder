@@ -64,6 +64,14 @@ FORMAT = 1
 REGIONS = ("africa", "antarctica", "asia", "australia-oceania",
            "central-america", "europe", "north-america", "russia",
            "south-america")
+# The grid's continents (grid_packs.csv) whose squares each one reaches.
+CONTINENTS_OF = {
+    "africa": {"africa"}, "antarctica": {"antarctica"},
+    "asia": {"asia"}, "australia-oceania": {"oceania"},
+    "central-america": {"north_america"}, "europe": {"europe"},
+    "north-america": {"north_america"}, "russia": {"europe", "asia"},
+    "south-america": {"south_america"},
+}
 GEOFABRIK = "https://download.geofabrik.de/{region}-latest.osm.pbf"
 # Where builds look for the square files: CACHE_DIR/REGION/KEY.json.gz
 CACHE_DIR = os.path.join(HERE, "osm")
@@ -214,15 +222,24 @@ def split(src, out_dir, region, areas=None):
         json.dump({"format": FORMAT, "region": region,
                    "built": datetime.date.today().isoformat(),
                    "features": sum(counts.values()),
-                   "squares": len(counts)}, f)
+                   "squares": len(counts),
+                   "inland": inland_squares(region)}, f)
     print(f"{region}: {sum(counts.values())} features in {len(counts)} "
           "squares")
     return counts
 
 
-def fresh(stamp, days, today=None):
-    """Whether a region's _built.json is of this FORMAT and under [days]
-    old."""
+def inland_squares(region):
+    """The grid's inland squares (add_inland.py) this region reaches. They
+    are added a country at a time, so an extract may be older than they are."""
+    from areas import AREAS, place
+    return sorted(k for k, a in AREAS.items() if a.get("inland")
+                  and place(k)["continent"] in CONTINENTS_OF[region])
+
+
+def fresh(stamp, days, today=None, inland=()):
+    """Whether a region's _built.json is of this FORMAT, under [days] old
+    and made when the squares [inland] were already in the grid."""
     try:
         with open(stamp) as f:
             info = json.load(f)
@@ -230,7 +247,8 @@ def fresh(stamp, days, today=None):
     except (OSError, ValueError, KeyError, TypeError):
         return False
     today = today or datetime.date.today()
-    return info.get("format") == FORMAT and (today - built).days < days
+    return (info.get("format") == FORMAT and (today - built).days < days
+            and set(inland) <= set(info.get("inland") or ()))
 
 
 # ---------------------------------------------------------------- reading
@@ -291,6 +309,8 @@ def main():
     p = sub.add_parser("fresh")
     p.add_argument("stamp")
     p.add_argument("--days", type=int, default=25)
+    p.add_argument("--region", choices=REGIONS, help="also stale when it "
+                   "was made before one of the region's inland squares")
     sub.add_parser("format")
     a = ap.parse_args()
     if a.cmd == "filter":
@@ -298,7 +318,8 @@ def main():
     elif a.cmd == "split":
         split(a.src, a.out_dir, a.region)
     elif a.cmd == "fresh":
-        sys.exit(0 if fresh(a.stamp, a.days) else 1)
+        inland = inland_squares(a.region) if a.region else ()
+        sys.exit(0 if fresh(a.stamp, a.days, inland=inland) else 1)
     elif a.cmd == "format":
         print(FORMAT)
 

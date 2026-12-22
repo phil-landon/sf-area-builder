@@ -63,6 +63,8 @@ def dart():
         "const areaCoverage = <AreaCoverage>[",
     ]
     for k, a in areas.AREAS.items():
+        if a.get("inland"):     # no tides, currents or depths there
+            continue
         depths = ", ".join("'%s'" % d for d in areas.depth_sources(k))
         tide = areas.tide_source(k)
         cur = areas.currents_source(k)

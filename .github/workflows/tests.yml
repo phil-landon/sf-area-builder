@@ -17,7 +17,7 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
       - name: Install the packages the tests need
-        run: pip install numpy scipy shapely rasterio utide pyyaml
+        run: pip install numpy scipy shapely rasterio utide pyyaml pyarrow
       - name: Install osmium (for the OpenStreetMap extract test)
         run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool
       - name: Run the tests

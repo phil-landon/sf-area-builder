@@ -318,6 +318,9 @@ def smooth_band(u, step, frame):
 def depth_bands(chart, frame):
     """Areas of water shallower than 10, 5 and 2 m, and drying areas.
     Drawn on top of each other, deepest first, so they never leave gaps."""
+    if not chart[3]:            # an inland square has no depths
+        return {k: Polygon() for k in ("depth10", "depth5", "depth2",
+                                       "dries")}
     depth, (w, s, e, n) = combined_depth(chart)
     # Smooth the blocky grid: resample 3x with bilinear interpolation so the
     # outlines follow the depths instead of the grid squares.
