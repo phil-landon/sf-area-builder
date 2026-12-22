@@ -38,8 +38,10 @@
 # file a square in the bucket's build/osm/vN/REGION/. The square builds
 # read those instead of asking Overpass. A region is only downloaded again
 # when its extract is 25 days old or lacks a new inland square (on a branch: only when there is none,
-# and only europe and north-america, where the check squares are). If a
-# region fails, the squares keep last month's extract; a square with no
+# and only europe and north-america, where the check squares are). The
+# download server refuses some of GitHub's machines for as long as they
+# ask, so a region that fails is tried again on a second and then a third
+# machine. If it still fails, the squares keep last month's extract; a square with no
 # extract at all gets its buoys from Overpass and no places.
 #
 # What gets built:
@@ -136,12 +138,14 @@ jobs:
     if: needs.plan.outputs.groups != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    strategy:
+    # A failure here is not the run's: osm_again tries on another machine.
+    continue-on-error: true
+    strategy: &osm_strategy
       fail-fast: false
       matrix:
         # area_pack/osm_extract.py REGIONS (tests check they match)
         region: [africa, antarctica, asia, australia-oceania, central-america, europe, north-america, russia, south-america]
-    env:
+    env: &osm_env
       AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
@@ -149,7 +153,7 @@ jobs:
       AWS_REQUEST_CHECKSUM_CALCULATION: when_required
       AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
       REGION: ${{ matrix.region }}
-    steps:
+    steps: &osm_steps
       - uses: actions/checkout@v6
 
       - uses: actions/setup-python@v6
@@ -233,9 +237,33 @@ jobs:
             --only-show-errors --cache-control no-cache
           echo "$(ls osm-out | wc -l) files in $PREFIX"
 
+  # The same job on new machines. A region whose extract is already in the
+  # bucket stops at its first check, in a few seconds.
+  osm_again:
+    name: OpenStreetMap ${{ matrix.region }} (second try)
+    needs: [plan, osm]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    continue-on-error: true
+    strategy: *osm_strategy
+    env: *osm_env
+    steps: *osm_steps
+
+  # The last try: a region that fails here does fail the run.
+  osm_last:
+    name: OpenStreetMap ${{ matrix.region }} (last try)
+    needs: [plan, osm_again]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy: *osm_strategy
+    env: *osm_env
+    steps: *osm_steps
+
   area:
     name: ${{ strategy.job-index }} ${{ matrix.group }}
-    needs: [plan, osm]
+    needs: [plan, osm_last]
     # Runs even if a region's extract failed (its squares keep the last one).
     if: always() && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]'
     runs-on: ubuntu-latest
