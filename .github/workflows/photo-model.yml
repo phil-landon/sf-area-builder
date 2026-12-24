@@ -1,0 +1,52 @@
+# Builds the files a phone needs to name sea life in a photo with no signal
+# (photo_model/build.py) and puts them in the area packs' bucket, in life/.
+#
+# By hand only: run it again when photo_model/kinds.csv or the build changes.
+# On any other branch it builds and checks, and publishes nothing.
+#
+# Uses the same secrets and variables as area-packs.yml.
+name: Photo model
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: photo-model-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install what the build needs
+        run: |
+          pip install torch==2.16.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r photo_model/requirements.txt
+      - name: Build and check
+        run: python3 photo_model/build.py --out out
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          # The files first and the list last, so the list never names a
+          # file that isn't there. Old files stay: phones may be part way.
+          long="public, max-age=31536000, immutable"
+          for f in out/life/*.gz; do
+            aws s3 cp "$f" "s3://$R2_BUCKET/life/$(basename "$f")" --only-show-errors --content-type application/octet-stream --cache-control "$long"
+          done
+          aws s3 cp out/life/life.json "s3://$R2_BUCKET/life/life.json" --only-show-errors --content-type application/json --cache-control "public, max-age=300"
+          { echo '### Published'; cat out/life/life.json; } >> "$GITHUB_STEP_SUMMARY"

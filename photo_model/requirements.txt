@@ -1,0 +1,9 @@
+# torch and torchvision come first, from PyTorch's own list (photo-model.yml)
+# and are named here so nothing swaps them
+torchvision==0.29.2
+numpy==2.5.5
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxscript==0.7.2
+open_clip_torch==4.3.0
+safetensors==0.8.0

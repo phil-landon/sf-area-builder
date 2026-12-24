@@ -1,0 +1,305 @@
+name,common,subject,warning
+Dicentrarchus labrax,European bass,fish,spines
+Dicentrarchus punctatus,Spotted bass,fish,spines
+Scomber scombrus,Atlantic mackerel,fish,
+Scomber colias,Atlantic chub mackerel,fish,
+Trachurus trachurus,Atlantic horse mackerel,fish,spines
+Pollachius pollachius,Pollack,fish,
+Pollachius virens,Saithe,fish,
+Gadus morhua,Atlantic cod,fish,
+Melanogrammus aeglefinus,Haddock,fish,
+Merlangius merlangus,Whiting,fish,
+Merluccius merluccius,European hake,fish,
+Molva molva,Common ling,fish,
+Brosme brosme,Cusk,fish,
+Trisopterus luscus,Pouting,fish,
+Trisopterus minutus,Poor cod,fish,
+Ciliata mustela,Fivebeard rockling,fish,
+Spondyliosoma cantharus,Black seabream,fish,spines
+Sparus aurata,Gilthead seabream,fish,spines
+Pagellus bogaraveo,Blackspot seabream,fish,spines
+Pagellus erythrinus,Common pandora,fish,spines
+Pagrus pagrus,Red porgy,fish,spines
+Dentex dentex,Common dentex,fish,spines
+Diplodus sargus,White seabream,fish,spines
+Diplodus vulgaris,Common two-banded seabream,fish,spines
+Diplodus annularis,Annular seabream,fish,spines
+Diplodus puntazzo,Sharpsnout seabream,fish,spines
+Lithognathus mormyrus,Striped seabream,fish,spines
+Oblada melanurus,Saddled seabream,fish,
+Sarpa salpa,Salema porgy,fish,
+Boops boops,Bogue,fish,
+Labrus bergylta,Ballan wrasse,fish,
+Labrus mixtus,Cuckoo wrasse,fish,
+Symphodus melops,Corkwing wrasse,fish,
+Centrolabrus exoletus,Rock cook,fish,
+Ctenolabrus rupestris,Goldsinny wrasse,fish,
+Coris julis,Mediterranean rainbow wrasse,fish,
+Thalassoma pavo,Ornate wrasse,fish,
+Chelon labrosus,Thicklip grey mullet,fish,
+Chelon ramada,Thinlip grey mullet,fish,
+Mugil cephalus,Flathead grey mullet,fish,
+Mullus surmuletus,Striped red mullet,fish,
+Mullus barbatus,Red mullet,fish,
+Chelidonichthys cuculus,Red gurnard,fish,spines
+Chelidonichthys lucerna,Tub gurnard,fish,spines
+Eutrigla gurnardus,Grey gurnard,fish,spines
+Pleuronectes platessa,European plaice,fish,
+Platichthys flesus,European flounder,fish,
+Limanda limanda,Common dab,fish,
+Microstomus kitt,Lemon sole,fish,
+Solea solea,Common sole,fish,
+Scophthalmus maximus,Turbot,fish,
+Scophthalmus rhombus,Brill,fish,
+Hippoglossus hippoglossus,Atlantic halibut,fish,
+Zeus faber,John Dory,fish,spines
+Lophius piscatorius,Angler,fish,bites
+Conger conger,European conger,fish,bites
+Anguilla anguilla,European eel,fish,
+Muraena helena,Mediterranean moray,fish,bites
+Echiichthys vipera,Lesser weever,fish,venomous_spines
+Trachinus draco,Greater weever,fish,venomous_spines
+Scorpaena scrofa,Red scorpionfish,fish,venomous_spines
+Scorpaena porcus,Black scorpionfish,fish,venomous_spines
+Pterois miles,Devil firefish,fish,venomous_spines
+Taurulus bubalis,Long-spined sea scorpion,fish,spines
+Myoxocephalus scorpius,Shorthorn sculpin,fish,spines
+Cyclopterus lumpus,Lumpfish,fish,
+Belone belone,Garfish,fish,
+Clupea harengus,Atlantic herring,fish,
+Sprattus sprattus,European sprat,fish,
+Sardina pilchardus,European pilchard,fish,
+Engraulis encrasicolus,European anchovy,fish,
+Salmo salar,Atlantic salmon,fish,
+Salmo trutta,Sea trout,fish,
+Thunnus thynnus,Atlantic bluefin tuna,fish,
+Thunnus alalunga,Albacore,fish,
+Sarda sarda,Atlantic bonito,fish,
+Katsuwonus pelamis,Skipjack tuna,fish,
+Coryphaena hippurus,Common dolphinfish,fish,
+Seriola dumerili,Greater amberjack,fish,
+Lichia amia,Leerfish,fish,
+Pomatomus saltatrix,Bluefish,fish,bites
+Sphyraena viridensis,Yellowmouth barracuda,fish,bites
+Xiphias gladius,Swordfish,fish,
+Mola mola,Ocean sunfish,fish,
+Balistes capriscus,Grey triggerfish,fish,bites
+Lagocephalus sceleratus,Silver-cheeked toadfish,fish,poisonous
+Epinephelus marginatus,Dusky grouper,fish,
+Serranus cabrilla,Comber,fish,
+Serranus scriba,Painted comber,fish,
+Chromis chromis,Damselfish,fish,
+Sparisoma cretense,Parrotfish,fish,
+Argyrosomus regius,Meagre,fish,
+Sciaena umbra,Brown meagre,fish,
+Scyliorhinus canicula,Small-spotted catshark,fish,
+Scyliorhinus stellaris,Nursehound,fish,
+Mustelus asterias,Starry smooth-hound,fish,
+Galeorhinus galeus,Tope shark,fish,
+Prionace glauca,Blue shark,fish,bites
+Lamna nasus,Porbeagle,fish,
+Cetorhinus maximus,Basking shark,fish,
+Squalus acanthias,Spiny dogfish,fish,venomous_spines
+Raja clavata,Thornback ray,fish,spines
+Raja undulata,Undulate ray,fish,spines
+Raja montagui,Spotted ray,fish,spines
+Dasyatis pastinaca,Common stingray,fish,venomous_spines
+Torpedo marmorata,Marbled electric ray,fish,electric_shock
+Squatina squatina,Angelshark,fish,
+Hippocampus guttulatus,Long-snouted seahorse,fish,
+Hippocampus hippocampus,Short-snouted seahorse,fish,
+Syngnathus acus,Greater pipefish,fish,
+Parablennius gattorugine,Tompot blenny,fish,
+Lipophrys pholis,Shanny,fish,
+Pholis gunnellus,Rock gunnel,fish,
+Gobius niger,Black goby,fish,
+Gobiusculus flavescens,Two-spotted goby,fish,
+Ammodytes tobianus,Lesser sand eel,fish,
+Atherina presbyter,Sand smelt,fish,
+Actinia equina,Beadlet anemone,anemone,stings
+Actinia fragacea,Strawberry anemone,anemone,stings
+Anemonia viridis,Snakelocks anemone,anemone,stings
+Urticina felina,Dahlia anemone,anemone,stings
+Metridium senile,Plumose anemone,anemone,stings
+Cereus pedunculatus,Daisy anemone,anemone,stings
+Sagartia elegans,Elegant anemone,anemone,stings
+Aiptasia couchii,Trumpet anemone,anemone,stings
+Calliactis parasitica,Parasitic anemone,anemone,stings
+Corynactis viridis,Jewel anemone,anemone,
+Cerianthus membranaceus,Cylinder anemone,anemone,stings
+Alcyonium digitatum,Dead man's fingers,anemone,
+Alcyonium glomeratum,Red sea fingers,anemone,
+Eunicella verrucosa,Pink sea fan,anemone,
+Eunicella singularis,White gorgonian,anemone,
+Paramuricea clavata,Red gorgonian,anemone,
+Corallium rubrum,Red coral,anemone,
+Caryophyllia smithii,Devonshire cup coral,anemone,
+Balanophyllia europaea,Mediterranean cup coral,anemone,
+Astroides calycularis,Orange coral,anemone,
+Leptopsammia pruvoti,Sunset cup coral,anemone,
+Cladocora caespitosa,Mediterranean pillow coral,anemone,
+Desmophyllum pertusum,Cold-water coral,anemone,
+Aurelia aurita,Moon jellyfish,jelly,
+Chrysaora hysoscella,Compass jellyfish,jelly,stings
+Cyanea capillata,Lion's mane jellyfish,jelly,stings_badly
+Cyanea lamarckii,Blue jellyfish,jelly,stings
+Pelagia noctiluca,Mauve stinger,jelly,stings_badly
+Rhizostoma pulmo,Mediterranean barrel jellyfish,jelly,stings
+Rhizostoma octopus,Barrel jellyfish,jelly,stings
+Cotylorhiza tuberculata,Fried egg jellyfish,jelly,
+Rhopilema nomadica,Nomad jellyfish,jelly,stings_badly
+Carybdea marsupialis,Mediterranean box jellyfish,jelly,stings_badly
+Physalia physalis,Portuguese man o' war,jelly,stings_badly
+Velella velella,By-the-wind sailor,jelly,
+Mnemiopsis leidyi,Warty comb jelly,jelly,
+Pleurobrachia pileus,Sea gooseberry,jelly,
+Beroe cucumis,Melon comb jelly,jelly,
+Carcinus maenas,Green shore crab,shell,nips
+Cancer pagurus,Edible crab,shell,nips
+Necora puber,Velvet swimming crab,shell,nips
+Maja brachydactyla,Spiny spider crab,shell,nips
+Hyas araneus,Great spider crab,shell,nips
+Pagurus bernhardus,Common hermit crab,shell,
+Dardanus calidus,Great red hermit crab,shell,
+Porcellana platycheles,Broad-clawed porcelain crab,shell,
+Callinectes sapidus,Atlantic blue crab,shell,nips
+Eriphia verrucosa,Warty crab,shell,nips
+Homarus gammarus,European lobster,shell,nips
+Palinurus elephas,European spiny lobster,shell,
+Scyllarides latus,Mediterranean slipper lobster,shell,
+Galathea strigosa,Spiny squat lobster,shell,
+Nephrops norvegicus,Norway lobster,shell,nips
+Palaemon serratus,Common prawn,shell,
+Palaemon elegans,Rockpool prawn,shell,
+Crangon crangon,Brown shrimp,shell,
+Semibalanus balanoides,Acorn barnacle,shell,
+Lepas anatifera,Goose barnacle,shell,
+Pollicipes pollicipes,Gooseneck barnacle,shell,
+Mytilus edulis,Blue mussel,shell,
+Mytilus galloprovincialis,Mediterranean mussel,shell,
+Ostrea edulis,European flat oyster,shell,
+Magallana gigas,Pacific oyster,shell,
+Pecten maximus,Great scallop,shell,
+Aequipecten opercularis,Queen scallop,shell,
+Cerastoderma edule,Common cockle,shell,
+Ensis magnus,Razor clam,shell,
+Pinna nobilis,Noble pen shell,shell,
+Patella vulgata,Common limpet,shell,
+Haliotis tuberculata,Green ormer,shell,
+Littorina littorea,Common periwinkle,shell,
+Littorina obtusata,Flat periwinkle,shell,
+Nucella lapillus,Dog whelk,shell,
+Buccinum undatum,Common whelk,shell,
+Steromphala umbilicalis,Flat top shell,shell,
+Calliostoma zizyphinum,Painted top shell,shell,
+Crepidula fornicata,Common slipper shell,shell,
+Charonia lampas,Knobbed triton,shell,
+Trivia monacha,Spotted cowrie,shell,
+Sepia officinalis,Common cuttlefish,shell,
+Loligo vulgaris,European squid,shell,
+Octopus vulgaris,Common octopus,shell,bites
+Eledone cirrhosa,Curled octopus,shell,bites
+Aplysia punctata,Spotted sea hare,shell,
+Edmundsella pedata,Violet sea slug,shell,
+Cratena peregrina,Pilgrim hervia,shell,
+Felimare picta,Regal sea goddess,shell,
+Asterias rubens,Common starfish,star,
+Marthasterias glacialis,Spiny starfish,star,
+Echinaster sepositus,Red Mediterranean sea star,star,
+Asterina gibbosa,Cushion star,star,
+Crossaster papposus,Common sunstar,star,
+Henricia sanguinolenta,Blood star,star,
+Luidia ciliaris,Seven-armed starfish,star,
+Ophiothrix fragilis,Common brittle star,star,
+Ophiocomina nigra,Black brittle star,star,
+Antedon bifida,Rosy feather star,star,
+Echinus esculentus,European edible sea urchin,star,spines
+Paracentrotus lividus,Purple sea urchin,star,spines
+Arbacia lixula,Black sea urchin,star,spines
+Psammechinus miliaris,Green sea urchin,star,spines
+Diadema setosum,Long-spined sea urchin,star,venomous_spines
+Echinocardium cordatum,Sea potato,star,
+Holothuria tubulosa,Tubular sea cucumber,star,
+Fucus vesiculosus,Bladder wrack,weed,
+Fucus serratus,Toothed wrack,weed,
+Fucus spiralis,Spiral wrack,weed,
+Ascophyllum nodosum,Knotted wrack,weed,
+Pelvetia canaliculata,Channelled wrack,weed,
+Halidrys siliquosa,Sea oak,weed,
+Himanthalia elongata,Thongweed,weed,
+Laminaria digitata,Oarweed,weed,
+Laminaria hyperborea,Forest kelp,weed,
+Saccharina latissima,Sugar kelp,weed,
+Saccorhiza polyschides,Furbelows,weed,
+Alaria esculenta,Dabberlocks,weed,
+Undaria pinnatifida,Wakame,weed,
+Sargassum muticum,Japanese wireweed,weed,
+Chorda filum,Mermaid's tresses,weed,
+Padina pavonica,Peacock's tail,weed,
+Ulva lactuca,Sea lettuce,weed,
+Codium fragile,Dead man's fingers seaweed,weed,
+Codium bursa,Green sponge ball,weed,
+Caulerpa cylindracea,Green sea grapes,weed,
+Caulerpa taxifolia,Killer alga,weed,
+Acetabularia acetabulum,Mermaid's wineglass,weed,
+Chondrus crispus,Irish moss,weed,
+Palmaria palmata,Dulse,weed,
+Porphyra umbilicalis,Laver,weed,
+Corallina officinalis,Common coral weed,weed,
+Mastocarpus stellatus,False Irish moss,weed,
+Delesseria sanguinea,Sea beech,weed,
+Zostera marina,Common eelgrass,weed,
+Zostera noltei,Dwarf eelgrass,weed,
+Posidonia oceanica,Neptune grass,weed,
+Cymodocea nodosa,Little Neptune grass,weed,
+Tursiops truncatus,Common bottlenose dolphin,whale,
+Delphinus delphis,Common dolphin,whale,
+Stenella coeruleoalba,Striped dolphin,whale,
+Grampus griseus,Risso's dolphin,whale,
+Lagenorhynchus albirostris,White-beaked dolphin,whale,
+Phocoena phocoena,Harbour porpoise,whale,
+Globicephala melas,Long-finned pilot whale,whale,
+Orcinus orca,Orca,whale,
+Balaenoptera acutorostrata,Common minke whale,whale,
+Balaenoptera physalus,Fin whale,whale,
+Megaptera novaeangliae,Humpback whale,whale,
+Physeter macrocephalus,Sperm whale,whale,
+Halichoerus grypus,Grey seal,whale,
+Phoca vitulina,Harbour seal,whale,
+Monachus monachus,Mediterranean monk seal,whale,
+Caretta caretta,Loggerhead sea turtle,whale,
+Chelonia mydas,Green sea turtle,whale,
+Dermochelys coriacea,Leatherback sea turtle,whale,
+Larus argentatus,European herring gull,bird,
+Larus michahellis,Yellow-legged gull,bird,
+Larus fuscus,Lesser black-backed gull,bird,
+Larus marinus,Great black-backed gull,bird,
+Larus canus,Common gull,bird,
+Chroicocephalus ridibundus,Black-headed gull,bird,
+Ichthyaetus audouinii,Audouin's gull,bird,
+Rissa tridactyla,Black-legged kittiwake,bird,
+Sterna hirundo,Common tern,bird,
+Sterna paradisaea,Arctic tern,bird,
+Thalasseus sandvicensis,Sandwich tern,bird,
+Sternula albifrons,Little tern,bird,
+Morus bassanus,Northern gannet,bird,
+Phalacrocorax carbo,Great cormorant,bird,
+Gulosus aristotelis,European shag,bird,
+Fulmarus glacialis,Northern fulmar,bird,
+Puffinus puffinus,Manx shearwater,bird,
+Puffinus mauretanicus,Balearic shearwater,bird,
+Puffinus yelkouan,Yelkouan shearwater,bird,
+Calonectris diomedea,Scopoli's shearwater,bird,
+Calonectris borealis,Cory's shearwater,bird,
+Hydrobates pelagicus,European storm petrel,bird,
+Stercorarius skua,Great skua,bird,
+Stercorarius parasiticus,Parasitic jaeger,bird,
+Fratercula arctica,Atlantic puffin,bird,
+Alca torda,Razorbill,bird,
+Uria aalge,Common murre,bird,
+Cepphus grylle,Black guillemot,bird,
+Alle alle,Little auk,bird,
+Somateria mollissima,Common eider,bird,
+Mergus serrator,Red-breasted merganser,bird,
+Haematopus ostralegus,Eurasian oystercatcher,bird,
+Arenaria interpres,Ruddy turnstone,bird,
