@@ -7,3 +7,4 @@ __pycache__/
 /tide_pack/constants/*.sftide
 /tide_pack/currents/*.json
 /area_pack/osm/
+/weights/
