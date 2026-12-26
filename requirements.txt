@@ -10,3 +10,4 @@ copernicusmarine
 utide
 xarray
 netCDF4
+pillow

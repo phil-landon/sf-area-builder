@@ -1,0 +1,155 @@
+# Makes the ready-drawn charts of US waters (chart_images/build.py) and puts
+# them in the bucket the area packs are in, under charts/.
+#
+# Each night a 28th of the squares, so all are renewed every month. The chart
+# service is slow and shared, so one square at a time, three requests at once:
+# half an hour to an hour a square.
+#
+# By hand ("Run workflow"): the squares named, or "missing" for ones not
+# published yet (40 a run). A run on a working branch publishes nothing.
+#
+# Repository settings: the same as area-packs.yml.
+
+name: Chart images
+
+on:
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: 'Squares, comma-separated, or "missing". Empty: today''s share'
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 1 1-28 * *"
+
+concurrency:
+  group: chart-images
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PACK_URL: ${{ vars.PACK_URL || secrets.PACK_URL }}
+  R2_BUCKET: ${{ vars.R2_BUCKET }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+
+jobs:
+  plan:
+    name: Decide which squares to make
+    runs-on: ubuntu-latest
+    outputs:
+      squares: ${{ steps.plan.outputs.squares }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - id: plan
+        env:
+          AREAS: ${{ github.event.inputs.areas }}
+        run: |
+          set -euo pipefail
+          # Listing first: a list that is there but can't be read stops the
+          # run, and only a bucket without one starts from nothing.
+          aws s3 ls "s3://$R2_BUCKET/charts/" --recursive > objects.txt || [ ! -s objects.txt ]
+          aws s3api head-bucket --bucket "$R2_BUCKET"
+          if grep -q ' charts/charts\.json$' objects.txt; then
+            aws s3 cp "s3://$R2_BUCKET/charts/charts.json" live.json --only-show-errors
+          fi
+          squares=$(python3 chart_images/publish.py plan --live live.json)
+          echo "squares=$squares" >> "$GITHUB_OUTPUT"
+          echo "Squares: $squares" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: live-list
+          path: live.json
+          if-no-files-found: ignore
+
+  square:
+    name: ${{ matrix.square }}
+    needs: plan
+    if: needs.plan.outputs.squares != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        square: ${{ fromJSON(needs.plan.outputs.squares) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install numpy pillow
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: live-list
+          merge-multiple: true
+      - name: Make the square
+        env:
+          SQUARE: ${{ matrix.square }}
+        run: python3 -u chart_images/build.py out --areas "$SQUARE" --live live.json
+      - name: Upload it
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          aws s3 ls "s3://$R2_BUCKET" --recursive > objects.txt
+          python3 chart_images/publish.py room --objects objects.txt --add out
+          # The name carries the version, so a published file never changes.
+          if [ -d out/charts ]; then
+            aws s3 cp out/charts "s3://$R2_BUCKET/charts" --recursive --only-show-errors \
+              --content-type application/octet-stream \
+              --cache-control "public, max-age=31536000, immutable"
+          fi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: entry-${{ matrix.square }}
+          path: out/entries
+          retention-days: 7
+      - uses: actions/upload-artifact@v5
+        if: github.ref != 'refs/heads/main'
+        with:
+          name: charts-${{ matrix.square }}
+          path: out/charts
+          retention-days: 3
+
+  list:
+    name: List them
+    needs: [plan, square]
+    if: always() && needs.plan.result == 'success' && github.ref == 'refs/heads/main' && needs.plan.outputs.squares != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: live-list
+          merge-multiple: true
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: entry-*
+          path: entries
+          merge-multiple: true
+      - name: Publish the list, then delete files it no longer names
+        run: |
+          set -euo pipefail
+          # Every square of the run failed: the list stays as it is.
+          if ! ls entries/*.json > /dev/null 2>&1; then
+            echo "::warning::no square was made"; exit 0
+          fi
+          python3 chart_images/publish.py list --live live.json --entries entries --out charts.json
+          aws s3 cp charts.json "s3://$R2_BUCKET/charts/charts.json" --only-show-errors \
+            --content-type application/json --cache-control "public, max-age=3600"
+          aws s3 ls "s3://$R2_BUCKET/charts/" --recursive > objects.txt
+          python3 chart_images/publish.py stale --live charts.json --objects objects.txt > stale.txt
+          xargs -r -d '\n' -I{} aws s3 rm "s3://$R2_BUCKET/{}" --only-show-errors < stale.txt
+          echo "$(grep -c . stale.txt || true) old files deleted"

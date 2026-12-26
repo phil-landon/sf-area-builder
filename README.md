@@ -53,6 +53,21 @@ surface so depths err shallow; check it each year as the sea falls).
 top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 `chart_pack/build_chart_pack.py` and `tide_pack/build_tides.py`.
 
+## Chart images
+
+`chart_images/build.py` makes ready-drawn nautical charts of US waters for use
+with no signal, one file for each of 258 squares, from NOAA's Chart Display
+Service. The service sometimes sends part of a chart without saying so, so
+every picture is fetched until two agree, and a square that never settles, or
+that has much less on it than the one published before, is not published. The
+file format is at the top of that file.
+
+`.github/workflows/chart-images.yml` makes a 28th of the squares each night,
+so all are renewed every month, and `chart_images/publish.py` keeps the list,
+`charts/charts.json`. To fill it the first time, run it by hand with
+"missing", 40 squares a run, until none is left. It publishes from main only,
+and stops when the bucket would go past 9.5 GB, inside its free storage.
+
 ## Naming sea life in a photo
 
 `photo_model/build.py` makes the two files a phone needs to name a fish, an
