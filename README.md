@@ -27,6 +27,11 @@ The middle of the continents is left out. Each square holds:
 - **places**: marinas, harbours, anchorages, fuel, slipways, visitor
   moorings and boating services, with names and details such as phone,
   VHF and website (`area_pack/places.py`);
+- **finer depths** within a kilometre of each marina, harbour and
+  anchorage, in squares of about 10 m, where a country gives its surveys
+  away (`area_pack/harbour_depths.py`). Outside the US the surveys used are
+  listed in `area_pack/harbour_grids.json`, made by hand with
+  `area_pack/make_harbour_grids.py`, which says what is left out and why;
 - **tide constants** for heights and streams, so tides can be worked out
   offline for years ahead (`tide_pack/`), with NOAA tidal current stations
   in US bays.
@@ -36,6 +41,7 @@ The middle of the continents is left out. Each square holds:
 | Land and map | OpenStreetMap via Overture Maps, OpenSeaMap | same | same |
 | Buoys, lights and places | OpenStreetMap and OpenSeaMap tags, from Geofabrik's monthly extract (`area_pack/osm_extract.py`) | same | same |
 | Depths | EMODnet + GEBCO | NOAA BlueTopo + GEBCO | GEBCO |
+| Finer depths by harbours | France: Shom and IGN Litto3D. Netherlands: Rijkswaterstaat. Elsewhere, where there is one: EMODnet's fine grids | NOAA BlueTopo | New Zealand: LINZ coastal LiDAR. Australia: New South Wales (LiDAR) and Victoria. French islands: Litto3D |
 | Tides | Copernicus Marine North West Shelf or Iberia-Biscay-Ireland | Copernicus Marine global tide + NOAA current stations | Copernicus Marine global tide |
 
 In the Caspian Sea, whose surface is about 29 m below the ocean's, GEBCO

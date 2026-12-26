@@ -11,7 +11,8 @@ runs this script on its group. For every square it:
      the bucket for next time (they hardly ever change, and 5,000 of them
      are too big to keep in git);
   2. in US squares, gets NOAA's tidal current stations the same way
-     (build/currents/);
+     (build/currents/); in France, the finer depths near harbours too
+     (build/harbours/, made by litto3d.py as the pack is built);
   3. builds the pack (build_area_pack.py), with the buoys, lights and
      places from the bucket's OpenStreetMap extract (build/osm/, made by
      the workflow's osm jobs with osm_extract.py), fetched once for the

@@ -12,7 +12,8 @@
 # (marinas, anchorages, fuel, slipways...) from this month's OpenStreetMap
 # extract, the depth sources in
 # chart_pack/depth_sources.py (EMODnet in Europe, NOAA BlueTopo in the US,
-# GEBCO everywhere) and the tide constants.
+# GEBCO everywhere), the finer surveys near harbours
+# (area_pack/harbour_depths.py) and the tide constants.
 #
 # GitHub allows 256 jobs a run, so the plan job shares the squares out
 # into at most 250 groups and each job builds its group one square after
