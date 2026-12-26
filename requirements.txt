@@ -5,6 +5,7 @@ shapely
 rasterio
 scipy
 numpy
+py7zr
 copernicusmarine
 utide
 xarray

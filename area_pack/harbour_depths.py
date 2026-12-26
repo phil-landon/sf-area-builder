@@ -3,9 +3,10 @@
 
 Plain English: the chart's depth layers are squares of about 115 m, too
 coarse to show a dredged channel or the way into a marina. Where a survey
-source has finer data (HARBOUR_SOURCES; NOAA BlueTopo, 4 m squares near the
-coast), this keeps it as squares of about 10 m for RADIUS_M round every
-marina, harbour and anchorage in the pack's places.
+source has finer data (NOAA BlueTopo in the US; the files listed in
+harbour_grids.json elsewhere, read by harbour_grids.py), this keeps it as
+squares of about 10 m for RADIUS_M round every marina, harbour and anchorage
+in the pack's places.
 
 Safety choices:
   * each square holds the SHALLOWEST value the source has in it, at the
@@ -21,7 +22,8 @@ Safety choices:
     from the air measure the ground of towns. So on the mapped land only
     measured water is kept, and only where it joins the water off it: the
     outline crosses some rivers and harbours that boats do use, while a
-    hollow in the ground (or a town below sea level) is not water;
+    hollow in the ground (or a town below sea level) is not water. Surveys
+    made only from boats (harbour_grids.BY_BOAT) need not join it: canals;
   * only data under licences we know (LICENCES) is used. Surveys that ask
     for credit carry their owner's name ("by"), and the pack's credits
     name them.
@@ -61,6 +63,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "chart_pack"))
 sys.path.insert(0, os.path.join(HERE, "..", "tide_pack"))
 
 import build_chart_pack  # noqa: E402
+import harbour_grids  # noqa: E402
 import narrow_streams  # noqa: E402
 from depth_sources import SOURCES, _horizontal  # noqa: E402
 
@@ -347,14 +350,18 @@ READERS = {"bluetopo": BlueTopoReader}
 
 
 def build(area, places, depth_keys, tides=None,
-          land=None):
+          land=None, grids=None):
     """The section for [area], or None when there is nothing to put in it.
     [places] is the pack's list of places; [depth_keys] the depth sources
     the area uses; [tides] its tide constants, or None; [land] a function
-    from bounds to the land's polygons (for tests)."""
+    from bounds to the land's polygons and [grids] the listed files to use
+    (both for tests)."""
     bounds = area["bounds"]
     keys = [k for k in HARBOUR_SOURCES if k in depth_keys]
-    wanted = near_places(places, bounds) if keys else {}
+    listed = {}
+    for item in harbour_grids.touching(bounds) if grids is None else grids:
+        listed.setdefault(item["source"], []).append(item)
+    wanted = near_places(places, bounds) if keys or listed else {}
     if not wanted:
         return None
     west, south = bounds[0], bounds[1]
@@ -363,8 +370,9 @@ def build(area, places, depth_keys, tides=None,
         "low_water_m", build_chart_pack.DEFAULT_LOW_WATER_M))
     level = area.get("water_level_m", 0.0)
     surveys, depths, infos = [], {}, []
-    for key in keys:
-        source = SOURCES[key]
+    for key in keys + sorted(listed):
+        source = SOURCES[key] if key in SOURCES \
+            else harbour_grids.SOURCES[key]
 
         def survey(measured, year, by=None, key=key):
             s = {"source": key, "measured": measured}
@@ -375,10 +383,17 @@ def build(area, places, depth_keys, tides=None,
             if s not in surveys:
                 surveys.append(s)
             return surveys.index(s) + 1
-        got = READERS[key](source, bounds).read(
-            wanted, survey, west, south, dlon, dlat, TILE)
-        for (c, r), (d, s) in got.items():
-            if source.datum_kind == "msl":
+        if key in listed:
+            # Their low water is taken off as they are read.
+            got = harbour_grids.GridReader(listed[key], drop).read(
+                wanted, survey, west, south, dlon, dlat, TILE)
+            laid = [(k, ds) for k, many in got.items() for ds in many]
+        else:
+            got = READERS[key](source, bounds).read(
+                wanted, survey, west, south, dlon, dlat, TILE)
+            laid = got.items()
+        for (c, r), (d, s) in laid:
+            if key not in listed and source.datum_kind == "msl":
                 d = d + level - drop(west + (c + 0.5) * TILE * dlon,
                              south + (r + 0.5) * TILE * dlat)
             if (c, r) not in depths:
@@ -399,6 +414,12 @@ def build(area, places, depth_keys, tides=None,
         wet[c, r] = (d > DRY_M) & wanted[c, r] & (
             ~ashore[c, r] | np.isin(s, full))
     joined = joined_water(wet, ashore)
+    # Surveys by boat found water wherever they went: canals and rivers too,
+    # which the land's outline has as land.
+    afloat = [i + 1 for i, s in enumerate(surveys)
+              if s["source"] in harbour_grids.BY_BOAT]
+    for key, (d, s) in depths.items():
+        joined[key] = joined[key] | (wet[key] & np.isin(s, afloat))
     index, body = [], []
     squares = measured = 0
     used = set()
