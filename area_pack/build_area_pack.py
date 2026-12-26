@@ -9,6 +9,8 @@ or however the Download options allow) and keeps. It holds:
   * the places: marinas, harbours, anchorages, fuel, slipways, moorings
     and boating services, with their details (places.py), when the
     area's OpenStreetMap extract exists (osm_extract.py);
+  * finer depths round the harbours, marinas and anchorages, where a survey
+    source has them (harbour_depths.py);
   * the tide constants (heights and streams), so tides can be worked out
     on the phone for years ahead, when tide_pack/constants/KEY.sftide
     exists (made by tide_pack/build_tides.py), with finer streams for
@@ -44,7 +46,8 @@ Area pack format (.sfarea version 1, little-endian, before compression):
          or null (currentStations: how many NOAA current stations); tidesNote says
          why an area has none.
   then each section's bytes, in the order listed. kind is "chart" (format
-  SFCHART2), "map" (format SFMAP001), "places" (format SFPLACE1) or
+  SFCHART2), "map" (format SFMAP001), "places" (format SFPLACE1),
+  "harbours" (format SFHARB01, only where there are finer depths) or
   "tides" (format SFTIDE01). The app skips kinds it doesn't know, so old
   apps can read newer packs. A pack built without an OpenStreetMap
   extract has no "places" section; one with no places mapped has an
@@ -83,6 +86,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "tide_pack"))
 import build_basemap  # noqa: E402
 import build_chart_pack  # noqa: E402
 import check_pack  # noqa: E402
+import harbour_depths  # noqa: E402
 import narrow_streams  # noqa: E402
 import noaa_currents  # noqa: E402
 import osm_extract  # noqa: E402
@@ -159,9 +163,17 @@ def build(key, sources=None, chart_from=None):
     credits = [c for i, c in enumerate(credits) if c and c not in credits[:i]]
     sections = [("chart", "SFCHART2", chart), ("map", "SFMAP001", basemap)]
     if features is not None:
-        place_bytes, _ = places.build(area, features)
+        place_bytes, found = places.build(area, features)
         sections.append(("places", "SFPLACE1", place_bytes))
         credits.append(places.CREDIT)
+        # Finer depths round this pack's harbours, where there are any. The
+        # tide constants are read before the finer streams are added.
+        harbours = harbour_depths.build(area, found, sources, tides)
+        if harbours:
+            sections.append(("harbours", "SFHARB01", harbours))
+            hmeta, _ = harbour_depths.read(harbours)
+            credits += [c for c in [i["credit"] for i in hmeta["sources"]]
+                        + hmeta["credits"] if c not in credits]
     tide_info = None
     tides_note = None
     if tides:

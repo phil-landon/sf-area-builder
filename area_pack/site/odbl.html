@@ -15,7 +15,10 @@ drying areas, coastline, piers, names, and OpenSeaMap buoys, beacons and
 lights);</li>
 <li>the <b>places</b> section (marinas, harbours, anchorages, fuel,
 slipways, visitor moorings and boating services, each with its
-OpenStreetMap id, position, name and some of its tags).</li>
+OpenStreetMap id, position, name and some of its tags);</li>
+<li>which squares the <b>harbours</b> section holds: those near the marinas,
+harbours and anchorages above, less worked-out depths on OpenStreetMap's
+land. The depths in them are not from OpenStreetMap.</li>
 </ul>
 <p>These layers are a derived database of OpenStreetMap, &copy;
 OpenStreetMap contributors. They are made available here, free, under the
@@ -44,6 +47,9 @@ corner.</li>
 <code>SFPLACE1</code>, a little-endian uint32 length and that many bytes
 of JSON: a list of places, each with its OpenStreetMap id (n node, w way,
 r relation), kind, name, longitude, latitude and tags.</li>
+<li><code>harbours</code> (format SFHARB01, in some packs): depths in squares
+of about 10 m, each with the survey it came from: JSON metadata, then
+compressed tiles.</li>
 <li><code>tides</code> (format SFTIDE01): harmonic tide constants.</li>
 </ul>
 <p>The full descriptions are at the top of the build scripts, whose source
