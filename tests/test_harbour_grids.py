@@ -302,13 +302,14 @@ class FilledInTest(TifTest):
 
 
 class XyzTest(Folder):
-    def grid(self, bounds=None):
+    def grid(self, bounds=None, between=","):
         # Four squares of 5 m by the sea at Sydney, and one missing.
         lines = ["342502.5,6252502.5,-4.00", "342507.5,6252502.5,-5.00",
                  "342502.5,6252507.5,1.50"]
         path = os.path.join(self.dir, "a.zip")
         with zipfile.ZipFile(path, "w") as z:
-            z.writestr("a/a.xyz", "\r\n".join(lines) + "\r\n")
+            z.writestr("a/a.xyz", "\r\n".join(lines).replace(
+                ",", between) + "\r\n")
         return hg.open_grid({"url": path, "member": "a/a.xyz",
                              "epsg": "EPSG:7856", "step": 5}, bounds)
 
@@ -325,6 +326,10 @@ class XyzTest(Folder):
         south, north = d[20:], d[:20]
         self.assertTrue((south == 4).any() and not (north == 4).any())
         self.assertTrue(sure[np.isfinite(d)].any())
+
+    def test_spaces_between_the_numbers(self):
+        np.testing.assert_array_equal(self.grid(between=" ").depth,
+                                      self.grid().depth)
 
     def test_the_list_can_say_it_is_estimated(self):
         g = self.grid()

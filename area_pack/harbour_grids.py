@@ -477,9 +477,13 @@ class XyzGrid(EmoGrid):
             io.BufferedReader(WebFile(url), 4 << 20)
             if url.startswith("http") else url)
         names = ["x", "y", "z"]
+        # Some of the files have commas between the numbers, some spaces.
+        with z.open(item["member"]) as f:
+            between = "," if b"," in f.readline() else " "
         with z.open(item["member"]) as f:
             table = pyarrow.csv.read_csv(
                 f, pyarrow.csv.ReadOptions(column_names=names),
+                pyarrow.csv.ParseOptions(delimiter=between),
                 convert_options=pyarrow.csv.ConvertOptions(
                     column_types={n: "float64" for n in names}))
         x, y, h = (table[n].to_numpy() for n in names)
