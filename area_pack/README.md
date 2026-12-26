@@ -14,6 +14,13 @@ area, so nothing needs a signal once it's on the phone:
   slipways, visitor moorings and boating services (water, pump-out,
   chandlery, boatyard), each a point with its name and details (phone,
   VHF, website, berths, fuel) from the OpenStreetMap tags;
+- **finer depths** round the marinas, harbours and anchorages, from
+  `harbour_depths.py`: squares of about 10 m within 1 km of each, where a
+  survey source has them (US waters, NOAA BlueTopo). Each square holds the
+  shallowest depth at the lowest tide, and says whether a survey measured it
+  or it was worked out between soundings, and the survey's year. Surveys
+  whose licence asks for it are credited by owner; surveys under a licence
+  the script doesn't list are left out;
 - the area's **tide constants** (heights and streams), when there is tide
   data for it.
 
@@ -66,7 +73,9 @@ extract of a small OpenStreetMap file first (`osm_extract.py filter`,
 then `split ... osm/europe --region europe` into `area_pack/osm/`);
 without one, buoys come from Overpass and the pack has no places.
 
-A square is about 0.5 to 5 MB to download.
+A square is about 0.5 to 5 MB to download. The finer harbour depths are
+0.2 to 0.5 MB of that (Newport, Seattle, San Francisco, Miami and the
+Chesapeake), and add up to a minute to a build.
 
 ## Coverage table for the app
 

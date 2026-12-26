@@ -171,6 +171,19 @@ class BlueTopo(DepthSource):
         db.close()
         return rows
 
+    def tiles_with_boxes(self, west, south, east, north):
+        """As tiles(), each with its box (west, south, east, north)."""
+        db = sqlite3.connect(self._scheme())
+        table = db.execute("select table_name from gpkg_contents").fetchone()[0]
+        rows = db.execute(
+            f'select t.GeoTIFF_Link, t.Resolution, r.minx, r.miny, r.maxx, '
+            f'r.maxy from "{table}" t join "rtree_{table}_geom" r on '
+            "t.fid = r.id where r.minx < ? and r.maxx > ? and r.miny < ? "
+            "and r.maxy > ? and t.GeoTIFF_Link is not null",
+            (east, west, north, south)).fetchall()
+        db.close()
+        return [(url, res, tuple(box)) for url, res, *box in rows]
+
     def fetch(self, west, south, east, north):
         tiles = self.tiles(west, south, east, north)
         if not tiles:
