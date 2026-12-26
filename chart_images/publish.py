@@ -38,7 +38,7 @@ _spec.loader.exec_module(_packs)
 
 SUFFIX = ".sfchartimg"
 DAYS = 28                   # every month has them all
-PER_RUN = 40                # about a day's work for the chart service
+PER_RUN = 40                # a day or so of work for the chart service
 MOST_BYTES = 9_500_000_000  # the storage is free up to 10 GB
 # NOAA's own waters. Arctic Alaska is left out: few boats, few surveys.
 BATCHES = ("popular", "coasts")

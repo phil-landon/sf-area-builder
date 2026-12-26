@@ -3,7 +3,7 @@
 #
 # Each night a 28th of the squares, so all are renewed every month. The chart
 # service is slow and shared, so one square at a time, three requests at once:
-# about half an hour a square.
+# half an hour to an hour a square.
 #
 # By hand ("Run workflow"): the squares named, or "missing" for ones not
 # published yet (40 a run). A run on a working branch publishes nothing.
