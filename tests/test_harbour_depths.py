@@ -111,6 +111,18 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(s.tolist(), [2, 2, 1, 1])
 
 
+class JoinedWaterTest(unittest.TestCase):
+    def test_a_river_across_tiles_is_kept_and_a_hollow_is_not(self):
+        wet = {(0, 0): np.zeros((4, 4), bool), (1, 0): np.zeros((4, 4), bool)}
+        ashore = {(0, 0): np.zeros((4, 4), bool), (1, 0): np.ones((4, 4), bool)}
+        wet[0, 0][1, :] = True
+        wet[1, 0][1, 0] = wet[1, 0][2, 1] = True    # joined at a corner
+        wet[1, 0][0, 3] = True                      # on its own
+        got = hd.joined_water(wet, ashore)
+        self.assertFalse(got[0, 0].any())
+        self.assertEqual(np.argwhere(got[1, 0]).tolist(), [[1, 0], [2, 1]])
+
+
 class BuildTest(unittest.TestCase):
     def values(self, section):
         _, tiles = hd.read(section)
@@ -148,6 +160,11 @@ class BuildTest(unittest.TestCase):
                               for d, _ in hd.read(s)[1].values())
         self.assertAlmostEqual(count(half) / count(whole), 0.5, delta=0.02)
         self.assertEqual(count(build(8.0, True, land=land)), count(whole))
+        # Measured, but nowhere joined to water off the land: a town below
+        # sea level. Measured and dry: the ground.
+        self.assertIsNone(build(8.0, True, land=[box(-73, 40, -70, 43)]))
+        self.assertAlmostEqual(count(build(1.0, True, land=land))
+                               / count(whole), 0.5, delta=0.02)
         self.assertIsNone(build(8.0, False, land=[box(-73, 40, -70, 43)]))
 
     def test_surveys_say_what_was_measured(self):
@@ -229,6 +246,12 @@ class BlueTopoReaderTest(unittest.TestCase):
             lon = BOUNDS[0] + (c * hd.TILE + np.arange(hd.TILE) + 0.5) * dlon
             west = a[:, lon < -71.5 - 2e-4]
             self.assertTrue((west[np.isfinite(west)] == 5.0).all())
+
+    def test_no_seam_at_the_edge_of_a_file(self):
+        got, surveys = self.read(np.full((200, 200), -8.0),
+                                 np.ones((200, 200)), table(row(1)))
+        self.assertTrue(got)
+        self.assertEqual(surveys, [(True, 2017, None)])
 
     def test_water_under_another_licence_is_left_out(self):
         got, _ = self.read(np.full((200, 200), -8.0), np.ones((200, 200)),

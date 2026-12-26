@@ -17,9 +17,11 @@ Safety choices:
   * each square says whether a survey measured the whole of it or the source
     worked it out between soundings, and the year. A square only partly
     measured counts as worked out;
-  * a source carries worked-out water across piers and quays, so on the
-    mapped land only measured squares are kept. Those stay because the
-    outline crosses some rivers and harbours that boats do use;
+  * a source carries worked-out water across piers and quays, and surveys
+    from the air measure the ground of towns. So on the mapped land only
+    measured water is kept, and only where it joins the water off it: the
+    outline crosses some rivers and harbours that boats do use, while a
+    hollow in the ground (or a town below sea level) is not water;
   * only data under licences we know (LICENCES) is used. Surveys that ask
     for credit carry their owner's name ("by"), and the pack's credits
     name them.
@@ -76,6 +78,7 @@ METRES_PER_DEGREE = 111195.0
 COARSEST_M = 16
 # How sure a square is measured: all of it, bar rounding.
 MEASURED_SHARE = 0.999
+DRY_M = 0.15     # depths that round to 1 (dries) are not water
 # Licences the source's own surveys may come under, and whether each asks
 # for its owner to be named.
 LICENCES = {"cc0-1.0": False, "cc-by-4.0": True}
@@ -134,6 +137,30 @@ def land_mask(shapes, west, south, dlon, dlat, size):
     return rasterize(near, out_shape=(size, size), dtype="uint8",
                      transform=from_bounds(west, south, east, north, size,
                                            size))[::-1] == 1
+
+
+def joined_water(wet, ashore):
+    """{key: mask} of the wet squares on land that join, square to square
+    (corners too), a wet square off it. [wet] and [ashore] are masks by
+    tile (column, row), south row first."""
+    from scipy.ndimage import label
+    size = next(iter(wet.values())).shape[0]
+    c0, r0 = min(k[0] for k in wet), min(k[1] for k in wet)
+    c1, r1 = max(k[0] for k in wet) + 1, max(k[1] for k in wet) + 1
+    whole = np.zeros(((r1 - r0) * size, (c1 - c0) * size), bool)
+
+    def part(a, key):
+        y, x = (key[1] - r0) * size, (key[0] - c0) * size
+        return a[y:y + size, x:x + size]
+    for key, w in wet.items():
+        part(whole, key)[:] = w
+    pools, n = label(whole, np.ones((3, 3), bool))
+    del whole
+    sea = np.zeros(n + 1, bool)
+    for key, w in wet.items():
+        sea[part(pools, key)[w & ~ashore[key]]] = True
+    return {key: sea[part(pools, key)] & w & ashore[key]
+            for key, w in wet.items()}
 
 
 def drop_finder(tides, fallback_m):
@@ -286,6 +313,8 @@ class BlueTopoReader:
                 a[a == src.nodata] = np.nan
             who = np.nan_to_num(src.read(3, window=win)).astype("int32")
             a[~np.isin(who, list(table))] = np.nan
+            # Numbered from 1, so 0 can mean nothing there.
+            named = np.where(np.isfinite(a), who + 1, 0)
             t = src.window_transform(win)
             m = np.where(np.isfinite(a), np.isin(who, full), np.nan) \
                 .astype("float32")
@@ -306,7 +335,7 @@ class BlueTopoReader:
                 if np.isnan(height).all():
                     continue
                 share = onto(m, Resampling.average, np.nan, "float32")
-                number = onto(who, Resampling.nearest, 0, "int32")
+                number = onto(named, Resampling.mode, 0, "int32") - 1
                 got[key] = (-height, np.nan_to_num(share) >= MEASURED_SHARE,
                             number)
         return table, got
@@ -362,6 +391,14 @@ def build(area, places, depth_keys, tides=None,
         return None
     full = [i + 1 for i, s in enumerate(surveys) if s["measured"]]
     shapes = list((land or build_chart_pack.land_shapes)(bounds))
+    # On land, only measured water that joins the sea.
+    ashore, wet = {}, {}
+    for (c, r), (d, s) in depths.items():
+        ashore[c, r] = land_mask(shapes, west + c * TILE * dlon,
+                                 south + r * TILE * dlat, dlon, dlat, TILE)
+        wet[c, r] = (d > DRY_M) & wanted[c, r] & (
+            ~ashore[c, r] | np.isin(s, full))
+    joined = joined_water(wet, ashore)
     index, body = [], []
     squares = measured = 0
     used = set()
@@ -369,9 +406,8 @@ def build(area, places, depth_keys, tides=None,
         d, s = depths[c, r]
         v = np.where(np.isnan(d), 0, np.clip(np.round(d * 10), 1, 255))
         sure = np.isin(s, full)
-        ashore = land_mask(shapes, west + c * TILE * dlon,
-                           south + r * TILE * dlat, dlon, dlat, TILE)
-        v = np.where(wanted[c, r] & (sure | ~ashore), v, 0).astype("uint8")
+        v = np.where(wanted[c, r] & (~ashore[c, r] | joined[c, r]), v, 0) \
+            .astype("uint8")
         s = np.where(v > 0, s, 0).astype("<u2")
         if not v.any():
             continue
