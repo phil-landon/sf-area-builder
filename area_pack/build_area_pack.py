@@ -75,6 +75,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import sys
@@ -129,6 +130,32 @@ def _read_chart(b):
     with open(tmp, "wb") as f:
         f.write(b)
     return check_pack.read(tmp)
+
+
+# A build date as the sections write it in their JSON: when a part was made
+# ("built"), or when NOAA's stations were read ("fetched"). Other dates (a
+# harbour survey's, the months the tides were worked out from) are data.
+BUILD_DATE = re.compile(rb'("(?:built|fetched)": ?")\d{4}-\d\d-\d\d"')
+
+
+# What the manifest says of its own that is not in any section, and a change
+# in which should reach phones. Not the area's name or description: the list
+# carries those, so renaming an area needs no new download.
+VERSIONED = ("credits", "licences", "tides", "tidesNote")
+
+
+def content_version(sections, manifest):
+    """The pack's version: a hash of what's inside [sections] (kind, format,
+    bytes) and of the VERSIONED parts of the manifest, leaving out every
+    build date. So a rebuild from the same data keeps its version, and
+    phones don't download it again. The parts carry different dates: tide
+    constants and a reused chart are older than the pack they go into."""
+    h = hashlib.sha256()
+    for _, _, b in sections:
+        h.update(BUILD_DATE.sub(rb'\1"', b))
+    h.update(json.dumps({k: manifest[k] for k in VERSIONED},
+                        sort_keys=True).encode())
+    return h.hexdigest()[:16]
 
 
 def build(key, sources=None, chart_from=None):
@@ -212,13 +239,6 @@ def build(key, sources=None, chart_from=None):
                       "heights for now.")
         print(f"::warning::tides: no constants for {key} yet "
               f"({tide_path}); pack built without tides")
-    # The version is a hash of what's inside, leaving out build dates, so a
-    # rebuild with the same data doesn't make every phone download it again.
-    h = hashlib.sha256()
-    for _, _, b in sections:
-        h.update(b.replace(datetime.date.today().isoformat().encode(), b""))
-        h.update(meta_chart.get("built", "").encode())  # chart reused as is
-    version = h.hexdigest()[:16]
     manifest = {
         "key": key,
         "name": area["name"],
@@ -226,7 +246,7 @@ def build(key, sources=None, chart_from=None):
         "region": area.get("region", ""),
         "bounds": list(area["bounds"]),
         "built": datetime.date.today().isoformat(),
-        "version": version,
+        "version": "",       # worked out below, in its place in the file
         "credits": credits,
         "licences": [ODBL_NOTICE],
         "tides": tide_info,
@@ -236,6 +256,7 @@ def build(key, sources=None, chart_from=None):
     }
     if area.get("inland"):      # no sea: of no use to a route planner
         manifest["inland"] = True
+    manifest["version"] = content_version(sections, manifest)
     m = json.dumps(manifest).encode()
     out = b"SFAREA01" + struct.pack("<I", len(m)) + m
     for _, _, b in sections:

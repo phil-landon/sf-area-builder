@@ -66,7 +66,9 @@ OpenStreetMap server. By hand:
 `site/` then holds `areas.json` (each area's version, a fingerprint of its
 contents, so phones skip unchanged packs) and `COUNTRY/KEY-VERSION.sfarea.gz`
 (a folder per country, the version in the name so a published file never
-changes). The job publishes them to a Cloudflare R2 bucket (`publish.py`).
+changes). The version leaves out every build date, so a square built again
+from the same data keeps its version and its published file, and phones have
+nothing to download. The job publishes them to a Cloudflare R2 bucket (`publish.py`).
 `--chart-from PACK.sfchart` reuses an existing chart pack instead of
 downloading depths. For buoys, lights and places by hand, make an
 extract of a small OpenStreetMap file first (`osm_extract.py filter`,

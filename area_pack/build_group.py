@@ -20,7 +20,8 @@ runs this script on its group. For every square it:
   4. on main, uploads the pack to the bucket straight away (its name
      carries its version, so nothing a phone is reading changes; the list,
      areas.json, is only written by the last job, once every group is
-     done).
+     done). A pack whose version is already there is left as it is, so
+     phones don't download the same data again.
 
 One square failing doesn't stop the rest: it is reported at the end, the
 job fails so it shows up, and the publishing job keeps that square's live
@@ -37,6 +38,7 @@ Usage:
 
 import argparse
 import glob
+import json
 import os
 import subprocess
 import sys
@@ -47,6 +49,7 @@ ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 
 import osm_extract  # noqa: E402
+import publish  # noqa: E402
 from areas import AREAS, currents_source, expand, tide_source  # noqa: E402
 
 TIDES_DIR = os.path.join(ROOT, "tide_pack", "constants")
@@ -159,11 +162,24 @@ def fetch_osm(keys):
 
 
 def upload_pack(out_dir, key):
-    """Uploads the pack just built (named in its areas/KEY.json)."""
-    import json
-    entry = json.load(open(os.path.join(out_dir, "areas", f"{key}.json")))
+    """Uploads the pack just built (named in its areas/KEY.json), or, when
+    the bucket already has that version, lists the one there instead."""
+    listed = os.path.join(out_dir, "areas", f"{key}.json")
+    with open(listed) as f:
+        entry = json.load(f)
     path = os.path.join(out_dir, entry["url"])
-    return aws("cp", path, f"s3://{bucket()}/{entry['url']}",
+    there = f"s3://{bucket()}/{entry['url']}"
+    before = path + ".published"
+    if aws("cp", there, before, quiet=True):
+        same = publish.describe(entry, before)
+        os.remove(before)
+        if same:
+            print(f"{key}: nothing new since {same['built']}; kept the "
+                  f"published version {entry['version']}")
+            with open(listed, "w") as f:
+                json.dump(same, f, indent=1)
+            return True
+    return aws("cp", path, there,
                "--content-type", "application/gzip",
                "--cache-control", "public, max-age=31536000, immutable")
 

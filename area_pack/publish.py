@@ -6,7 +6,8 @@ top. A file's version is in its name, so a published pack never changes.
 The publishing job (.github/workflows/area-packs.yml):
 
   1. uploads the packs built this time (new names, so nothing a phone is
-     downloading is touched);
+     downloading is touched; a pack that came out with the version already
+     published is not uploaded again, see describe);
   2. writes the new areas.json, keeping every area that wasn't built this
      time from the live list (keep_live), and uploads it last, so the list
      never names a file that isn't there yet;
@@ -25,7 +26,11 @@ Usage:
 
 import argparse
 import datetime
+import gzip
+import hashlib
 import json
+import struct
+import zlib
 
 PACK_SUFFIX = ".sfarea.gz"
 LIST_NAME = "areas.json"
@@ -82,6 +87,33 @@ def keep_live(missing, objects_path, list_path):
         print(f"{e['key']}: not built this time; kept the live "
               f"version {e.get('version')}")
     return kept
+
+
+def describe(entry, path):
+    """The list entry for the published pack at PATH, from ENTRY, that of a
+    pack just built with the same version; None if PATH isn't that pack.
+
+    A rebuild from the same data has the same version, so the same file
+    name, but other bytes: the build dates inside differ. Uploading it would
+    change a file that phones and caches are told never changes, and its
+    fingerprint with it. So the published file stays, and the list gives
+    that file's size, date and fingerprint."""
+    try:
+        with open(path, "rb") as f:
+            packed = f.read()
+        pack = gzip.decompress(packed)
+        if pack[:8] != b"SFAREA01":
+            return None
+        n, = struct.unpack_from("<I", pack, 8)
+        manifest = json.loads(pack[12:12 + n])
+    except (OSError, EOFError, ValueError, struct.error, zlib.error):
+        return None
+    if (manifest.get("key"), manifest.get("version")) != \
+            (entry["key"], entry["version"]):
+        return None
+    return {**entry, "built": manifest["built"], "bytes": len(pack),
+            "downloadBytes": len(packed),
+            "sha256": hashlib.sha256(packed).hexdigest()}
 
 
 def stale_objects(listing, objects, now, keep_days=7):
