@@ -103,6 +103,24 @@ def _whole(metres):
     return float(round(metres / CELL) * CELL)
 
 
+def _numbers(text):
+    """The numbers in [text]. A few that were typed wrongly ("8.00.000", in
+    a tile of the Vilaine) count as empty; many mean a file we can't read."""
+    try:
+        return np.fromstring(text, "float32", sep=" ")
+    except ValueError:
+        out, wrong = [], 0
+        for part in text.split():
+            try:
+                out.append(float(part))
+            except ValueError:
+                out.append(np.nan)
+                wrong += 1
+        if wrong > max(1, len(out) // 1000):
+            raise ValueError(f"{wrong} heights are not numbers")
+        return np.array(out, "float32")
+
+
 def read_asc(data):
     """(heights, west, south, cell) of an ESRI text grid, north row first,
     NaN where empty."""
@@ -114,8 +132,7 @@ def read_asc(data):
             break
         head[parts[0].lower().decode()] = float(parts[1])
         at = end + 1
-    a = np.fromstring(data[at:], "float32", sep=" ") \
-        .reshape(int(head["nrows"]), int(head["ncols"]))
+    a = _numbers(data[at:]).reshape(int(head["nrows"]), int(head["ncols"]))
     a[a == np.float32(head.get("nodata_value", -9999))] = np.nan
     a[a < -9000] = np.nan
     half = 0 if "xllcorner" in head else head["cellsize"] / 2

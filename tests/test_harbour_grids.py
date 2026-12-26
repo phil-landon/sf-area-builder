@@ -251,6 +251,19 @@ class Litto3dTest(Folder):
             name = f"P/LITTO3D_FRA_0250_6736_{part}_20231201_LAMB93.asc"
             self.assertEqual(litto3d.wanted(name), want, part)
 
+    def test_a_height_typed_wrongly_is_empty(self):
+        head = (b"ncols 50\nnrows 50\nxllcenter 0\nyllcenter 0\n"
+                b"cellsize 1\nnodata_value -99999\n")
+        row = b"3.110 " * 49
+        good = (row + b"3.110\n") * 49
+        heights = litto3d.read_asc(head + row + b"8.00.000\n" + good)[0]
+        self.assertTrue(np.isnan(heights[0, 49]))
+        self.assertEqual(np.isnan(heights).sum(), 1)
+        self.assertAlmostEqual(float(heights[1, 0]), 3.11, 5)
+        # A file full of them isn't one we can read.
+        with self.assertRaises(ValueError):
+            litto3d.read_asc(head + b"8.00.000 " * 2500)
+
     def test_named_in_a_new_way_is_not_taken_for_empty(self):
         masks = [f for f in self.files() if "DST" in f[0]]
         with self.assertRaises(ValueError):
