@@ -41,7 +41,7 @@ The middle of the continents is left out. Each square holds:
 | Land and map | OpenStreetMap via Overture Maps, OpenSeaMap | same | same |
 | Buoys, lights and places | OpenStreetMap and OpenSeaMap tags, from Geofabrik's monthly extract (`area_pack/osm_extract.py`) | same | same |
 | Depths | EMODnet + GEBCO | NOAA BlueTopo + GEBCO | GEBCO |
-| Finer depths by harbours | France: Shom and IGN Litto3D. Netherlands: Rijkswaterstaat. Elsewhere, where there is one: EMODnet's fine grids | NOAA BlueTopo | New Zealand: LINZ coastal LiDAR. French islands: Litto3D |
+| Finer depths by harbours | France: Shom and IGN Litto3D. Netherlands: Rijkswaterstaat. Elsewhere, where there is one: EMODnet's fine grids | NOAA BlueTopo | New Zealand: LINZ coastal LiDAR. Australia: New South Wales (LiDAR) and Victoria. French islands: Litto3D |
 | Tides | Copernicus Marine North West Shelf or Iberia-Biscay-Ireland | Copernicus Marine global tide + NOAA current stations | Copernicus Marine global tide |
 
 In the Caspian Sea, whose surface is about 29 m below the ocean's, GEBCO

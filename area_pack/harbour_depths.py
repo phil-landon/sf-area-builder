@@ -22,8 +22,9 @@ Safety choices:
     from the air measure the ground of towns. So on the mapped land only
     measured water is kept, and only where it joins the water off it: the
     outline crosses some rivers and harbours that boats do use, while a
-    hollow in the ground (or a town below sea level) is not water. Surveys
-    made only from boats (harbour_grids.BY_BOAT) need not join it: canals;
+    hollow in the ground (or a town below sea level) is not water. A few
+    sources need not join it (harbour_grids.WATER_ANYWHERE): canals, and
+    harbours the outline has as land;
   * only data under licences we know (LICENCES) is used. Surveys that ask
     for credit carry their owner's name ("by"), and the pack's credits
     name them.
@@ -414,10 +415,10 @@ def build(area, places, depth_keys, tides=None,
         wet[c, r] = (d > DRY_M) & wanted[c, r] & (
             ~ashore[c, r] | np.isin(s, full))
     joined = joined_water(wet, ashore)
-    # Surveys by boat found water wherever they went: canals and rivers too,
-    # which the land's outline has as land.
+    # Some sources' water is sure wherever it is: canals, rivers and harbours
+    # too, which the land's outline may have as land.
     afloat = [i + 1 for i, s in enumerate(surveys)
-              if s["source"] in harbour_grids.BY_BOAT]
+              if s["source"] in harbour_grids.WATER_ANYWHERE]
     for key, (d, s) in depths.items():
         joined[key] = joined[key] | (wet[key] & np.isin(s, afloat))
     index, body = [], []

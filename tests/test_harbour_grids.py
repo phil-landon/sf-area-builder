@@ -244,6 +244,18 @@ class Litto3dTest(Folder):
     def test_dry_land_only(self):
         self.assertIsNone(litto3d.small_copy(self.files()[5:], "EPSG:2154"))
 
+    def test_every_way_the_grids_are_named(self):
+        for part, want in (("MNT", True), ("MNT1M", True), ("MNT_1M", True),
+                           ("MNT5", False), ("MNT5M", False),
+                           ("MNT_5M", False), ("SRC", False)):
+            name = f"P/LITTO3D_FRA_0250_6736_{part}_20231201_LAMB93.asc"
+            self.assertEqual(litto3d.wanted(name), want, part)
+
+    def test_named_in_a_new_way_is_not_taken_for_empty(self):
+        masks = [f for f in self.files() if "DST" in f[0]]
+        with self.assertRaises(ValueError):
+            litto3d.small_copy(masks, "EPSG:2154")
+
     def test_a_missing_package_is_left_out(self):
         gone = urllib.error.HTTPError("u", 404, "no", {}, None)
         broken = urllib.error.HTTPError("u", 500, "no", {}, None)
@@ -253,6 +265,63 @@ class Litto3dTest(Folder):
         with mock.patch.object(litto3d, "local_copy", side_effect=broken):
             with self.assertRaises(urllib.error.HTTPError):
                 hg.open_grid(item)
+
+
+class FilledInTest(TifTest):
+    def test_filled_in_water_is_left_out_with_its_edges(self):
+        rough = -3 - np.random.default_rng(1).random((100, 100))
+        rough[40:60, 40:60] = -13.65        # filled in with one value
+        rough[10:20, 10] = -11.55           # a narrow dock
+        rough[80, 80:83] = -3.5             # alike by chance
+        path = self.tif(rough)
+        g = hg.open_grid({"url": path, "sign": -1, "flat": True,
+                          "measured": False})
+        from rasterio.windows import Window
+        a, sure = g.pixels(Window(0, 0, 100, 100))
+        self.assertTrue(np.isnan(a[37:63, 40:60]).all())
+        self.assertTrue(np.isnan(a[10:20, 8:13]).all())
+        self.assertTrue(np.isfinite(a[:35, 20:]).all())
+        self.assertTrue(np.isfinite(a[70:]).all())
+        self.assertFalse(sure.any())
+        # The same beside the edge of a window as in the middle of one.
+        part, _ = g.pixels(Window(62, 30, 30, 30))
+        np.testing.assert_array_equal(part, a[30:60, 62:92])
+
+
+class XyzTest(Folder):
+    def grid(self, bounds=None):
+        # Four squares of 5 m by the sea at Sydney, and one missing.
+        lines = ["342502.5,6252502.5,-4.00", "342507.5,6252502.5,-5.00",
+                 "342502.5,6252507.5,1.50"]
+        path = os.path.join(self.dir, "a.zip")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("a/a.xyz", "\r\n".join(lines) + "\r\n")
+        return hg.open_grid({"url": path, "member": "a/a.xyz",
+                             "epsg": "EPSG:7856", "step": 5}, bounds)
+
+    def test_right_way_up_and_in_the_right_place(self):
+        g = self.grid()
+        np.testing.assert_array_equal(
+            g.depth, np.array([[-1.5, np.nan], [4, 5]], "float32"))
+        from rasterio.warp import transform_bounds
+        box = transform_bounds("EPSG:7856", "EPSG:4326",
+                               342495, 6252495, 342515, 6252515)
+        d, sure = on_a_grid(g, box, 40)
+        self.assertEqual(sorted(set(d[np.isfinite(d)].tolist())),
+                         [-1.5, 4, 5])
+        south, north = d[20:], d[:20]
+        self.assertTrue((south == 4).any() and not (north == 4).any())
+        self.assertTrue(sure[np.isfinite(d)].any())
+
+    def test_the_list_can_say_it_is_estimated(self):
+        g = self.grid()
+        self.assertTrue(g.sure.any())
+        g = hg.XyzGrid({**g.item, "measured": False})
+        self.assertFalse(g.sure.any())
+
+    def test_only_what_is_asked_for(self):
+        self.assertIsNone(self.grid((5, 52, 6, 53)).onto(
+            None, None, "EPSG:4326", (5, 52, 6, 53)))
 
 
 class FlatGrid:
@@ -297,10 +366,11 @@ class BuildTest(unittest.TestCase):
         self.assertIn("A Survey", meta["credits"][0])
         self.assertIn("EMODnet", meta["sources"][0]["credit"])
 
-    def test_canals_only_where_a_boat_measured(self):
+    def test_water_on_our_land_only_from_sources_that_are_sure(self):
         from shapely.geometry import box
         land = [box(3, 51, 6, 54)]
         self.assertIsNotNone(self.build(land))
+        self.assertIsNotNone(self.build(land, source="nsw"))
         self.assertIsNone(self.build(land, source="linz"))
 
     def test_other_places_are_not_touched(self):
@@ -321,7 +391,7 @@ class ListTest(unittest.TestCase):
             self.assertTrue(i["drop"] == "tide" or 0 <= i["drop"] < 3, i)
             self.assertTrue(i["url"].startswith("https://"), i)
             self.assertTrue("crs" in i or "squares" in i
-                            or i["sign"] in (1, -1), i)
+                            or "epsg" in i or i["sign"] in (1, -1), i)
             for owner in ("Hydrographic Office", "British Geological",
                           *maker.SKIP_BY):
                 self.assertNotIn(owner, i.get("by", ""))

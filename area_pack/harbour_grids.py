@@ -1,8 +1,8 @@
 """Finer surveys from outside the US, for harbour_depths.py.
 
 Plain English: harbour_grids.json lists files of depths that countries give
-away: the Dutch waterways, New Zealand's coast from the air, and the fine
-grids in EMODnet's European library. This reads the part of each file a
+away: the Dutch waterways, the coasts of New Zealand and two states of
+Australia, and the fine grids in EMODnet's European library. This reads the part of each file a
 pack needs, as metres below the lowest tide.
 
 What each file says it is measured from is in the list ("drop"):
@@ -38,9 +38,14 @@ import depth_sources  # noqa: E402
 LIST = os.path.join(HERE, "harbour_grids.json")
 FILLED_STEP = 32    # at most this small a copy says where a file has data
 PACKAGES = 4        # French packages fetched at a time
-# Sources measured from boats only, never the ground from the air.
-BY_BOAT = {"rws"}
+# Sources whose water is water even where the land's outline has land: the
+# Dutch one is measured from boats only, and on the coast of New South Wales no
+# dry ground is lower than the lowest tide (the outline has all of Sydney
+# Harbour as land).
+WATER_ANYWHERE = {"rws", "nsw"}
 COLUMNS = 13        # in a line of an EMODnet grid
+FLAT_RUN = 6        # squares alike in a line that chance doesn't make
+FLAT_NEAR = 3       # squares dropped round a filled-in area ("flat" files)
 DENSE = 1 / 50      # survey values to a square metre, to call it measured
 
 SOURCES = {
@@ -99,6 +104,42 @@ SOURCES = {
         datum="NZVD2016 (near mean sea level), less the low-tide drop here",
         description=("The sea floor to about 25 m deep, measured by laser "
                      "from the air, in squares of 1 m."),
+    ),
+    "nsw": depth_sources.DepthSource(
+        key="nsw",
+        name="NSW Marine LiDAR Topo-Bathy 2018",
+        credit=("Harbour depths: © State Government of NSW and NSW "
+                "Department of Climate Change, Energy, the Environment and "
+                "Water 2019, NSW Marine LiDAR Topo-Bathy 2018, resampled to "
+                "squares of about 10 m keeping the shallowest value."),
+        licence="CC BY 4.0",
+        url="https://datasets.seed.nsw.gov.au/dataset/"
+            "marine-lidar-topo-bathy-2018",
+        resolution_m=10,
+        year=2018,
+        datum="AHD (near mean sea level), less the low-tide drop here",
+        description=("The coast of New South Wales and its "
+                     "harbours, by laser from the air in 2018, in squares of 5 "
+                     "m. Inside murky harbours it can't all have been seen, "
+                     "and the file doesn't say where, so all of it counts "
+                     "as estimated."),
+    ),
+    "vcdem": depth_sources.DepthSource(
+        key="vcdem",
+        name="Victorian Coastal Digital Elevation Model 2021",
+        credit=("Harbour depths: State of Victoria (Department of Energy, "
+                "Environment and Climate Action), Victorian Coastal Digital "
+                "Elevation Model 2021, resampled keeping the shallowest "
+                "value."),
+        licence="CC BY 4.0",
+        url="https://discover.data.vic.gov.au/dataset/victorian-coastal-"
+            "digital-elevation-model-2021-vcdem-10m",
+        resolution_m=10,
+        year=2021,
+        datum="AHD (near mean sea level), less the low-tide drop here",
+        description=("Over 150 surveys of Victoria's coast joined into one "
+                     "grid of 10 m, with the gaps between them filled in, so "
+                     "all of it counts as estimated."),
     ),
 }
 
@@ -271,7 +312,52 @@ class TifGrid:
                           .astype("float32"))
         a = np.ma.filled(a, np.nan)
         a[np.abs(a) > 12000] = np.nan
-        return a * self.item["sign"], np.ones(a.shape)
+        sure = self.item.get("measured") is not False
+        return a * self.item["sign"], np.full(a.shape, float(sure))
+
+
+def flat(a):
+    """Where [a] was filled in with one value, and the squares close by,
+    which only slope between that value and the bank: a square exactly like
+    its four neighbours, or in a line of FLAT_RUN alike. (Two or three alike
+    side by side happen by chance on a level bed.)"""
+    down, across = a[1:] == a[:-1], a[:, 1:] == a[:, :-1]
+    out = np.zeros(a.shape, bool)
+    out[1:-1, 1:-1] = down[1:, 1:-1] & down[:-1, 1:-1] \
+        & across[1:-1, 1:] & across[1:-1, :-1]
+    for same, line in ((down, out), (across.T, out.T)):
+        steps = FLAT_RUN - 1
+        if len(same) < steps:
+            continue
+        run = np.all([same[n:len(same) - steps + 1 + n]
+                      for n in range(steps)], axis=0)
+        for n in range(FLAT_RUN):
+            line[n:n + len(run)] |= run
+    for _ in range(FLAT_NEAR):
+        grown = out.copy()
+        grown[1:] |= out[:-1]
+        grown[:-1] |= out[1:]
+        grown[:, 1:] |= out[:, :-1]
+        grown[:, :-1] |= out[:, 1:]
+        out = grown
+    return out
+
+
+class FlatTifGrid(TifGrid):
+    """A GeoTIFF whose gaps were filled in with one value each ("flat"),
+    which are left out: some are far deeper than the real water."""
+
+    def pixels(self, win):
+        from rasterio.windows import Window
+        more = FLAT_NEAR + FLAT_RUN
+        x0, y0 = max(0, win.col_off - more), max(0, win.row_off - more)
+        x1 = min(self.src.width, win.col_off + win.width + more)
+        y1 = min(self.src.height, win.row_off + win.height + more)
+        a, sure = super().pixels(Window(x0, y0, x1 - x0, y1 - y0))
+        a[flat(a)] = np.nan
+        cut = np.s_[win.row_off - y0:win.row_off - y0 + win.height,
+                    win.col_off - x0:win.col_off - x0 + win.width]
+        return a[cut], sure[cut]
 
 
 class EmoGrid:
@@ -285,6 +371,8 @@ class EmoGrid:
 
     [bounds], when given, keeps only the squares inside it; [most], when
     given, stops after about that many lines."""
+
+    crs = "EPSG:4326"
 
     def __init__(self, item, bounds=None, most=None):
         import pyarrow.csv
@@ -355,6 +443,9 @@ class EmoGrid:
     def onto(self, to, shape, crs, box):
         if self.depth is None:
             return None
+        from rasterio.warp import transform_bounds
+        if self.crs != crs:
+            box = transform_bounds(crs, self.crs, *box)
         high, wide = self.depth.shape
         c0, r0 = ~self.transform * (box[0], box[3])
         c1, r1 = ~self.transform * (box[2], box[1])
@@ -367,7 +458,49 @@ class EmoGrid:
             return None
         return lay(a, self.sure[r0:r1, c0:c1],
                    self.transform * self.transform.translation(c0, r0),
-                   "EPSG:4326", to, shape, crs)
+                   self.crs, to, shape, crs)
+
+
+class XyzGrid(EmoGrid):
+    """A text file of heights inside a zip file, a line to each square:
+    east, north, height, in metres of the map grid "epsg"; "step" metres to a
+    square."""
+
+    def __init__(self, item, bounds=None):
+        import pyarrow.csv
+        from rasterio.transform import Affine
+        from rasterio.warp import transform_bounds
+        self.item, self.crs, self.depth = item, item["epsg"], None
+        step = item["step"]
+        url = item["url"]
+        z = zipfile.ZipFile(
+            io.BufferedReader(WebFile(url), 4 << 20)
+            if url.startswith("http") else url)
+        names = ["x", "y", "z"]
+        with z.open(item["member"]) as f:
+            table = pyarrow.csv.read_csv(
+                f, pyarrow.csv.ReadOptions(column_names=names),
+                convert_options=pyarrow.csv.ConvertOptions(
+                    column_types={n: "float64" for n in names}))
+        x, y, h = (table[n].to_numpy() for n in names)
+        keep = np.isfinite(h) & (np.abs(h) <= 12000)
+        if bounds is not None:
+            w, s, e, n = transform_bounds("EPSG:4326", self.crs, *bounds)
+            keep &= (x > w - step) & (x < e + step) \
+                & (y > s - step) & (y < n + step)
+        if not keep.any():
+            return
+        x, y, h = x[keep], y[keep], h[keep]
+        west, north = x.min(), y.max()
+        col = np.round((x - west) / step).astype("int64")
+        row = np.round((north - y) / step).astype("int64")
+        self.depth = np.full((row.max() + 1, col.max() + 1), np.nan,
+                             "float32")
+        self.depth[row, col] = -h
+        self.sure = np.isfinite(self.depth) \
+            & (item.get("measured") is not False)
+        self.transform = Affine(step, 0, west - step / 2,
+                                0, -step, north + step / 2)
 
 
 class NoGrid:
@@ -404,7 +537,11 @@ def open_grid(item, bounds=None):
             print(f"::warning::harbours: {item['id']} is missing")
             return NoGrid()
         return PackageGrid(item, path) if os.path.getsize(path) else NoGrid()
-    return EmoGrid(item, bounds) if "member" in item else TifGrid(item)
+    if "epsg" in item:
+        return XyzGrid(item, bounds)
+    if "member" in item:
+        return EmoGrid(item, bounds)
+    return FlatTifGrid(item) if item.get("flat") else TifGrid(item)
 
 
 class GridReader:

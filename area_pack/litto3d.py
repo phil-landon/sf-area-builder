@@ -27,7 +27,7 @@ SIDE_M = 5000       # of a package
 CELL = 5            # metres of a square of the small file
 NEAR_M = 3
 EMPTY = -32768      # no depth
-VERSION = 1         # of the small files; a new number makes them again
+VERSION = 2         # of the small files; a new number makes them again
 TAIL = 400_000      # bytes at the end of a package that hold its contents list
 
 
@@ -93,8 +93,8 @@ def wanted(name):
     """The 1 m grids, their distance masks, and the notes that say when the
     survey was flown."""
     name = name.rsplit("/", 1)[-1]
-    return bool(re.search(r"_MNT_.*\.asc$|_DST_.*\.tif$|_MTD_.*\.txt$",
-                          name))
+    return bool(re.search(r"_MNT(_?1M)?_(?!5M).*\.asc$|_DST_.*\.tif$"
+                          r"|_MTD_.*\.txt$", name))
 
 
 def _whole(metres):
@@ -152,6 +152,9 @@ def small_copy(files, crs):
                               _whole(src.bounds.bottom)))
         else:
             years.append(survey_year(data))
+    if not heights:
+        raise ValueError("a package has no heights: are they named in a new "
+                         "way?")
     heights = [h for h in heights if h[3] == 1 and np.nanmin(
         np.where(np.isnan(h[0]), np.inf, h[0])) < 0]
     if not heights:

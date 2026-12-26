@@ -53,6 +53,13 @@ SKIP_BY = ("OceanWise",)
 # Worked out from satellite pictures, not measured by a survey.
 ESTIMATED = re.compile(r"^IB_")
 ESTIMATED_BY = ("EOMAP",)
+# Both Australian states' files, in the national library of ocean data. Their
+# height datum is within about 0.1 m of mean sea level, and their squares hold
+# an average and not the least depth: the rest is for that.
+IMOS = "https://imos-data.s3.ap-southeast-2.amazonaws.com/"
+NSW = "NSW-OEH/LIDAR-LADS/2018/"
+VICTORIA = "Deakin_University/bathymetry/Victorian-coast_Bathy_10m_cog.tif"
+AHD_EXTRA = 0.4
 RWS = "https://downloads.rijkswaterstaatdata.nl/bodemhoogte_1mtr/"
 # The low water to take off depths below NAP (about mean sea level), for
 # water behind dams and locks, where the sea's tide doesn't come. The winter
@@ -291,8 +298,46 @@ def new_zealand(lon, lat):
         return [r for r in pool.map(one, names) if r]
 
 
+def new_south_wales(lon, lat):
+    from rasterio.warp import transform_bounds
+    folders = re.findall(r"<Prefix>(%s\d{8}_[^<]+)/</Prefix>" % NSW,
+                         get(f"{IMOS}?list-type=2&delimiter=/&prefix={NSW}")
+                         .decode())
+
+    def one(folder):
+        name = folder.split("/")[-1]
+        url = f"{IMOS}{folder}/NSWOEH_{name}_LD.zip"
+        z = zipfile.ZipFile(io.BufferedReader(harbour_grids.WebFile(url),
+                                              1 << 20))
+        member = [n for n in z.namelist() if n.endswith(".xyz")]
+        zone = re.search(r"_G20Z(\d\d)AHD_", member[0]) if member else None
+        if len(member) != 1 or not zone:
+            return f"nsw/{name}: named in a new way"
+        crs = f"EPSG:78{zone[1]}"       # GDA2020, map grid zone
+        shape = next(n for n in z.namelist() if n.endswith("_SHP.shp"))
+        # The outline file's own box: west, south, east, north, at byte 36.
+        prj = z.read(shape[:-3] + "prj").decode()
+        from rasterio.crs import CRS
+        box = transform_bounds(CRS.from_wkt(prj), "EPSG:4326", *np.frombuffer(
+            z.read(shape)[36:68], "<f8"))
+        if not near(box, lon, lat):
+            return None
+        return {"source": "nsw", "id": name, "url": url, "member": member[0],
+                "epsg": crs, "step": 5, "measured": False, "drop": "tide", "extra": AHD_EXTRA,
+                "year": 2018, "bounds": [round(v, 4) for v in box]}
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        return [r for r in pool.map(one, folders) if r]
+
+
+def victoria(lon, lat):
+    return [{"source": "vcdem", "id": "Victorian-coast_Bathy_10m",
+             "url": IMOS + VICTORIA, "sign": -1, "metres": 10, "flat": True,
+             "measured": False, "drop": "tide", "extra": AHD_EXTRA,
+             "year": 2021, "bounds": [140.9, -39.25, 150.1, -37.4]}]
+
+
 MAKERS = {"emodnet_hr": emodnet, "rws": netherlands, "linz": new_zealand,
-          "shom": france}
+          "shom": france, "nsw": new_south_wales, "vcdem": victoria}
 
 
 def main():
