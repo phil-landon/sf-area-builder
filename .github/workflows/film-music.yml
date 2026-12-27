@@ -1,0 +1,57 @@
+# Puts the music for short films in the area packs' bucket, in music/, after
+# checking it (film_music/check.py).
+#
+# By hand only. The pieces are too big to keep on main: push them, in a folder
+# called music with its list.json, to a branch, and give that commit's full ID
+# here. The branch can go afterwards. On any other branch than main it only
+# checks.
+#
+# Uses the same secrets and variables as area-packs.yml.
+name: Film music
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The full ID of the commit that holds the folder music
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: film-music
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      R2_BUCKET: ${{ vars.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.commit }}
+          path: files
+          sparse-checkout: music
+      - name: Check the music
+        run: |
+          (aws s3 ls "s3://$R2_BUCKET/music/" || true) > live.txt
+          python3 film_music/check.py files/music live.txt
+      - name: Publish
+        if: github.ref == 'refs/heads/main'
+        run: |
+          # The pieces first and the list last, so the list never names one
+          # that isn't there. Old pieces stay: films may still use them.
+          aws s3 cp --recursive files/music "s3://$R2_BUCKET/music/" --only-show-errors --exclude '*' --include '*.m4a' \
+            --content-type audio/mp4 --cache-control "public, max-age=31536000, immutable"
+          aws s3 cp files/music/list.json "s3://$R2_BUCKET/music/list.json" --only-show-errors \
+            --content-type application/json --cache-control "public, max-age=300"
+          echo "Published $(ls files/music/*.m4a | wc -l) pieces." >> "$GITHUB_STEP_SUMMARY"
