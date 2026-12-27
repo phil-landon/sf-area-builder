@@ -53,6 +53,13 @@ surface so depths err shallow; check it each year as the sea falls).
 top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 `chart_pack/build_chart_pack.py` and `tide_pack/build_tides.py`.
 
+## Shipping lanes
+
+`area_pack/ship_lanes.py` collects the world's official shipping lanes
+(traffic separation schemes) from OpenStreetMap into one small file an app
+can carry. The Shipping lanes workflow runs it by hand, about once a year,
+and keeps the file with the run; nothing is published.
+
 ## Chart images
 
 `chart_images/build.py` makes ready-drawn nautical charts of US waters for use
