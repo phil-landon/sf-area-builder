@@ -7,11 +7,14 @@ world's into one small file an app can carry, so they show with no signal.
 The Shipping lanes workflow runs it.
 
 Steps:
-  1. `filter`: osmium keeps the ways and relations with one of KINDS from a
-     Geofabrik region (osm_extract.REGIONS) and writes a GeoJSON feature a
-     line;
-  2. `region`: those become short records, a region a file;
-  3. `merge`: the regions' files become one, each object once.
+  1. `filter`: osmium keeps the ways and relations with one of KINDS from an
+     OpenStreetMap file (the planet, or a region) and writes a GeoJSON
+     feature a line;
+  2. `region`: those become short records;
+  3. `us`: the US schemes from NOAA's charts (public domain), as the same
+     records, for the ones OpenStreetMap lacks (New York and Boston);
+  4. `merge`: the files become one, each object once. Records from `us` are
+     left out where OpenStreetMap already has a scheme.
 
 The file (gzip, JSON):
   {"format": 1, "built": "2026-12-27", "credit": "...",
@@ -25,6 +28,8 @@ each after the first pair the step from the pair before.
 Usage:
   python3 area_pack/ship_lanes.py filter IN.osm.pbf OUT.geojsonseq
   python3 area_pack/ship_lanes.py region IN.geojsonseq OUT.json
+  python3 area_pack/ship_lanes.py us-url
+  python3 area_pack/ship_lanes.py us IN.geojson OUT.json
   python3 area_pack/ship_lanes.py merge OUT.json.gz IN.json...
 """
 
@@ -37,7 +42,7 @@ import subprocess
 import sys
 
 FORMAT = 1
-CREDIT = "© OpenStreetMap contributors"
+CREDIT = "© OpenStreetMap contributors; NOAA (US)"
 # seamark:type to the kind in the file. Fairways and recommended tracks are
 # left out: most are small boats' ways into a harbour, not ships' lanes.
 KINDS = {
@@ -55,6 +60,18 @@ KINDS = {
     "recommended_traffic_lane": "recommended",
     "recommended_route_centreline": "recommendedline",
 }
+# NOAA's MarineTransportation chart service, layer by THEMELAYER.
+NOAA_URL = ("https://gis.charttools.noaa.gov/arcgis/rest/services/"
+            "NavigationChartData/MarineTransportation/FeatureServer/0/query"
+            "?where=1%3D1&outFields=THEMELAYER&outSR=4326&f=geojson")
+NOAA_KINDS = {
+    "Traffic Separation Schemes/Traffic Lanes": "lane",
+    "Traffic Separation Schemes": "zone",
+    "Precautionary Areas": "caution",
+}
+# A US shape whose middle is this near (degrees) one of OpenStreetMap's is
+# the same scheme.
+SAME = 0.08
 # Kinds that are always a line, whatever osmium makes of a closed one.
 LINES = {"line", "boundary", "deepline", "recommendedline"}
 # Corners nearer than this to a straight line are dropped (degrees, 20 m).
@@ -160,6 +177,57 @@ def records(features):
     return out
 
 
+def us_records(features):
+    out = {}
+    for i, f in enumerate(features):
+        kind = NOAA_KINDS.get((f.get("properties") or {}).get("THEMELAYER"))
+        if kind and f.get("geometry"):
+            found = [[kind, closed, -1, packed(simpler(points))]
+                     for closed, points in lines_of(f["geometry"])
+                     if len(points) >= 4]
+            if found:
+                out[f"us{i}"] = found
+    return out
+
+
+def unpacked(c):
+    x = y = 0
+    for i in range(0, len(c), 2):
+        x, y = x + c[i], y + c[i + 1]
+        yield x / 10000, y / 10000
+
+
+def middle(c):
+    """The middle of an outline by its area; a long thin one's too."""
+    p = list(unpacked(c))
+    area = cx = cy = 0.0
+    x0, y0 = p[0]
+    for (ax, ay), (bx, by) in zip(p, p[1:] + p[:1]):
+        k = (ax - x0) * (by - y0) - (bx - x0) * (ay - y0)
+        area += k
+        cx += k * (ax + bx - 2 * x0)
+        cy += k * (ay + by - 2 * y0)
+    if not area:
+        return x0, y0
+    return x0 + cx / (3 * area), y0 + cy / (3 * area)
+
+
+def near(point, c, closed, within):
+    """Whether [point] is inside the shape or within that of its edge."""
+    x, y = point
+    p = list(unpacked(c))
+    inside = False
+    for (ax, ay), (bx, by) in zip(p, p[1:] + (p[:1] if closed else [])):
+        dx, dy = bx - ax, by - ay
+        d = dx * dx + dy * dy
+        t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / d)) if d else 0
+        if (ax + t * dx - x) ** 2 + (ay + t * dy - y) ** 2 < within * within:
+            return True
+        if closed and (ay > y) != (by > y) and x < ax + (y - ay) * dx / dy:
+            inside = not inside
+    return inside
+
+
 def read(path):
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -175,6 +243,12 @@ def merge(regions, built):
             # Regions overlap at their edges; one may hold only part of it.
             if len(json.dumps(found)) > len(json.dumps(everything.get(key, ""))):
                 everything[key] = found
+    ours = [r for key, found in everything.items()
+            if not key.startswith("us") for r in found]
+    for key in [k for k in everything if k.startswith("us")]:
+        at = middle(everything[key][0][3])
+        if any(near(at, r[3], r[1], SAME) for r in ours):
+            del everything[key]
     return {"format": FORMAT, "built": built, "credit": CREDIT,
             "shapes": [r for key in sorted(everything)
                        for r in everything[key]]}
@@ -200,6 +274,18 @@ def main(args):
         with open(args[2], "w", encoding="utf-8") as f:
             json.dump(found, f, separators=(",", ":"))
         print(summary([r for v in found.values() for r in v]))
+    elif args == ["us-url"]:
+        print(NOAA_URL)
+    elif args[:1] == ["us"] and len(args) == 3:
+        with open(args[1], encoding="utf-8") as f:
+            data = json.load(f)
+        # The service answers a broken question with a page of its own.
+        found = us_records(data["features"])
+        if len(found) < 100 or data.get("exceededTransferLimit"):
+            sys.exit(f"Only {len(found)} US shapes: not the whole list")
+        with open(args[2], "w", encoding="utf-8") as f:
+            json.dump(found, f, separators=(",", ":"))
+        print(len(found), "US shapes")
     elif args[:1] == ["merge"] and len(args) > 2:
         regions = []
         for path in args[2:]:

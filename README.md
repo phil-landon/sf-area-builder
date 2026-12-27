@@ -56,8 +56,8 @@ top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 ## Shipping lanes
 
 `area_pack/ship_lanes.py` collects the world's official shipping lanes
-(traffic separation schemes) from OpenStreetMap into one small file an app
-can carry. The Shipping lanes workflow runs it by hand, about once a year,
+(traffic separation schemes) from OpenStreetMap, and NOAA's charts for the US
+coasts it lacks, into one small file an app can carry. The Shipping lanes workflow runs it by hand, about once a year,
 and keeps the file with the run; nothing is published.
 
 ## Chart images

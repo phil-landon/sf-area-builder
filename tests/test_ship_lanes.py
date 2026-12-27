@@ -65,3 +65,31 @@ def test_merge_keeps_each_object_once_and_the_fuller_one(tmp_path):
     assert got["format"] == 1
     assert got["shapes"] == whole["w1"] + whole["w2"]
     assert "OpenStreetMap" in got["credit"]
+
+
+def test_us_shapes_only_where_the_map_has_none():
+    def lane(west):
+        ring = [[west, 40], [west + .1, 40], [west + .1, 41], [west, 41],
+                [west, 40]]
+        return {"properties": {"THEMELAYER":
+                               "Traffic Separation Schemes/Traffic Lanes"},
+                "geometry": {"type": "Polygon", "coordinates": [ring]}}
+    us = ship_lanes.us_records([
+        lane(-73), lane(-125), {"properties": {"THEMELAYER": "Other"},
+                                "geometry": lane(-70)["geometry"]}])
+    assert len(us) == 2
+    osm = {"w1": [["lane", 0, -1, ship_lanes.packed(
+        [[-124.95, 39.5], [-124.95, 41.5]])]]}
+    got = ship_lanes.merge([osm, us], "2026-12-27")["shapes"]
+    assert [(r[0], r[1], r[3][0]) for r in got] == [
+        ("lane", 1, -730000), ("lane", 0, -1249500)]
+
+
+def test_middle_and_near():
+    c = ship_lanes.packed(SQUARE)
+    x, y = ship_lanes.middle(c)
+    assert abs(x - 1.05) < 1e-6 and abs(y - 50.05) < 1e-6
+    assert ship_lanes.near((1.05, 50.05), c, 1, 0.001)
+    assert not ship_lanes.near((1.05, 50.05), c, 0, 0.001)
+    assert ship_lanes.near((1.15, 50.05), c, 1, 0.06)
+    assert not ship_lanes.near((1.2, 50.05), c, 1, 0.06)

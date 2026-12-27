@@ -4,16 +4,14 @@
 # file is kept with the run, and printed in the log as base64 between two
 # marks, for places that can only read the log.
 #
-# It reads the whole planet (about 90 GB) from OpenStreetMap's own copy in
+# It takes about an hour, nearly all of it osmium reading the whole planet
+# (about 90 GB), from OpenStreetMap's own copy in
 # AWS Open Data (https://registry.opendata.aws/osm/, no account needed):
 # quicker than the nine Geofabrik regions, whose server refuses some of
 # GitHub's machines.
 name: Shipping lanes
 on:
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths: ["area_pack/ship_lanes.py", ".github/workflows/ship-lanes.yml"]
 permissions:
   contents: read
 jobs:
@@ -32,6 +30,14 @@ jobs:
           df -h
           sudo apt-get update -q >/dev/null
           sudo apt-get install -y -q osmium-tool >/dev/null
+      - name: Download the US schemes
+        run: |
+          set -euo pipefail
+          # The US coasts OpenStreetMap lacks, from NOAA's charts: first, as
+          # its server is sometimes down and the planet takes an hour.
+          python3 area_pack/ship_lanes.py us-url | xargs curl -fL --retry 6 --retry-delay 30 --retry-all-errors -sS \
+            -A "area-pack-builder/1" -o us.geojson
+          python3 area_pack/ship_lanes.py us us.geojson us.json
       - name: Download the planet and keep the lanes
         run: |
           set -euo pipefail
@@ -51,7 +57,7 @@ jobs:
           python3 area_pack/ship_lanes.py filter "$work/in.osm.pbf" lanes.geojsonseq; date
           rm "$work/in.osm.pbf"
           python3 area_pack/ship_lanes.py region lanes.geojsonseq world.json
-          python3 area_pack/ship_lanes.py merge shipping_lanes.json.gz world.json
+          python3 area_pack/ship_lanes.py merge shipping_lanes.json.gz world.json us.json
           echo "-----BEGIN LANES-----"; base64 -w 1000 shipping_lanes.json.gz; echo "-----END LANES-----"
       - uses: actions/upload-artifact@v5
         with:
