@@ -1,0 +1,108 @@
+# Makes the pictures of the world's coasts with their heights, for drawing a
+# trip in 3D (area_pack/coast_pictures.py), and puts them in the bucket's
+# coast/ folder. Run by hand: the sources are from 2021 and don't change, so
+# it is needed again only when the way they are made does (its VERSION).
+#
+# The whole world takes a few hours and about 15 GB. Pieces already in the
+# bucket are not made again, so a run that stopped half way can just be run
+# again. "squares" makes only those named (south_west, such as "50_-2 50_-1"),
+# to try it out. The list goes up last, so it never names what isn't there.
+name: Coast pictures
+on:
+  workflow_dispatch:
+    inputs:
+      squares:
+        description: Only these squares (empty for the whole world)
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: coast-pictures
+env:
+  R2_BUCKET: ${{ vars.R2_BUCKET }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+  AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+  AWS_DEFAULT_REGION: auto
+  AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+  AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  SQUARES: ${{ inputs.squares }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Share out the squares
+        id: plan
+        run: |
+          set -euo pipefail
+          pip install -q numpy
+          if [ -n "$SQUARES" ]; then
+            groups=$(python3 -c 'import json, os; print(json.dumps([os.environ["SQUARES"]]))')
+          else
+            groups=$(python3 area_pack/coast_pictures.py plan 120)
+          fi
+          echo "groups=$groups" >> "$GITHUB_OUTPUT"
+  make:
+    name: Group ${{ strategy.job-index }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    env:
+      GROUP: ${{ matrix.group }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -q numpy scipy rasterio pillow pyarrow shapely
+      - name: Make the pieces
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import sys; sys.path.insert(0, "area_pack"); import coast_pictures as c; print(c.VERSION)')
+          mkdir -p out
+          # Nothing there yet lists nothing and stops with 1.
+          (aws s3 ls --recursive "s3://$R2_BUCKET/coast/$version/" || true) \
+            | awk '{print $4}' | sed "s#^coast/$version/##" > done.txt
+          python3 -u area_pack/coast_pictures.py build out "$GROUP" --done < done.txt
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            aws s3 cp --recursive --only-show-errors --exclude made.json out "s3://$R2_BUCKET/coast/$version/" \
+              --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable"
+          fi
+          du -sh out
+      - uses: actions/upload-artifact@v5
+        with:
+          name: made-${{ strategy.job-index }}
+          path: out/made.json
+  publish:
+    needs: make
+    # A group that failed keeps what was published of it before.
+    if: always() && needs.make.result != 'cancelled' && needs.make.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: made-*
+          path: made
+      - name: Make the list and put it up
+        run: |
+          set -euo pipefail
+          pip install -q numpy
+          # No list yet is fine; no answer is not.
+          if aws s3 ls "s3://$R2_BUCKET/coast/" | grep -q ' list.json$'; then
+            aws s3 cp --only-show-errors "s3://$R2_BUCKET/coast/list.json" live.json
+          fi
+          python3 area_pack/coast_pictures.py list list.json live.json made/*/made.json
+          wc -c list.json
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            aws s3 cp --only-show-errors list.json "s3://$R2_BUCKET/coast/list.json" \
+              --content-type application/json --cache-control "public, max-age=3600"
+          fi
