@@ -92,6 +92,15 @@ have seen some of those photos before. The other subjects are not measured.
 It publishes `life/life.json` (the list) and the two files it names to the
 same bucket as the packs, below.
 
+## Coasts in 3D
+
+`area_pack/coast_pictures.py` makes small pictures of the world's coasts with
+their heights and the names of what a boat passes, for showing a trip from
+over the water. Its first lines say how the files are made up. The "Coast
+pictures" workflow runs it by hand: a few hours and about 15 GB for the whole
+world, into the bucket's `coast/` folder. It is needed again only when the
+way they are made changes.
+
 ## Where the packs go
 
 The "Area packs" workflow (`.github/workflows/area-packs.yml`) rebuilds a
