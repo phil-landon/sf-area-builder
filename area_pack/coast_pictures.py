@@ -3,15 +3,16 @@
 Plain English: an app can show a sailing trip from over the water, with the
 real land behind it. It fetches the pieces of coast near the trip:
 
-  near  a quarter of a degree each way, for the coast squares in grid.csv,
-        1,500 rows of picture (about 18 m each);
+  near  an eighth of a degree each way, for the coast squares in grid.csv as
+        far as 25 km inland, 1,392 rows of picture (10 m each, as sharp as
+        the satellite's own);
   far   a whole degree, for the coast squares and those beside them, 1,000
         rows (about 110 m each).
 
 Each piece is one file: two 32-bit numbers with the lengths of the picture and
 of the heights, the picture (WebP, north up, the open sea see-through, pale
 over the first of the water), then the heights, gzipped: 300 by 300
-little-endian 16-bit numbers in quarter metres from the north-west corner, the
+(150 by 150 in the near ones) little-endian 16-bit numbers in quarter metres from the north-west corner, the
 sea 0, each the difference from the one before it in its row. Last, in the far
 ones, the names of towns, headlands, islands and bays, as JSON: [[name,
 latitude, longitude, kind, rank], ...] (see "Names" below).
@@ -26,9 +27,9 @@ They are made from (all free to use and change, with their credit lines):
   * names from OpenStreetMap, by way of Overture Maps, ODbL:
     https://docs.overturemaps.org/attribution/
 
-In the bucket: coast/<VERSION>/near/<south>_<west>.coast, counted in quarter
-degrees, coast/<VERSION>/far/<south>_<west>.coast in whole degrees, and
-coast/list.json: which there are ("near": for each whole degree, 16 bits in
+In the bucket: coast/<VERSION>/near/<south>_<west>.coast, counted in eighths
+of a degree, coast/<VERSION>/far/<south>_<west>.coast in whole degrees, and
+coast/list.json: which there are ("near": for each whole degree, 64 bits in
 hex, the first the south-west one, then eastwards, then north) and "none", the
 squares of land with no picture (Antarctica).
 
@@ -44,6 +45,7 @@ Usage (the coast-pictures.yml workflow runs these):
 
 import concurrent.futures
 import csv
+import functools
 import gzip
 import io
 import json
@@ -60,8 +62,12 @@ import urllib.request
 import numpy as np
 
 VERSION = "v1"
-HEIGHTS = 300
-KINDS = {"near": (0.25, 1500, 72), "far": (1.0, 1000, 75)}  # degrees, rows, quality
+# Degrees, rows of picture, quality, how many each way are made together
+# (so that the light and the shallows run on from one to the next), and heights
+# each way.
+KINDS = {"near": (0.125, 1392, 70, 2, 150), "far": (1.0, 1000, 75, 1, 300)}
+ACROSS = 8  # near pieces in a degree
+INLAND = 25000  # metres from the sea that near pieces go
 HERE = os.path.dirname(os.path.abspath(__file__))
 PICTURE = ("https://esa-worldcover-s2.s3.eu-central-1.amazonaws.com/rgbnir/"
            "2021/{n3}/ESA_WorldCover_10m_2021_v200_{n}_S2RGBNIR.tif")
@@ -90,11 +96,17 @@ def wrap(lon):
 
 
 def coast_squares(path=os.path.join(HERE, "grid.csv")):
-    """The whole degrees with coast, as (south, west)."""
+    """The whole degrees with coast, as (south, west). Far from the equator a
+    square of the list is wider than a degree, and not on whole ones."""
+    out = set()
     with open(path, encoding="utf-8") as f:
-        return sorted({(math.floor(float(r["south"])),
-                        math.floor(float(r["west"])))
-                       for r in csv.DictReader(f)})
+        for r in csv.DictReader(f):
+            for w in range(math.floor(float(r["west"])),
+                           math.ceil(float(r["east"]))):
+                for s in range(math.floor(float(r["south"])),
+                               math.ceil(float(r["north"]))):
+                    out.add((s, wrap(w)))
+    return sorted(out)
 
 
 def squares(coast):
@@ -143,6 +155,7 @@ def there(url, tries=5):
     raise OSError("no answer from " + url)
 
 
+@functools.lru_cache(maxsize=None)
 def sources(la, lo):
     """(picture, cover, heights) for a whole degree, None for each it lacks."""
     n = tile(la, lo)
@@ -310,7 +323,7 @@ def read_names(la, lo, tries=5):
 
 # Drawing.
 
-def is_sea(cover, heights):
+def is_sea(cover, heights, metres):
     """The sea and what opens on to it, not a lake up a hill."""
     from scipy import ndimage as nd
     water = (cover == 80) | (cover == 0)
@@ -318,9 +331,22 @@ def is_sea(cover, heights):
     if not n:
         return water
     each = range(1, n + 1)
-    big = nd.sum(water, lab, each) > 400
+    big = nd.sum(water, lab, each) > 130000 / metres ** 2
     low = nd.median(heights, lab, each) < 3
     return np.r_[False, big & low][lab]
+
+
+def crisp(rgb, sea):
+    """The satellite's RGB with its edges brought out: fields, streets and
+    woods are softer in it than they are."""
+    from scipy import ndimage as nd
+    if sea.all():
+        return rgb
+    fine = np.stack([nd.gaussian_filter(b, 1.3) for b in rgb])
+    broad = np.stack([nd.gaussian_filter(b, 12) for b in rgb])
+    out = rgb + 1.1 * (rgb - fine) + 0.35 * (fine - broad)
+    # Where there is no picture it stays so.
+    return np.where(sea | (rgb.max(0) == 0), rgb, np.clip(out, 1, None))
 
 
 def draw(rgb, sea, heights, metres):
@@ -363,14 +389,14 @@ def draw(rgb, sea, heights, metres):
             ).astype("u1").transpose(1, 2, 0)
 
 
-def pack(picture, heights, sea, quality, names=()):
+def pack(picture, heights, sea, quality, many, names=()):
     """One piece as a file: how long the picture and the heights are, those
     two, and the names."""
     from PIL import Image
     from scipy import ndimage as nd
     low = np.where(sea, 0, np.maximum(heights, 0.5))
-    h = nd.zoom(nd.uniform_filter(low, low.shape[0] // HEIGHTS),
-                (HEIGHTS / low.shape[0], HEIGHTS / low.shape[1]), order=1)
+    h = nd.zoom(nd.uniform_filter(low, low.shape[0] // many),
+                (many / low.shape[0], many / low.shape[1]), order=1)
     q = np.clip(np.round(h * 4), 0, 32000).astype("<i2")
     steps = np.diff(q, axis=1, prepend=0).astype("<i2").tobytes()
     b = io.BytesIO()
@@ -382,42 +408,110 @@ def pack(picture, heights, sea, quality, names=()):
                                 separators=(",", ":")).encode())
 
 
-def piece(kind, south, west, urls):
-    """The file for one piece, None where it is all sea, or "none" where
-    there is land but no picture of it."""
+def pieces(kind, south, west, urls):
+    """{(south, west): the file} for the pieces made together from there on,
+    counted in pieces: None where it is all sea, "none" where there is land
+    but no picture of it."""
     from scipy import ndimage as nd
     picture, cover, dem = urls
+    step, rows, quality, many, high = KINDS[kind]
+    where = [(j, i) for j in range(many) for i in range(many)]
     if dem is None:
-        return None
-    step, rows, quality = KINDS[kind]
-    box = (west * step, south * step, (west + 1) * step, (south + 1) * step)
-    across = math.cos(math.radians((south + 0.5) * step))
+        return {(south + j, west + i): None for j, i in where}
+    box = (west * step, south * step, (west + many) * step,
+           (south + many) * step)
+    across = math.cos(math.radians((south + many / 2) * step))
     cols = max(100, int(round(rows * across / 50)) * 50)
-    heights = nd.zoom(read(dem, box, (rows // 2, cols // 2), "average")
+    tall, wide = rows * many, cols * many
+    heights = nd.zoom(read(dem, box, (tall // 2, wide // 2), "average")
                       .astype("f4"), (2, 2), order=1)
+    metres = step * 111195 / rows
     if cover is None:
         sea = heights <= 0
     else:
-        sea = is_sea(read(cover, box, (rows, cols), "nearest"), heights)
-    if sea.mean() > 0.9998:
-        return None
+        sea = is_sea(read(cover, box, (tall, wide), "nearest"), heights,
+                     metres)
+
+    def cut(a, j, i):
+        return a[..., (many - 1 - j) * rows:(many - j) * rows,
+                 i * cols:(i + 1) * cols]
+
+    out = {(south + j, west + i): None for j, i in where}
+    land = [(j, i) for j, i in where if cut(sea, j, i).mean() <= 0.9998]
+    if not land:
+        return out
     if picture is None:
-        return "none"
-    rgb = read(picture, box, (3, rows, cols), "average", (1, 2, 3)).astype("f4")
-    if ((rgb.max(0) == 0) & ~sea).sum() > 0.4 * (~sea).sum():
-        return "none"
-    metres = step * 111195 / rows
-    names = ()
-    if kind == "far":
-        off = (nd.distance_transform_edt(~sea) * metres if sea.any()
-               else np.full(sea.shape, np.inf))
-        with READING:
-            found = read_names(south, west)
-        names = pick_names(by_the_sea(found, off))
-    return pack(draw(rgb, sea, heights, metres), heights, sea, quality, names)
+        return {**out, **{(south + j, west + i): "none" for j, i in land}}
+    rgb = read(picture, box, (3, tall, wide), "average",
+               (1, 2, 3)).astype("f4")
+    drawn = draw(crisp(rgb, sea) if kind == "near" else rgb, sea, heights,
+                 metres)
+    for j, i in land:
+        wet, dark = cut(sea, j, i), cut(rgb, j, i).max(0) == 0
+        at = (south + j, west + i)
+        if (dark & ~wet).sum() > 0.4 * (~wet).sum():
+            out[at] = "none"
+            continue
+        names = ()
+        if kind == "far":
+            off = (nd.distance_transform_edt(~sea) * metres if sea.any()
+                   else np.full(sea.shape, np.inf))
+            with READING:
+                found = read_names(south, west)
+            names = pick_names(by_the_sea(found, off))
+        out[at] = pack(cut(drawn.transpose(2, 0, 1), j, i).transpose(1, 2, 0),
+                       cut(heights, j, i), wet, quality, high, names)
+    return out
+
+
+def near_the_sea(la, lo):
+    """The near pieces of a whole degree that are not far inland, as (rows
+    north, columns east), from the land cover of it and what is round it."""
+    from scipy import ndimage as nd
+    round_, cells = 0.3, 160  # degrees more each way, cells in a degree
+    squash = max(0.05, math.cos(math.radians(la + 0.5)))
+    n = int(round(cells * (1 + 2 * round_)))
+    sea = np.zeros((n, n), bool)
+    pad = int(round(cells * round_))
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            s, w = la + j, wrap(lo + i)
+            urls = sources(s, w) if -90 <= s < 90 else (None, None, None)
+            if urls[1] is None:
+                # No land cover is open sea.
+                part = np.ones((cells, cells), bool)
+            else:
+                c = read(urls[1], (w, s, w + 1, s + 1), (cells, cells),
+                         "nearest")
+                part = (c == 80) | (c == 0)
+            # Its place, the north at the top.
+            top, left = pad - j * cells, pad + i * cells
+            y0, y1 = max(0, top), min(n, top + cells)
+            x0, x1 = max(0, left), min(n, left + cells)
+            sea[y0:y1, x0:x1] = part[y0 - top:y1 - top, x0 - left:x1 - left]
+    # Not lakes and rivers.
+    lab, count = nd.label(sea)
+    if not count:
+        return set()
+    size = nd.sum(sea, lab, range(1, count + 1))
+    sea = np.r_[False, size > 40][lab]
+    if not sea.any():
+        return set()
+    off = nd.distance_transform_edt(
+        ~sea, sampling=(111195 / cells, 111195 * squash / cells))
+    one = cells // ACROSS
+    return {(j, i) for j in range(ACROSS) for i in range(ACROSS)
+            if off[pad + cells - (j + 1) * one:pad + cells - j * one,
+                   pad + i * one:pad + (i + 1) * one].min() < INLAND}
 
 
 # Making and listing them.
+
+def wanted_block(kind, wanted):
+    """Where the block that holds the pieces WANTED begins."""
+    many = KINDS[kind][3]
+    return {(s // many * many, w // many * many) for s, w in wanted}
+
 
 def build(out, names, near, done=()):
     """Makes the squares NAMES ("50_-2") into OUT, but those in DONE. Returns
@@ -429,40 +523,57 @@ def build(out, names, near, done=()):
     done, made = set(done), {"seen": list(names), "far": [], "near": {},
                               "none": []}
 
-    def one(job):
-        kind, s, w, urls = job
-        path = "%s/%d_%d.coast" % (kind, s, w)
-        if path in done:
-            return job, True
-        data = piece(kind, s, w, urls)
-        if isinstance(data, bytes):
-            os.makedirs(os.path.join(out, kind), exist_ok=True)
-            with open(os.path.join(out, path), "wb") as f:
-                f.write(data)
-            return job, True
-        return job, data
+    def path_of(kind, at):
+        return "%s/%d_%d.coast" % (kind, *at)
 
-    jobs = []
-    for name in names:
+    def one(job):
+        kind, wanted, urls = job
+        got = {at: True for at in wanted if path_of(kind, at) in done}
+        if len(got) < len(wanted):
+            for at, data in pieces(kind, *min(wanted_block(kind, wanted)),
+                                   urls).items():
+                if at not in wanted or at in got:
+                    continue
+                if isinstance(data, bytes):
+                    os.makedirs(os.path.join(out, kind), exist_ok=True)
+                    with open(os.path.join(out, path_of(kind, at)), "wb") as f:
+                        f.write(data)
+                    data = True
+                got[at] = data
+        return kind, got
+
+    def look(name):
         s, w = map(int, name.split("_"))
-        urls = sources(s, w)
-        jobs.append(("far", s, w, urls))
-        if (s, w) in near:
-            jobs += [("near", s * 4 + j, w * 4 + i, urls)
-                     for j in range(4) for i in range(4)]
-            made["near"][name] = 0
+        return (s, w), sources(s, w), (near_the_sea(s, w) if (s, w) in near
+                                       else None)
+
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 2) as pool:
-        for (kind, s, w, _), got in pool.map(one, jobs):
-            q = (s, w) if kind == "far" else (s // 4, w // 4)
-            name = "%d_%d" % q
-            if got == "none" and name not in made["none"]:
-                made["none"].append(name)
-            if got is not True:
+        jobs = []
+        for (s, w), urls, keep in pool.map(look, names):
+            jobs.append(("far", {(s, w)}, urls))
+            if keep is None:
                 continue
-            if kind == "far":
-                made["far"].append(name)
-            else:
-                made["near"][name] |= 1 << ((s % 4) * 4 + w % 4)
+            made["near"]["%d_%d" % (s, w)] = 0
+            for j in range(0, ACROSS, 2):
+                for i in range(0, ACROSS, 2):
+                    block = {(s * ACROSS + j + y, w * ACROSS + i + x)
+                             for y in (0, 1) for x in (0, 1)
+                             if (j + y, i + x) in keep}
+                    if block:
+                        jobs.append(("near", block, urls))
+        for kind, got in pool.map(one, jobs):
+            for (s, w), how in got.items():
+                q = (s, w) if kind == "far" else (s // ACROSS, w // ACROSS)
+                name = "%d_%d" % q
+                if how == "none" and name not in made["none"]:
+                    made["none"].append(name)
+                if how is not True:
+                    continue
+                if kind == "far":
+                    made["far"].append(name)
+                else:
+                    made["near"][name] |= 1 << (
+                        (s % ACROSS) * ACROSS + w % ACROSS)
     return made
 
 
@@ -485,7 +596,7 @@ def make_list(results, live=None):
     else:
         none |= missing
     return {"version": VERSION, "credits": CREDITS, "far": sorted(far),
-            "near": {k: "%04x" % v for k, v in sorted(near.items()) if v},
+            "near": {k: "%016x" % v for k, v in sorted(near.items()) if v},
             "none": sorted(none)}
 
 

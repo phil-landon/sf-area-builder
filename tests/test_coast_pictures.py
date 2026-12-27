@@ -54,15 +54,25 @@ class SquaresTest(unittest.TestCase):
 
 
 @unittest.skipUnless(CAN_DRAW, "needs scipy and Pillow")
+class SquaresTest(unittest.TestCase):
+    def test_wide_squares_are_whole(self):
+        # 1.5 degrees wide there: none is left out between two of them.
+        got = c.coast_squares()
+        for w in range(-6, 2):
+            self.assertIn((50, w), got)
+        self.assertEqual(len(got), len(set(got)))
+        self.assertTrue(all(-180 <= w < 180 for _, w in got))
+
+
 class PieceTest(unittest.TestCase):
     def setUp(self):
         # Land on the left, 100 m high, with a lake; the sea on the right.
-        self.cover = np.full((1500, 1000), 10, "u1")
-        self.cover[:, 500:] = 80
-        self.cover[200:300, 100:200] = 80
-        self.high = np.full((750, 500), 100, "f4")
-        self.high[:, 250:] = 0
-        self.rgb = np.full((3, 1500, 1000), 800, "f4")
+        self.cover = np.full((2784, 1800), 10, "u1")
+        self.cover[:, 900:] = 80
+        self.cover[400:500, 100:200] = 80
+        self.high = np.full((1392, 900), 100, "f4")
+        self.high[:, 450:] = 0
+        self.rgb = np.full((3, 2784, 1800), 800, "f4")
 
     def make(self, urls=("p", "c", "d"), kind="near", **swap):
         have = {"p": self.rgb, "c": self.cover, "d": self.high, **swap}
@@ -73,54 +83,81 @@ class PieceTest(unittest.TestCase):
             cols = np.arange(shape[-1]) * a.shape[-1] // shape[-1]
             return a[..., rows[:, None], cols]
         with mock.patch.object(c, "read", read):
-            return c.piece(kind, *((200, -8) if kind == "near" else (50, -2)),
-                           urls)
+            at = (400, -16) if kind == "near" else (50, -2)
+            return c.pieces(kind, *at, urls)
 
     def test_a_piece_reads_back(self):
-        b = self.make()
+        got = self.make()
+        # Four made together: the two on the right are all sea.
+        self.assertEqual(sorted(got), [(400, -16), (400, -15), (401, -16),
+                                       (401, -15)])
+        self.assertIsNone(got[(400, -15)])
+        self.assertIsNone(got[(401, -15)])
+        b = got[(401, -16)]
         n, high = struct.unpack_from("<II", b)
         picture = np.array(Image.open(io.BytesIO(b[8:8 + n])).convert("RGBA"))
-        self.assertEqual(picture.shape[0], 1500)
+        self.assertEqual(picture.shape[0], 1392)
         self.assertEqual(picture[700, 100, 3], 255)
-        self.assertLess(picture[700, -20, 3], 5)
+        self.assertEqual(picture[700, -20, 3], 255)
         # A lake up a hill is land.
-        self.assertEqual(picture[250, 150, 3], 255)
+        self.assertEqual(picture[450, 150, 3], 255)
         steps = np.frombuffer(gzip.decompress(b[8 + n:8 + n + high]), "<i2")
-        heights = np.cumsum(steps.reshape(300, 300), axis=1)
-        self.assertEqual(heights[150, 20], 400)
-        self.assertEqual(heights[150, 290], 0)
+        heights = np.cumsum(steps.reshape(150, 150), axis=1)
+        self.assertEqual(heights[75, 20], 400)
         self.assertEqual(b[8 + n + high:], b"[]")
 
     def test_a_far_piece_has_the_names_by_the_sea(self):
         found = [("Inland", 50.5, -1.9, "t", 3, 0),
                  ("Port", 50.5, -1.51, "t", 3, 0)]
         with mock.patch.object(c, "read_names", return_value=found):
-            b = self.make(kind="far")
+            b = self.make(kind="far")[(50, -2)]
         self.assertEqual(json.loads(b[8 + sum(struct.unpack_from("<II", b)):]),
                          [["Port", 50.5, -1.51, "t", 3]])
 
     def test_open_sea_has_none(self):
-        self.assertIsNone(self.make(c=np.full((1500, 1000), 80, "u1"),
-                                    d=np.zeros((750, 500), "f4")))
-        self.assertIsNone(self.make(urls=(None, None, None)))
+        sea = self.make(c=np.full((2784, 1800), 80, "u1"),
+                        d=np.zeros((1392, 900), "f4"))
+        self.assertEqual(set(sea.values()), {None})
+        self.assertEqual(set(self.make(urls=(None, None, None)).values()),
+                         {None})
 
     def test_land_without_a_picture_says_so(self):
-        self.assertEqual(self.make(urls=(None, "c", "d")), "none")
-        self.assertEqual(self.make(p=np.zeros((3, 1500, 1000), "f4")), "none")
+        for got in (self.make(urls=(None, "c", "d")),
+                    self.make(p=np.zeros((3, 2784, 1800), "f4"))):
+            self.assertEqual(got[(400, -16)], "none")
+            self.assertIsNone(got[(400, -15)])
 
     def test_build_and_what_it_says(self):
-        def piece(kind, s, w, urls):
+        def pieces(kind, s, w, urls):
             if kind == "far":
-                return b"far"
-            return b"near" if (s, w) in ((200, -8), (203, -5)) else None
+                return {(s, w): b"far"}
+            return {(s + j, w + i): b"near"
+                    if (s + j, w + i) in ((400, -16), (407, -9)) else None
+                    for j in (0, 1) for i in (0, 1)}
+        keep = {(j, i) for j in range(8) for i in range(8)}
         with tempfile.TemporaryDirectory() as out, \
                 mock.patch.object(c, "sources", return_value=("p", "c", "d")), \
-                mock.patch.object(c, "piece", piece):
+                mock.patch.object(c, "near_the_sea", return_value=keep), \
+                mock.patch.object(c, "pieces", pieces):
             made = c.build(out, ["50_-2", "51_-2"], {(50, -2)})
             self.assertEqual(sorted(os.listdir(os.path.join(out, "near"))),
-                             ["200_-8.coast", "203_-5.coast"])
+                             ["400_-16.coast", "407_-9.coast"])
         self.assertEqual(sorted(made["far"]), ["50_-2", "51_-2"])
-        self.assertEqual(made["near"], {"50_-2": 0b1000000000000001})
+        self.assertEqual(made["near"], {"50_-2": 1 | 1 << 63})
+
+    def test_far_inland_has_no_near_pieces(self):
+        # The square is land, with the sea to the east of it.
+        def sources(s, w):
+            return (None, None if w > 10 else "land", None)
+
+        def read(url, box, shape, how, bands=1):
+            return np.full(shape, 10, "u1")
+        with mock.patch.object(c, "sources", sources), \
+                mock.patch.object(c, "read", read):
+            keep = c.near_the_sea(0, 10)
+        # A piece is about 14 km across there.
+        self.assertEqual({i for _, i in keep}, {6, 7})
+        self.assertEqual(len(keep), 16)
 
 
 class NamesTest(unittest.TestCase):
@@ -167,7 +204,7 @@ class ListTest(unittest.TestCase):
 
     def test_a_square_not_made_is_not_called_sea(self):
         got = c.make_list([self.made])
-        self.assertEqual(got["near"], {"50_-2": "8001"})
+        self.assertEqual(got["near"], {"50_-2": "0000000000008001"})
         self.assertEqual(got["none"], ["51_-2"])
 
     def test_a_square_not_made_keeps_what_was_published(self):
@@ -175,7 +212,7 @@ class ListTest(unittest.TestCase):
                 "near": {"51_-2": "ffff"}, "none": []}
         got = c.make_list([self.made], live)
         self.assertEqual(got["far"], ["50_-2", "51_-2"])
-        self.assertEqual(got["near"]["51_-2"], "ffff")
+        self.assertEqual(got["near"]["51_-2"], "0" * 12 + "ffff")
         self.assertEqual(got["none"], [])
         # Not from pieces made another way.
         old = c.make_list([self.made], {**live, "version": "v0"})
