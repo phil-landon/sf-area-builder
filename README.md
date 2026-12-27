@@ -97,7 +97,7 @@ same bucket as the packs, below.
 `area_pack/coast_pictures.py` makes small pictures of the world's coasts with
 their heights and the names of what a boat passes, for showing a trip from
 over the water. Its first lines say how the files are made up. The "Coast
-pictures" workflow runs it by hand: a few hours and about 15 GB for the whole
+pictures" workflow runs it by hand: several hours and about 40 GB for the whole
 world, into the bucket's `coast/` folder. It is needed again only when the
 way they are made changes.
 

@@ -3,7 +3,7 @@
 # coast/ folder. Run by hand: the sources are from 2021 and don't change, so
 # it is needed again only when the way they are made does (its VERSION).
 #
-# The whole world takes a few hours and about 15 GB. Pieces already in the
+# The whole world takes several hours and about 40 GB. Pieces already in the
 # bucket are not made again, so a run that stopped half way can just be run
 # again. "squares" makes only those named (south_west, such as "50_-2 50_-1"),
 # to try it out. The list goes up last, so it never names what isn't there.
