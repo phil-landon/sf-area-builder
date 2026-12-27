@@ -100,7 +100,8 @@ jobs:
           if aws s3 ls "s3://$R2_BUCKET/coast/" | grep -q ' list.json$'; then
             aws s3 cp --only-show-errors "s3://$R2_BUCKET/coast/list.json" live.json
           fi
-          python3 area_pack/coast_pictures.py list list.json live.json made/*/made.json
+          # One group alone is unpacked without a folder of its own.
+          python3 area_pack/coast_pictures.py list list.json live.json $(find made -name made.json)
           wc -c list.json
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
             aws s3 cp --only-show-errors list.json "s3://$R2_BUCKET/coast/list.json" \

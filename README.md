@@ -75,6 +75,14 @@ so all are renewed every month, and `chart_images/publish.py` keeps the list,
 "missing", 40 squares a run, until none is left. It publishes from main only,
 and stops when the bucket would go past 9.5 GB, inside its free storage.
 
+## Music for short films
+
+The "Film music" workflow checks a folder of music (`film_music/check.py`) and
+puts it in the bucket's `music/`. The pieces are too big to keep here: push
+them to a branch, in a folder called `music` with their `list.json`, and give
+the workflow that commit's full ID. A piece that changes needs a new ID, as
+phones keep the one they have.
+
 ## Naming sea life in a photo
 
 `photo_model/build.py` makes the two files a phone needs to name a fish, an
