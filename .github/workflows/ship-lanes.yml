@@ -27,7 +27,7 @@ jobs:
       matrix:
         region: [africa, antarctica, asia, australia-oceania, central-america, europe, north-america, russia, south-america]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Download and keep the lanes
         env:
           REGION: ${{ matrix.region }}
@@ -54,7 +54,7 @@ jobs:
           mkdir out
           python3 area_pack/ship_lanes.py region lanes.geojsonseq "out/$REGION.json"
           echo "-----BEGIN $REGION-----"; gzip -9c "out/$REGION.json" | base64 -w 1000; echo "-----END $REGION-----"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: lanes-${{ matrix.region }}
           path: out/
@@ -62,8 +62,8 @@ jobs:
     needs: region
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
         with:
           pattern: lanes-*
           merge-multiple: true
@@ -71,7 +71,7 @@ jobs:
       - run: |
           python3 area_pack/ship_lanes.py merge shipping_lanes.json.gz in/*.json
           echo "-----BEGIN LANES-----"; base64 -w 1000 shipping_lanes.json.gz; echo "-----END LANES-----"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: shipping-lanes
           path: shipping_lanes.json.gz
