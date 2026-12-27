@@ -1,0 +1,54 @@
+# Temporary, reports only: counts the ship routeing areas (separation lanes,
+# zones and so on) in the OpenStreetMap extracts the packs are built from.
+# Nothing is built, kept or published.
+name: Count shipping lanes
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/lane-count.yml"]
+permissions:
+  contents: read
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        region: [africa, antarctica, asia, australia-oceania, central-america, europe, north-america, south-america]
+    steps:
+      - name: Count
+        env:
+          REGION: ${{ matrix.region }}
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q osmium-tool >/dev/null
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 6 --retry-delay 60 --retry-all-errors -sS -A "area-pack-builder/1" -o in.pbf "https://download.geofabrik.de/$REGION-latest.osm.pbf"
+          osmium tags-filter in.pbf w/seamark:type r/seamark:type -o sea.pbf --no-progress
+          rm in.pbf
+          osmium export sea.pbf -f geojsonseq -o sea.json --no-progress
+          python3 - <<'P'
+          import collections, json, os
+          kinds, boxes, way = collections.Counter(), collections.defaultdict(collections.Counter), collections.Counter()
+          for line in open("sea.json"):
+              f = json.loads(line.strip("\x1e\n "))
+              p, g = f["properties"], f["geometry"]
+              t = p.get("seamark:type", "")
+              if not any(w in t for w in ("separation", "traffic", "two-way", "deep_water", "precaution", "recommended", "fairway")):
+                  continue
+              c = g["coordinates"]
+              while isinstance(c[0], list):
+                  c = c[0]
+              kinds[t, g["type"]] += 1
+              boxes[t][f"{int(c[1] // 10 * 10)},{int(c[0] // 10 * 10)}"] += 1
+              way[t] += any("orientation" in k for k in p)
+          region = os.environ["REGION"]
+          for (t, s), n in sorted(kinds.items()):
+              print("KIND", region, t, s, n)
+          for t, n in way.items():
+              print("WITH-DIRECTION", region, t, n)
+          for t in ("separation_lane", "separation_zone"):
+              print("BOXES", region, t, dict(boxes[t]))
+          P
