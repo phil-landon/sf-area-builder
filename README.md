@@ -73,7 +73,8 @@ file format is at the top of that file.
 so all are renewed every month, and `chart_images/publish.py` keeps the list,
 `charts/charts.json`. To fill it the first time, run it by hand with
 "missing", 40 squares a run, until none is left. It publishes from main only,
-and stops when the bucket would go past 9.5 GB, inside its free storage.
+and stops when the charts would come to more than 4 GB (all of them are about
+1.5 GB).
 
 ## Music for short films
 

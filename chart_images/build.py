@@ -85,7 +85,8 @@ CLOSE_ZOOM, CLOSE_KM = 15, 1.5
 PLACE_KINDS = ("marina", "harbour", "anchorage")
 
 WORKERS = 3                 # polite: the service is slow and shared
-PASSES = 6                  # at most, for one picture
+PASSES = 10                 # at most, for one picture
+TIMEOUT = 180               # seconds: a busy service can take over 90
 DIFFERS = 48                # a pixel differs when a colour is this far off
 AGREE_PERCENT = 1.0         # its servers place a few labels differently
 THINNER = 0.75              # refuse a square with less drawn than this share
@@ -184,7 +185,7 @@ def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent":
                                                "area-pack-builder/1"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
             data = r.read()
         im = Image.open(io.BytesIO(data)).convert("RGBA")
     except (OSError, ValueError) as ex:
@@ -251,7 +252,7 @@ def fetch_all(jobs, get=fetch, wait=time.sleep):
         if not todo:
             break
         if number > 2:
-            wait(20)
+            wait(20 if number < 6 else 120)  # a busy spell passes
         with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
             for j, a in zip(todo, pool.map(lambda j: get(picture_url(*j)),
                                            todo)):
