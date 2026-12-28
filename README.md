@@ -109,6 +109,10 @@ pictures" workflow runs it by hand: several hours and about 40 GB for the whole
 world, into the bucket's `coast/` folder. It is needed again only when the
 way they are made changes.
 
+Tick "land" when starting it to make the land further in instead, for trips
+that go on by road, rail or air: only the less sharp pieces, about 2 GB. Which
+squares have land is in `area_pack/land_squares.txt`.
+
 ## Where the packs go
 
 The "Area packs" workflow (`.github/workflows/area-packs.yml`) rebuilds a

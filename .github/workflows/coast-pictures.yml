@@ -3,7 +3,10 @@
 # coast/ folder. Run by hand: the sources are from 2021 and don't change, so
 # it is needed again only when the way they are made does (its VERSION).
 #
-# The whole world takes several hours and about 40 GB. Pieces already in the
+# "land" makes the land further in than the coast instead: only the less sharp
+# pieces, about 2 GB, so that a trip that goes on over land has a picture too.
+#
+# The whole world's coasts take several hours and about 40 GB. Pieces already in the
 # bucket are not made again, so a run that stopped half way can just be run
 # again. "squares" makes only those named (south_west, such as "50_-2 50_-1"),
 # to try it out. The list goes up last, so it never names what isn't there.
@@ -14,6 +17,10 @@ on:
       squares:
         description: Only these squares (empty for the whole world)
         default: ""
+      land:
+        description: The land further in than the coast, not the coast
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -27,6 +34,7 @@ env:
   AWS_REQUEST_CHECKSUM_CALCULATION: when_required
   AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
   SQUARES: ${{ inputs.squares }}
+  LAND: ${{ inputs.land && 'land' || '' }}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -42,7 +50,7 @@ jobs:
           if [ -n "$SQUARES" ]; then
             groups=$(python3 -c 'import json, os; print(json.dumps([os.environ["SQUARES"]]))')
           else
-            groups=$(python3 area_pack/coast_pictures.py plan 120)
+            groups=$(python3 area_pack/coast_pictures.py plan 120 $LAND)
           fi
           echo "groups=$groups" >> "$GITHUB_OUTPUT"
   make:
