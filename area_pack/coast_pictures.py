@@ -6,8 +6,8 @@ real land behind it. It fetches the pieces of coast near the trip:
   near  an eighth of a degree each way, for the coast squares in grid.csv as
         far as 25 km inland, 1,392 rows of picture (10 m each, as sharp as
         the satellite's own);
-  far   a whole degree, for the coast squares and those beside them, 1,000
-        rows (about 110 m each).
+  far   a whole degree, for the coast squares, those beside them and the rest
+        of the land (land_squares.txt), 1,000 rows (about 110 m each).
 
 Each piece is one file: two 32-bit numbers with the lengths of the picture and
 of the heights, the picture (WebP, north up, the open sea see-through, pale
@@ -31,12 +31,13 @@ In the bucket: coast/<VERSION>/near/<south>_<west>.coast, counted in eighths
 of a degree, coast/<VERSION>/far/<south>_<west>.coast in whole degrees, and
 coast/list.json: which there are ("near": for each whole degree, 64 bits in
 hex, the first the south-west one, then eastwards, then north) and "none", the
-squares of land with no picture (Antarctica).
+squares of land with no picture (Antarctica, and any not made yet).
 
 A piece never changes: change VERSION when the way they are made does.
 
 Usage (the coast-pictures.yml workflow runs these):
-  python3 coast_pictures.py plan JOBS             the squares, in JOBS groups
+  python3 coast_pictures.py plan JOBS [land]      the squares, in JOBS groups:
+      the coast, or the land further in
   python3 coast_pictures.py build OUT "50_-2 ..."  makes those squares
   python3 coast_pictures.py list OUT LIVE RESULTS...
       makes list.json from what each job made, keeping from LIVE, the list
@@ -122,10 +123,32 @@ def squares(coast):
     return out
 
 
-def plan(jobs):
+def land_squares(path=os.path.join(HERE, "land_squares.txt")):
+    """Every whole degree with land, as {(south, west)}."""
+    out = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("#"):
+                continue
+            south, spans = line.split(":")
+            for span in spans.split():
+                w, e = map(int, span.split(".."))
+                out.update((int(south), lon) for lon in range(w, e + 1))
+    return out
+
+
+def inland_squares():
+    """The land that squares() leaves out, but not Antarctica, which has no
+    picture."""
+    return {q for q in land_squares() - set(squares(coast_squares()))
+            if q[0] >= -60}
+
+
+def plan(jobs, land=False):
     """The squares in JOBS groups of about the same work. Neighbours are
     kept apart, so that no group is all desert or all fjords."""
-    every = squares(coast_squares())
+    every = dict.fromkeys(inland_squares(), False) if land \
+        else squares(coast_squares())
     near = sorted(q for q, n in every.items() if n)
     far = sorted(q for q, n in every.items() if not n)
     return [" ".join("%d_%d" % q for q in near[i::jobs] + far[i::jobs])
@@ -258,13 +281,14 @@ def pick_names(found):
 
 def by_the_sea(found, off):
     """Those of FOUND that a boat could pass: near the sea, or a town further
-    in. OFF is a grid of metres to the sea over the whole degree."""
+    in. OFF is a grid of metres to the sea over the whole degree. Where there
+    is no sea in it at all, the towns."""
     rows, cols = off.shape
     for f in found:
         la, lo, kind, rank = f[1:5]
         away = off[int((1 - la % 1) * rows) % rows, int(lo % 1 * cols)]
         if away < (3000 if kind == TOWN else 1000) or rank == 1 \
-                or rank == 2 and away < 15000:
+                or rank == 2 and (away < 15000 or np.isinf(away)):
             yield f
 
 
@@ -587,12 +611,16 @@ def make_list(results, live=None):
         far.update(r["far"])
         near.update(r["near"])
         none.update(r["none"])
-    missing = {"%d_%d" % q for q in squares(coast_squares())} - seen
+    missing = {"%d_%d" % q for q in
+               land_squares() | set(squares(coast_squares()))} - seen
     if live and live.get("version") == VERSION:
         far |= missing & set(live["far"])
-        none |= missing & set(live["none"])
         near.update({k: int(v, 16) for k, v in live["near"].items()
                      if k in missing})
+        # What was published before the land further in was made says nothing
+        # of it.
+        sea = {"%d_%d" % q for q in squares(coast_squares())}
+        none |= missing & set(live["none"]) | missing - sea - far
     else:
         none |= missing
     return {"version": VERSION, "credits": CREDITS, "far": sorted(far),
@@ -603,7 +631,7 @@ def make_list(results, live=None):
 def main():
     cmd = sys.argv[1]
     if cmd == "plan":
-        print(json.dumps(plan(int(sys.argv[2]))))
+        print(json.dumps(plan(int(sys.argv[2]), "land" in sys.argv[3:])))
     elif cmd == "build":
         out, names = sys.argv[2], sys.argv[3].split()
         done = [line.strip() for line in sys.stdin] if "--done" in sys.argv else []

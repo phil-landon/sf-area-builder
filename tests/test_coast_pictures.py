@@ -34,6 +34,19 @@ class SquaresTest(unittest.TestCase):
         # Joined up at 180 degrees.
         self.assertFalse(q[(50, 179)])
 
+    def test_the_land_further_in(self):
+        land = c.inland_squares()
+        # Denver, Budapest and Nairobi, but no coast, no open sea and no
+        # Antarctica.
+        for q in ((39, -105), (47, 19), (-2, 36)):
+            self.assertIn(q, land)
+        self.assertFalse(land & set(c.squares(c.coast_squares())))
+        self.assertNotIn((30, -40), c.land_squares())
+        self.assertTrue(all(s >= -60 for s, _ in land))
+        groups = " ".join(c.plan(120, land=True)).split()
+        self.assertEqual(len(groups), len(land))
+        self.assertEqual(len(set(groups)), len(land))
+
     def test_every_square_is_in_one_group(self):
         groups = c.plan(120)
         self.assertEqual(len(groups), 120)
@@ -53,8 +66,7 @@ class SquaresTest(unittest.TestCase):
                 c.there("https://example.invalid/x")
 
 
-@unittest.skipUnless(CAN_DRAW, "needs scipy and Pillow")
-class SquaresTest(unittest.TestCase):
+class WideSquaresTest(unittest.TestCase):
     def test_wide_squares_are_whole(self):
         # 1.5 degrees wide there: none is left out between two of them.
         got = c.coast_squares()
@@ -64,6 +76,7 @@ class SquaresTest(unittest.TestCase):
         self.assertTrue(all(-180 <= w < 180 for _, w in got))
 
 
+@unittest.skipUnless(CAN_DRAW, "needs scipy and Pillow")
 class PieceTest(unittest.TestCase):
     def setUp(self):
         # Land on the left, 100 m high, with a lake; the sea on the right.
@@ -113,6 +126,16 @@ class PieceTest(unittest.TestCase):
             b = self.make(kind="far")[(50, -2)]
         self.assertEqual(json.loads(b[8 + sum(struct.unpack_from("<II", b)):]),
                          [["Port", 50.5, -1.51, "t", 3]])
+
+    def test_far_from_any_sea_the_towns_have_names(self):
+        found = [("City", 50.5, -1.9, "t", 1, 0),
+                 ("Town", 50.2, -1.9, "t", 2, 0),
+                 ("Hamlet", 50.5, -1.51, "t", 4, 0)]
+        with mock.patch.object(c, "read_names", return_value=found):
+            b = self.make(kind="far", c=np.full((2784, 1800), 10, "u1"))[
+                (50, -2)]
+        names = json.loads(b[8 + sum(struct.unpack_from("<II", b)):])
+        self.assertEqual([n[0] for n in names], ["City", "Town"])
 
     def test_open_sea_has_none(self):
         sea = self.make(c=np.full((2784, 1800), 80, "u1"),
@@ -201,11 +224,16 @@ class ListTest(unittest.TestCase):
             [(50, -2), (50, -1), (51, -2)]))
         p.start()
         self.addCleanup(p.stop)
+        # Land further in, beside them.
+        p = mock.patch.object(c, "land_squares",
+                              return_value={(50, -2), (48, 9)})
+        p.start()
+        self.addCleanup(p.stop)
 
     def test_a_square_not_made_is_not_called_sea(self):
         got = c.make_list([self.made])
         self.assertEqual(got["near"], {"50_-2": "0000000000008001"})
-        self.assertEqual(got["none"], ["51_-2"])
+        self.assertEqual(got["none"], ["48_9", "51_-2"])
 
     def test_a_square_not_made_keeps_what_was_published(self):
         live = {"version": c.VERSION, "far": ["51_-2", "50_-1"],
@@ -213,10 +241,14 @@ class ListTest(unittest.TestCase):
         got = c.make_list([self.made], live)
         self.assertEqual(got["far"], ["50_-2", "51_-2"])
         self.assertEqual(got["near"]["51_-2"], "0" * 12 + "ffff")
-        self.assertEqual(got["none"], [])
+        # Land that the list before didn't know of is not sea either.
+        self.assertEqual(got["none"], ["48_9"])
+        again = c.make_list([self.made], {**live, "far": ["51_-2", "48_9"]})
+        self.assertEqual(again["none"], [])
+        self.assertIn("48_9", again["far"])
         # Not from pieces made another way.
         old = c.make_list([self.made], {**live, "version": "v0"})
-        self.assertEqual(old["none"], ["51_-2"])
+        self.assertEqual(old["none"], ["48_9", "51_-2"])
 
 
 if __name__ == "__main__":
