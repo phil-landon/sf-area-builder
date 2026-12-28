@@ -6,8 +6,8 @@
   list     writes charts.json: the published list with this run's squares in
            place of their old entries
   stale    prints the published files no list names, two days old or more
-  room     fails when the bucket would hold more than MOST_BYTES, so that it
-           stays inside what the storage gives free
+  room     fails when the charts in the bucket would come to more than
+           MOST_BYTES, so that a fault can't fill it
 
 Usage:
   python3 chart_images/publish.py plan --live charts.json
@@ -39,7 +39,7 @@ _spec.loader.exec_module(_packs)
 SUFFIX = ".sfchartimg"
 DAYS = 28                   # every month has them all
 PER_RUN = 40                # a day or so of work for the chart service
-MOST_BYTES = 9_500_000_000  # the storage is free up to 10 GB
+MOST_BYTES = 4_000_000_000  # all the squares come to about 1.5 GB
 # NOAA's own waters. Arctic Alaska is left out: few boats, few surveys.
 BATCHES = ("popular", "coasts")
 
@@ -122,12 +122,13 @@ def main():
                           today):
             print(name)
     else:
-        held = sum(b for _, b in _packs.read_objects(a.objects).values())
+        held = sum(b for n, (_, b) in _packs.read_objects(a.objects).items()
+                   if n.startswith("charts/"))
         new = sum(os.path.getsize(p) for p in glob.glob(
             os.path.join(a.add, "**", "*" + SUFFIX), recursive=True))
-        print(f"{held / 1e9:.2f} GB in the bucket, {new / 1e6:.0f} MB more")
+        print(f"{held / 1e9:.2f} GB of charts in the bucket, {new / 1e6:.0f} MB more")
         if held + new > MOST_BYTES:
-            raise SystemExit("::error::no room in the bucket's free storage: "
+            raise SystemExit("::error::more charts than there should be: "
                              "not published")
 
 

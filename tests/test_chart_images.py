@@ -5,7 +5,9 @@ import datetime
 import importlib.util
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -75,7 +77,7 @@ class CompleteTest(unittest.TestCase):
 
     def test_never_the_same_twice_fails(self):
         with self.assertRaises(build.Unsettled):
-            fetched(*(picture(n) for n in (5, 12, 20, 30, 40, 55)))
+            fetched(*(picture(5 + 5 * n) for n in range(build.PASSES)))
 
     def test_no_answer_fails(self):
         with self.assertRaises(build.Unsettled):
@@ -206,6 +208,22 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(publish.stale(live, objects, now),
                          ["charts/us/a-1.sfchartimg"])
         self.assertEqual(publish.stale([], objects, now), [])
+
+    def test_room_counts_only_the_charts(self):
+        # On 2026-12-28 other pictures in the bucket stopped every chart.
+        with tempfile.TemporaryDirectory() as d:
+            def room(charts):
+                path = os.path.join(d, "objects.txt")
+                with open(path, "w") as f:
+                    f.write("2026-12-28 04:00:00 40000000000 coast/a.bin\n"
+                            f"2026-12-28 04:00:00 {charts} "
+                            "charts/us/a-1.sfchartimg\n")
+                argv = ["publish.py", "room", "--objects", path, "--add", d]
+                with mock.patch.object(sys, "argv", argv):
+                    publish.main()
+            room(1_000_000)
+            with self.assertRaises(SystemExit):
+                room(publish.MOST_BYTES + 1)
 
 
 if __name__ == "__main__":
