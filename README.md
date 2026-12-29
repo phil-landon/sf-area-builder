@@ -68,6 +68,13 @@ Maps, and OpenSeaMap's sea marks) and, in US water, NOAA's charts. About once a 
 collects the sea marks (about an hour), then on any computer the steps `lines`, `charts`, `water` (with `PACK_URL` set) and
 `merge`. The top of the script has each command. They take about ten minutes and need pyarrow, shapely and numpy.
 
+## Firing ranges
+
+`area_pack/firing_ranges.py` collects the waters that armed forces fire over into one small file an app can carry: their
+outlines and names, from OpenStreetMap, EMODnet's military areas (16 European countries) and NOAA's charts. About once a year:
+run the Firing ranges workflow by hand (about an hour), then on any computer the steps `us` and `merge`. The top of the script
+has each command. Places given only as a point are left out, and so are military areas that don't say they are for firing.
+
 ## Chart images
 
 `chart_images/build.py` makes ready-drawn nautical charts of US waters for use

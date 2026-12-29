@@ -9,9 +9,6 @@
 name: Firing ranges
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-yt30s9]
-    paths: [.github/workflows/firing-ranges.yml]
 permissions:
   contents: read
 jobs:
