@@ -194,7 +194,9 @@ class WorkflowTest(unittest.TestCase):
         with open(os.path.join(ROOT, ".github", "workflows",
                                "photo-model.yml")) as f:
             steps = yaml.safe_load(f)["jobs"]["build"]["steps"]
-        publish = [s for s in steps if "aws s3 cp" in s.get("run", "")]
+        # Any step that writes to the bucket: getting the list only reads.
+        publish = [s for s in steps if re.search(
+            r'aws s3 cp \S+ "s3://', s.get("run", ""))]
         self.assertEqual(len(publish), 1)
         self.assertEqual(publish[0]["if"], "github.ref == 'refs/heads/main'")
         copies = [x for x in publish[0]["run"].split("\n") if "s3 cp" in x]
