@@ -68,6 +68,12 @@ Maps, and OpenSeaMap's sea marks) and, in US water, NOAA's charts. About once a 
 collects the sea marks (about an hour), then on any computer the steps `lines`, `charts`, `water` (with `PACK_URL` set) and
 `merge`. The top of the script has each command. They take about ten minutes and need pyarrow, shapely and numpy.
 
+`area_pack/anchor_bans.py` collects where anchoring is banned, or has rules of its own, into one small file an app can carry:
+from Shom for France, NOAA's chart files for the United States, one byelaw for England, and OpenStreetMap's sea marks for
+everywhere else. It says where a ban is known, never that anchoring is allowed. The Anchoring bans workflow makes
+it again every month (about an hour) and puts it in the bucket, unless much of a list has gone missing; it also prints the
+file in its log. England's byelaws are typed in by hand: look for new ones about once a year.
+
 ## Chart images
 
 `chart_images/build.py` makes ready-drawn nautical charts of US waters for use
