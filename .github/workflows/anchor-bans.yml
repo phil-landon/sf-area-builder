@@ -1,20 +1,37 @@
 # Collects where anchoring is banned or has its own rules into one small file
-# (area_pack/anchor_bans.py): from Shom for France, from NOAA's chart files
-# for the United States, and from OpenStreetMap for everywhere else. Run by
-# hand, about once a year. Nothing is published: the file is kept with the
-# run, and printed in the log as base64 between two marks, for places that can
-# only read the log.
+# (area_pack/anchor_bans.py): from the French chart office, from the US chart
+# files, and from OpenStreetMap for everywhere else.
+#
+# Every month, and by hand ("Run workflow"). On main the file goes in the
+# bucket the area packs are in, as anchoring/anchor_bans-1.json.gz (1 is its
+# format: a new format gets a new name, so older apps keep working). If a
+# source can't be read, or a list has much less in it than the published one,
+# the run fails and the published file stays. When the loss is real, run it by
+# hand with "Publish even if much is missing" ticked.
+#
+# The file is also kept with the run and printed in the log as base64 between
+# two marks, for places that can only read the log. A run on a working branch
+# publishes nothing.
 #
 # About an hour, nearly all of it osmium reading the whole planet (about
 # 90 GB) from OpenStreetMap's own copy in AWS Open Data
 # (https://registry.opendata.aws/osm/, no account needed), as the Shipping
 # lanes workflow does.
+#
+# Repository settings: the same as area-packs.yml.
 name: Anchoring bans
 on:
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths: [.github/workflows/anchor-bans.yml, area_pack/anchor_bans.py]
+    inputs:
+      accept:
+        description: "Publish even if much is missing"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "40 4 9 * *"
+concurrency:
+  group: anchor-bans-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -99,3 +116,30 @@ jobs:
         with:
           name: anchor-bans
           path: anchor_bans.json.gz
+      - name: Publish it
+        if: github.ref == 'refs/heads/main'
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          ACCEPT: ${{ inputs.accept }}
+        run: |
+          set -euo pipefail
+          there="anchoring/anchor_bans-1.json.gz"
+          # Listing first: a file that is there but can't be read stops the
+          # run, and only a bucket without one publishes unchecked.
+          aws s3 ls "s3://$R2_BUCKET/anchoring/" --recursive > objects.txt || [ ! -s objects.txt ]
+          aws s3api head-bucket --bucket "$R2_BUCKET"
+          if grep -q " $there\$" objects.txt; then
+            aws s3 cp "s3://$R2_BUCKET/$there" live.json.gz --only-show-errors
+            if [ "$ACCEPT" != "true" ]; then
+              python3 area_pack/anchor_bans.py check anchor_bans.json.gz live.json.gz
+            fi
+          fi
+          aws s3 cp anchor_bans.json.gz "s3://$R2_BUCKET/$there" --only-show-errors \
+            --content-type application/octet-stream --cache-control "public, max-age=3600"
+          echo "### Anchoring bans published" >> "$GITHUB_STEP_SUMMARY"

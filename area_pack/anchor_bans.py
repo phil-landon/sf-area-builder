@@ -75,6 +75,8 @@ CREDIT = ("Shom, Licence Ouverte 2.0; NOAA (US); Marine Management "
 SIMPLER, TINY = 0.00003, 1e-8
 # The same for the water a list is for, about 1 km.
 COVERED = 0.01
+# A list with less than this share of what is published isn't published.
+KEEP = 0.8
 TAG = "seamark:restricted_area:restriction"
 BANS = {"no_anchoring", "no_anchorage"}
 RULES = {"restricted_anchoring", "restricted_anchorage"}
@@ -411,6 +413,18 @@ def save(path, found, least):
         json.dump(found, f, separators=(",", ":"))
 
 
+def shrunk(new, live):
+    """What the new file has much less of than the one published, in words: a
+    list that came back half empty must not take the place of a whole one."""
+    def counts(found):
+        c = collections.Counter(f"{a[1]} {a[0]}" for a in found["areas"])
+        c["stretches of water"] = len(found["covered"])
+        return c
+    now, before = counts(new), counts(live)
+    return [f"{what}: {now[what]}, was {n}" for what, n in sorted(before.items())
+            if now[what] < KEEP * n - 3]
+
+
 def main(args):
     if args[:1] == ["filter"] and len(args) == 3:
         filter_pbf(args[1], args[2])
@@ -428,6 +442,14 @@ def main(args):
         charts = read_charts(args[1])
         print(len(charts), "charts")
         save(args[2], united_states(charts), 100)
+    elif args[:1] == ["check"] and len(args) == 3:
+        found = []
+        for path in args[1:]:
+            with gzip.open(path) as f:
+                found.append(json.load(f))
+        if lost := shrunk(*found):
+            sys.exit("::error::Not published, too much is missing. "
+                     + "; ".join(lost))
     elif args[:1] == ["merge"] and len(args) > 2:
         lists = []
         for path in args[2:]:

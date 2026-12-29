@@ -95,6 +95,18 @@ class AnchorBansTest(unittest.TestCase):
         self.assertFalse(any(w.contains(Point(7, 42.7)) for w in water))
         self.assertFalse(any(w.contains(Point(8.1, 43.1)) for w in water))
 
+    def test_a_list_that_came_back_half_empty_is_noticed(self):
+        def found(ours, water=5):
+            return {"areas": [["ban", "fr"]] * ours + [["rule", "us"]] * 2,
+                    "covered": [[]] * water}
+        self.assertEqual(bans.shrunk(found(500), found(500)), [])
+        # A few go every month.
+        self.assertEqual(bans.shrunk(found(450), found(500)), [])
+        self.assertEqual(bans.shrunk(found(250), found(500)),
+                         ["fr ban: 250, was 500"])
+        self.assertEqual(bans.shrunk(found(500, 0), found(500)),
+                         ["stretches of water: 0, was 5"])
+
     def test_a_detailed_chart_wins_over_a_rough_one(self):
         # The harbour chart shows no ban where the coast's one still does.
         water = {"type": "Polygon", "coordinates": [square(0, 0)]}
