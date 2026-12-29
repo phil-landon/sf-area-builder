@@ -75,6 +75,8 @@ outlines and names, from OpenStreetMap, EMODnet's military areas (16 European co
 run the Firing ranges workflow by hand (about an hour), then on any computer the steps `us` and `merge`. The top of the script
 has each command. Places given only as a point are left out, and so are military areas that don't say they are for firing.
 
+## Anchoring bans
+
 `area_pack/anchor_bans.py` collects where anchoring is banned, or has rules of its own, into one small file an app can carry:
 from Shom for France, NOAA's chart files for the United States, one byelaw for England, and OpenStreetMap's sea marks for
 everywhere else. It says where a ban is known, never that anchoring is allowed. The Anchoring bans workflow makes
