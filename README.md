@@ -102,9 +102,20 @@ of [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2) (MIT licence),
 rounded to 4 bits. To add a kind, add a line to `kinds.csv` and run the
 "Photo model" workflow by hand; the recogniser doesn't change.
 
-On 382 photos of 28 European sea fish, choosing from all 304 kinds, the right
-name came first 77% of the time and in the first three 94%. The model may
-have seen some of those photos before. The other subjects are not measured.
+The list covers the world: 1,664 kinds, the most often photographed in each of
+48 seas and some that are dangerous. `seas` says where each one lives, from
+[GBIF](https://www.gbif.org) records under CC0 and CC BY, so an app can put
+what lives nearby first. `group` (with `groups.csv`, in four languages) is what
+to call it when a photo doesn't show which kind it is. `deadly` marks a warning
+about something that can kill a person. A blank warning means that none is
+known, never that a kind is harmless.
+
+Measured on 264 photos of 33 kinds on the list, from around the world: the
+right name came first 62% of the time with no place given, and 74% when kinds
+not recorded in that sea counted for a twentieth. In the first three: 82% and
+89%. An answer given 80% or more of the likelihood was right 96% of the time.
+Of 456 photos of kinds not on the list, 12% were given a wrong name that
+surely. The model may have seen some of those photos before.
 
 It publishes `life/life.json` (the list) and the two files it names to the
 same bucket as the packs, below.
