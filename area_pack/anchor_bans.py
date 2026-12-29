@@ -63,7 +63,7 @@ import urllib.parse
 import urllib.request
 
 from shapely import STRtree, make_valid
-from shapely.geometry import mapping, shape
+from shapely.geometry import Polygon, box, mapping, shape
 from shapely.ops import unary_union
 
 FORMAT = 1
@@ -82,6 +82,17 @@ SHOM = "https://services.data.shom.fr/INSPIRE/wfs"
 SHOM_AREAS = "REGLEMENTATION_NAVIGATION_BDD_WFS:resare_polygon"
 SHOM_SEA = "ESPACES_MARITIMES_BDD_WFS:au_territorial_sea"
 AGENT = {"User-Agent": "area-pack-builder/1"}
+# The lines the territorial sea is measured from, and how far landward of them
+# to take a bay, harbour or river mouth as French too (degrees, 25 to 40 km).
+SHOM_BASE = "DELMAR_BDD_WFS:au_baseline"
+INLAND = 0.35
+# Bays, rivers and lagoons behind a coast that has no such line: Morbihan and
+# the Vilaine, the Loire, La Rochelle, the Gironde, Arcachon and the lagoons of
+# the Gulf of Lion, as west, south, east, north.
+BEHIND = [(-3.2, 47.45, -2.2, 47.75), (-2.3, 47.1, -1.5, 47.4),
+          (-1.6, 45.6, -0.7, 46.4), (-1.3, 44.8, -0.5, 45.7),
+          (-1.3, 44.5, -0.9, 44.8), (2.9, 42.6, 3.2, 43.3),
+          (3.2, 43.2, 5.1, 43.75)]
 # Charts less detailed than this show too little near a coast.
 SCALE = 400000
 # Allonby Bay Highly Protected Marine Area Anchoring Byelaw 2025, schedule 1,
@@ -209,7 +220,7 @@ def shom(layer):
     return got["features"]
 
 
-def france(areas, sea):
+def france(areas, sea, base=()):
     out = []
     for f in areas:
         p = f["properties"]
@@ -219,8 +230,24 @@ def france(areas, sea):
                            dates_of(p.get("persta"), p.get("perend")),
                            p.get("inform"), p.get("ninfom"))
                     for g in polygons(shape(f["geometry"]))]
+    sea = [g for f in sea for g in polygons(shape(f["geometry"]))]
     return {"areas": out, "covered": covered(
-        [g for f in sea for g in polygons(shape(f["geometry"]))])}
+        sea + inland(sea, [shape(f["geometry"]) for f in base])
+        + [box(*b) for b in BEHIND if base])}
+
+
+def inland(sea, base):
+    """The water behind the territorial sea: bays, harbours and the straits
+    between islands, which it stops short of."""
+    whole = unary_union(sea)
+    lines = unary_union(base)
+    # Square ends stop at a border; what lies beyond the far side of the
+    # territorial sea is another country's.
+    strip = lines.buffer(INLAND, cap_style="flat").difference(
+        whole.buffer(COVERED / 2))
+    near = [p for p in polygons(strip) if p.distance(lines) < COVERED]
+    # An island with the sea all round it.
+    return near + [Polygon(r) for p in polygons(whole) for r in p.interiors]
 
 
 def covered(parts):
@@ -241,7 +268,8 @@ def chart(path):
                 env={**os.environ, "OGR_S57_OPTIONS":
                      "RETURN_PRIMITIVES=OFF,UPDATES=APPLY,LIST_AS_STRING=ON"},
                 capture_output=True, text=True)
-            if not os.path.exists(out):
+            # Newer versions leave an empty file behind.
+            if not os.path.exists(out) or not os.path.getsize(out):
                 # A chart with none of them has no such layer.
                 if "Couldn't fetch requested layer" in done.stderr:
                     return []
@@ -394,7 +422,8 @@ def main(args):
         print("WORDS", dict(words.most_common(40)))
         save(args[2], world(features), 100)
     elif args[:1] == ["france"] and len(args) == 2:
-        save(args[1], france(shom(SHOM_AREAS), shom(SHOM_SEA)), 400)
+        save(args[1], france(shom(SHOM_AREAS), shom(SHOM_SEA),
+                             shom(SHOM_BASE)), 400)
     elif args[:1] == ["us"] and len(args) == 3:
         charts = read_charts(args[1])
         print(len(charts), "charts")

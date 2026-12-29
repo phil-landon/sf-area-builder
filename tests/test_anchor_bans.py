@@ -10,6 +10,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "area_pack"))
 
+from shapely.geometry import Point, shape  # noqa: E402
+
 import anchor_bans as bans  # noqa: E402
 
 
@@ -79,6 +81,19 @@ class AnchorBansTest(unittest.TestCase):
                          ("Over 24 metres", "Plus de 24 mètres",
                           ["0601", "0930"]))
         self.assertEqual(len(got["covered"]), 1)
+
+    def test_a_bay_behind_the_territorial_sea_is_covered_too(self):
+        # The line runs along 43 north with the coast behind it, and another
+        # country's water starts past the sea's other side.
+        line = {"geometry": {"type": "LineString",
+                             "coordinates": [[6, 43], [8, 43]]}}
+        got = bans.france([], [feature(
+            [[6, 42.8], [8, 42.8], [8, 43], [6, 43], [6, 42.8]])], [line])
+        water = [shape({"type": "Polygon", "coordinates": c})
+                 for c in got["covered"]]
+        self.assertTrue(any(w.contains(Point(7, 43.2)) for w in water))
+        self.assertFalse(any(w.contains(Point(7, 42.7)) for w in water))
+        self.assertFalse(any(w.contains(Point(8.1, 43.1)) for w in water))
 
     def test_a_detailed_chart_wins_over_a_rough_one(self):
         # The harbour chart shows no ban where the coast's one still does.
