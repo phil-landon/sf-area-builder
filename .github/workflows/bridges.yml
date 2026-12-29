@@ -1,0 +1,57 @@
+# Collects the heights sailors have mapped for the world's bridges and the
+# cables over water (OpenSeaMap's seamark tags in OpenStreetMap) into one
+# small file, for area_pack/bridges.py. Run by hand, about once a year.
+# Nothing is published: the file is kept with the run, and printed in the log
+# as base64 between two marks, for places that can only read the log.
+#
+# About an hour, nearly all of it osmium reading the whole planet (about
+# 90 GB) from OpenStreetMap's own copy in AWS Open Data
+# (https://registry.opendata.aws/osm/, no account needed), as the Shipping
+# lanes workflow does.
+name: Bridge heights
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - ".github/workflows/bridges.yml"
+permissions:
+  contents: read
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      AWS_REGION: us-west-2
+      BUCKET: osm-planet-us-west-2
+    steps:
+      - uses: actions/checkout@v6
+      - name: Make room and install osmium
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift /opt/microsoft /opt/google || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q osmium-tool >/dev/null
+      - name: Download the planet and keep the heights
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP"
+          if [ -d /mnt ] && [ "$(df --output=avail /mnt | tail -1)" -gt "$(df --output=avail "$RUNNER_TEMP" | tail -1)" ]; then
+            work=/mnt/osm; sudo mkdir -p "$work"; sudo chown "$(id -u)" "$work"
+          fi
+          key=$(aws s3 ls --no-sign-request --recursive "s3://$BUCKET/planet/pbf/" \
+            | awk '{print $4}' | grep -E '/planet-[0-9]+\.osm\.pbf$' | sort | tail -1)
+          echo "PLANET $key"
+          size=$(aws s3api head-object --no-sign-request --bucket "$BUCKET" --key "$key" --query ContentLength --output text)
+          echo "$size bytes, and room for $(df -B1 --output=avail "$work" | tail -1)"
+          aws configure set default.s3.max_concurrent_requests 32
+          date; aws s3 cp --no-sign-request --only-show-errors "s3://$BUCKET/$key" "$work/in.osm.pbf"; date
+          [ "$(stat -c %s "$work/in.osm.pbf")" = "$size" ]
+          python3 area_pack/bridges.py filter "$work/in.osm.pbf" marks.geojsonseq; date
+          rm "$work/in.osm.pbf"
+          python3 area_pack/bridges.py marks marks.geojsonseq bridge_marks.json.gz
+          echo "-----BEGIN BRIDGES-----"; base64 -w 1000 bridge_marks.json.gz; echo "-----END BRIDGES-----"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: bridge-heights
+          path: bridge_marks.json.gz
