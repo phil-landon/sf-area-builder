@@ -1,0 +1,70 @@
+# Collects the world's firing ranges at sea into records for
+# area_pack/firing_ranges.py: OpenStreetMap's from the whole planet, and
+# Europe's from EMODnet. Run by hand, about once a year. Nothing is published:
+# the files are kept with the run, and printed in the log as base64 between two
+# marks, for places that can only read the log. The script's last steps, `us`
+# and `merge`, take a minute on any computer.
+#
+# The planet (about 90 GB) takes about an hour, as for the Bridges workflow.
+name: Firing ranges
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-yt30s9]
+    paths: [.github/workflows/firing-ranges.yml]
+permissions:
+  contents: read
+jobs:
+  europe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Europe's military areas
+        run: |
+          set -euo pipefail
+          python3 area_pack/firing_ranges.py europe europe.jsonl
+          gzip -9 europe.jsonl
+          echo "-----BEGIN EUROPE-----"; base64 -w 1000 europe.jsonl.gz; echo "-----END EUROPE-----"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: europe
+          path: europe.jsonl.gz
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      AWS_REGION: us-west-2
+      BUCKET: osm-planet-us-west-2
+    steps:
+      - uses: actions/checkout@v6
+      - name: Make room and install osmium
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift /opt/microsoft /opt/google || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q osmium-tool >/dev/null
+      - name: Download the planet and keep the ranges
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP"
+          if [ -d /mnt ] && [ "$(df --output=avail /mnt | tail -1)" -gt "$(df --output=avail "$RUNNER_TEMP" | tail -1)" ]; then
+            work=/mnt/osm; sudo mkdir -p "$work"; sudo chown "$(id -u)" "$work"
+          fi
+          key=$(aws s3 ls --no-sign-request --recursive "s3://$BUCKET/planet/pbf/" \
+            | awk '{print $4}' | grep -E '/planet-[0-9]+\.osm\.pbf$' | sort | tail -1)
+          echo "PLANET $key"
+          size=$(aws s3api head-object --no-sign-request --bucket "$BUCKET" --key "$key" --query ContentLength --output text)
+          echo "$size bytes, and room for $(df -B1 --output=avail "$work" | tail -1)"
+          aws configure set default.s3.max_concurrent_requests 32
+          date; aws s3 cp --no-sign-request --only-show-errors "s3://$BUCKET/$key" "$work/in.osm.pbf"; date
+          [ "$(stat -c %s "$work/in.osm.pbf")" = "$size" ]
+          python3 area_pack/firing_ranges.py filter "$work/in.osm.pbf" map.geojsonseq; date
+          rm "$work/in.osm.pbf"
+          python3 area_pack/firing_ranges.py map map.geojsonseq map.jsonl
+          gzip -9 map.jsonl
+          echo "-----BEGIN MAP-----"; base64 -w 1000 map.jsonl.gz; echo "-----END MAP-----"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: map
+          path: map.jsonl.gz
