@@ -64,9 +64,11 @@ FILTERS = ("wr/seamark:type=military_practice_area",
 # A range by what its source calls it.
 FIRING = re.compile(r"fir(?:e|ing)\b|gun|shoot|missile|target|bomb|ordnance|"
                     r"small.arms|weapon|artiller|rocket|explosi", re.I)
-# Exercises that shoot nothing, and old dumping grounds.
-NOT_FIRING = re.compile(r"no firing|munitions? dump|dump(?:ing|ed)|disused",
-                        re.I)
+# Exercises that shoot nothing, old dumping grounds and minefields, and old
+# mines and wrecks to keep off, which the map also calls danger areas.
+NOT_FIRING = re.compile(r"no firing|munitions? dump|dump(?:ing|ed)|disused|"
+                        r"unstable|unexploded|mines?\b|minefield|"
+                        r"exclusion zone|wreck", re.I)
 
 
 def filter_pbf(src, out):
@@ -105,6 +107,8 @@ def from_map(tags, geometry):
             return None
     elif tags.get("military") in ("danger_area", "range"):
         kind = tags["military"]
+        if NOT_FIRING.search(name or ""):
+            return None
     else:
         return None
     return record("map", name, kind, geometry)
@@ -226,6 +230,8 @@ def merge(out, land_file, paths):
                 for x in json.load(f)["features"]]
     land = [g for x in land for g in getattr(x, "geoms", [x])]
     tree = shapely.STRtree(land)
+    for x in land:
+        shapely.prepare(x)
     ranges = []
     for path in paths:
         with open(path, encoding="utf-8") as f:
@@ -233,8 +239,12 @@ def merge(out, land_file, paths):
                 r = json.loads(line)
                 shape = shapely.union_all([shapely.make_valid(
                     shapely.Polygon(x)) for x in r["rings"]])
-                near = [land[i].intersection(shapely.box(*shape.bounds))
-                        for i in tree.query(shape)]
+                over = tree.query(shape)
+                if any(land[i].contains(shape) for i in over):
+                    continue
+                near = [shapely.make_valid(
+                            shapely.clip_by_rect(land[i], *shape.bounds))
+                        for i in over]
                 sea = shape.difference(shapely.union_all(near).buffer(ASHORE))
                 if sea.area > 0:
                     ranges.append([r["name"], shape])

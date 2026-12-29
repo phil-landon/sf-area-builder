@@ -32,6 +32,11 @@ class WhatCounts(unittest.TestCase):
         self.assertIsNone(fr.from_map({"military": "danger_area",
                                        "disused": "yes"},
                                       box(0, 50, 1, 51)))
+        for name in ("Unstable Land - Old Mine", "Wreck Exclusion Zone",
+                     "Minefield"):
+            self.assertIsNone(fr.from_map({"military": "danger_area",
+                                           "name": name},
+                                          box(0, 50, 1, 51)))
         self.assertIsNone(fr.from_map({"military": "base"},
                                       box(0, 50, 1, 51)))
         # A place without an outline can't be crossed.
