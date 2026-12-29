@@ -24,7 +24,12 @@ where that isn't known. Nothing here says that a kind is harmless: a blank
 warning means only that none is known.
 
 Usage (from the repository root):
-  python3 photo_model/build.py --out DIR [--weights DIR]
+  python3 photo_model/build.py --out DIR [--weights DIR] [--keep life.json]
+
+--keep names the life.json that is published now: its recogniser stays and
+only the kinds are made again. Without it the recogniser is built too, and
+comes out a few bytes different each time, so it gets a new version. Phones
+fetch new kinds by themselves only while the recogniser's version is theirs.
 
 BioCLIP 2: (c) its authors, MIT licence,
 https://huggingface.co/imageomics/bioclip-2. This is a changed copy: half
@@ -240,11 +245,28 @@ def check(data, photo):
         raise SystemExit("::error::the squeezed model is not good enough")
 
 
+def kept_model(path):
+    """The recogniser in the published list at PATH, or None if there is no
+    such file. One made for other photo settings can't be kept."""
+    if not path or not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        live = json.load(f)
+    if (live["format"], live["size"], live["mean"], live["std"]) != (
+            FORMAT, SIZE, MEAN, STD):
+        raise SystemExit("::error::the published recogniser is of another "
+                         "kind: build a new one")
+    return {k: live["model"][k] for k in ("url", "version", "size", "sha256",
+                                          "unpacked")}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--weights", default="weights")
+    ap.add_argument("--keep", help="the published life.json")
     a = ap.parse_args()
+    recogniser = kept_model(a.keep)
     fetch_weights(a.weights)
     folder, work = os.path.join(a.out, "life"), os.path.join(a.out, "work")
     os.makedirs(folder, exist_ok=True)
@@ -252,13 +274,17 @@ def main():
     kinds, model = read_kinds(), load(a.weights)
     packed = pack_kinds(kinds, name_numbers(model, kinds),
                         read_kinds(GROUPS))
-    photo = photo_half(model)
-    data = squeeze(photo, work)
-    check(data, photo)
+    if recogniser is None:
+        photo = photo_half(model)
+        data = squeeze(photo, work)
+        check(data, photo)
+        recogniser = write_gz(folder, "model", ".onnx", data)
+    else:
+        print(f"keeping the published recogniser {recogniser['version']}")
     index = {
         "format": FORMAT, "size": SIZE, "mean": MEAN, "std": STD,
         "credit": CREDIT,
-        "model": write_gz(folder, "model", ".onnx", data),
+        "model": recogniser,
         "kinds": write_gz(folder, "kinds", ".json", json.dumps(
             packed, ensure_ascii=False, separators=(",", ":")).encode()),
     }
