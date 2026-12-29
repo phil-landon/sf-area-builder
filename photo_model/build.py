@@ -8,11 +8,20 @@ Two files and a list of them, all under life/ in the bucket:
                               Give it a photo, get 768 numbers. One file for
                               every place and every kind
   kinds-<version>.json.gz     each kind in kinds.csv: its names, subject,
-                              warning and its own 768 numbers. The nearest
-                              kinds to the photo's numbers are the answer
+                              warning, whether it can kill, its group, the
+                              seas it lives in and its own 768 numbers. The
+                              nearest kinds to the photo's numbers are the
+                              answer. Also the groups in groups.csv, for when
+                              a photo doesn't show which kind it is
 
 The kinds' numbers come from the text half of the model, which stays here:
 it is as big again, and a phone never needs it.
+
+The kinds outside Europe are those most often photographed in each sea, and
+some that are dangerous or well known. A kind lives in a sea when GBIF.org has
+an open photo of it there, or two open records of any sort. Its seas are blank
+where that isn't known. Nothing here says that a kind is harmless: a blank
+warning means only that none is known.
 
 Usage (from the repository root):
   python3 photo_model/build.py --out DIR [--weights DIR]
@@ -32,6 +41,8 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = os.path.join(HERE, "kinds.csv")
+GROUPS = os.path.join(HERE, "groups.csv")
+LANGUAGES = ["en", "fr", "de", "es"]
 FORMAT = 1
 SIZE = 224          # the photo is squashed to SIZE x SIZE
 NUMBERS = 768
@@ -42,13 +53,22 @@ WEIGHTS = "open_clip_model.safetensors"
 WEIGHTS_BYTES = 1710517724
 CONFIG = "open_clip_config.json"
 CREDIT = ("Photo recognition: BioCLIP 2 (MIT licence), changed: reduced to "
-          "its photo half and rounded to 4 bits. Its authors do not endorse "
-          "this product.")
+          "its photo half and rounded to 4 bits. Where kinds live and most "
+          "of their names: GBIF.org (CC0 and CC BY records), summarised. "
+          "Neither endorses this product.")
 
 SUBJECTS = ["fish", "anemone", "jelly", "shell", "star", "weed", "whale",
             "bird"]
 WARNINGS = ["", "spines", "venomous_spines", "stings", "stings_badly",
             "bites", "nips", "poisonous", "electric_shock"]
+SEAS = """adriatic alaska andaman arabia arctic argentina atlanticCanada baltic
+biscay blackSea brazil california caribbean channel eastAfrica eastAustralia
+eastBaltic eastMed gulfOfMexico hawaii iberia iceland india irishSea islands
+japan newZealand northOcean northSea norway pacificCentralAmerica
+pacificNorthWest peruChile redSea scotland southAfrica southAustralia
+southChina southEastAfrica southEastAsia southOcean southPacific
+tropicalAustralia usNorthEast usSouthEast warmOcean westAfrica
+westMed""".split()
 
 
 def read_kinds(path=KINDS):
@@ -61,8 +81,15 @@ def prompt(kind):
     return f"a photo of {kind['name']} with common name {kind['common']}."
 
 
-def pack_kinds(kinds, vectors):
-    """The kinds file's contents. Each vector (length 1) is rounded to
+def pack_groups(groups):
+    return [{"name": g["name"], "words": {x: g[x] for x in LANGUAGES},
+             "subject": g["subject"], "warning": g["warning"],
+             "deadly": g["deadly"] == "1"} for g in groups]
+
+
+def pack_kinds(kinds, vectors, groups=()):
+    """The kinds file's contents. Anything new is added beside what was there
+    and FORMAT stays: phones with an older app still read this file. Each vector (length 1) is rounded to
     whole numbers from -127 to 127, a byte each, and carries its scale."""
     out = []
     for kind, v in zip(kinds, vectors, strict=True):
@@ -70,9 +97,11 @@ def pack_kinds(kinds, vectors):
         whole = bytes(round(float(x) / top * 127) & 0xFF for x in v)
         out.append({"name": kind["name"], "common": kind["common"],
                     "subject": kind["subject"], "warning": kind["warning"],
+                    "deadly": kind["deadly"] == "1",
+                    "group": kind["group"], "areas": kind["seas"].split(),
                     "scale": round(top / 127, 9),
                     "numbers": base64.b64encode(whole).decode()})
-    return {"format": FORMAT, "kinds": out}
+    return {"format": FORMAT, "groups": pack_groups(groups), "kinds": out}
 
 
 def write_gz(folder, stem, ending, data):
@@ -221,7 +250,8 @@ def main():
     os.makedirs(folder, exist_ok=True)
     os.makedirs(work, exist_ok=True)
     kinds, model = read_kinds(), load(a.weights)
-    packed = pack_kinds(kinds, name_numbers(model, kinds))
+    packed = pack_kinds(kinds, name_numbers(model, kinds),
+                        read_kinds(GROUPS))
     photo = photo_half(model)
     data = squeeze(photo, work)
     check(data, photo)

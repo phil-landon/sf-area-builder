@@ -1,0 +1,145 @@
+# Collects where anchoring is banned or has its own rules into one small file
+# (area_pack/anchor_bans.py): from the French chart office, from the US chart
+# files, and from OpenStreetMap for everywhere else.
+#
+# Every month, and by hand ("Run workflow"). On main the file goes in the
+# bucket the area packs are in, as anchoring/anchor_bans-1.json.gz (1 is its
+# format: a new format gets a new name, so older apps keep working). If a
+# source can't be read, or a list has much less in it than the published one,
+# the run fails and the published file stays. When the loss is real, run it by
+# hand with "Publish even if much is missing" ticked.
+#
+# The file is also kept with the run and printed in the log as base64 between
+# two marks, for places that can only read the log. A run on a working branch
+# publishes nothing.
+#
+# About an hour, nearly all of it osmium reading the whole planet (about
+# 90 GB) from OpenStreetMap's own copy in AWS Open Data
+# (https://registry.opendata.aws/osm/, no account needed), as the Shipping
+# lanes workflow does.
+#
+# Repository settings: the same as area-packs.yml.
+name: Anchoring bans
+on:
+  workflow_dispatch:
+    inputs:
+      accept:
+        description: "Publish even if much is missing"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "40 4 9 * *"
+concurrency:
+  group: anchor-bans-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  official:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install what reads the charts
+        run: |
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q gdal-bin >/dev/null
+          pip install -q shapely
+      - name: France
+        run: python3 area_pack/anchor_bans.py france france.json
+      - name: The United States
+        run: |
+          set -euo pipefail
+          curl -fL --retry 6 --retry-delay 30 --retry-all-errors -sS -A "area-pack-builder/1" \
+            -o "$RUNNER_TEMP/charts.zip" https://www.charts.noaa.gov/ENCs/All_ENCs.zip
+          ls -l "$RUNNER_TEMP/charts.zip"
+          unzip -q "$RUNNER_TEMP/charts.zip" -d "$RUNNER_TEMP/charts"
+          rm "$RUNNER_TEMP/charts.zip"
+          python3 area_pack/anchor_bans.py us "$RUNNER_TEMP/charts" us.json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: official
+          path: |
+            france.json
+            us.json
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      AWS_REGION: us-west-2
+      BUCKET: osm-planet-us-west-2
+    steps:
+      - uses: actions/checkout@v6
+      - name: Make room and install osmium
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/share/swift /opt/microsoft /opt/google || true
+          sudo docker image prune -af >/dev/null 2>&1 || true
+          sudo apt-get update -q >/dev/null
+          sudo apt-get install -y -q osmium-tool python3-shapely >/dev/null
+      - name: Download the planet and keep the areas
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP"
+          if [ -d /mnt ] && [ "$(df --output=avail /mnt | tail -1)" -gt "$(df --output=avail "$RUNNER_TEMP" | tail -1)" ]; then
+            work=/mnt/osm; sudo mkdir -p "$work"; sudo chown "$(id -u)" "$work"
+          fi
+          key=$(aws s3 ls --no-sign-request --recursive "s3://$BUCKET/planet/pbf/" \
+            | awk '{print $4}' | grep -E '/planet-[0-9]+\.osm\.pbf$' | sort | tail -1)
+          echo "PLANET $key"
+          size=$(aws s3api head-object --no-sign-request --bucket "$BUCKET" --key "$key" --query ContentLength --output text)
+          aws configure set default.s3.max_concurrent_requests 32
+          date; aws s3 cp --no-sign-request --only-show-errors "s3://$BUCKET/$key" "$work/in.osm.pbf"; date
+          [ "$(stat -c %s "$work/in.osm.pbf")" = "$size" ]
+          /usr/bin/python3 area_pack/anchor_bans.py filter "$work/in.osm.pbf" bans.geojsonseq; date
+          rm "$work/in.osm.pbf"
+          /usr/bin/python3 area_pack/anchor_bans.py world bans.geojsonseq world.json
+      - uses: actions/upload-artifact@v5
+        with:
+          name: world
+          path: world.json
+  merge:
+    needs: [official, world]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          merge-multiple: true
+      - name: One file
+        run: |
+          set -euo pipefail
+          pip install -q shapely
+          python3 area_pack/anchor_bans.py merge anchor_bans.json.gz france.json us.json world.json
+          echo "-----BEGIN BANS-----"; base64 -w 1000 anchor_bans.json.gz; echo "-----END BANS-----"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: anchor-bans
+          path: anchor_bans.json.gz
+      - name: Publish it
+        if: github.ref == 'refs/heads/main'
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          ACCEPT: ${{ inputs.accept }}
+        run: |
+          set -euo pipefail
+          there="anchoring/anchor_bans-1.json.gz"
+          # Listing first: a file that is there but can't be read stops the
+          # run, and only a bucket without one publishes unchecked.
+          aws s3 ls "s3://$R2_BUCKET/anchoring/" --recursive > objects.txt || [ ! -s objects.txt ]
+          aws s3api head-bucket --bucket "$R2_BUCKET"
+          if grep -q " $there\$" objects.txt; then
+            aws s3 cp "s3://$R2_BUCKET/$there" live.json.gz --only-show-errors
+            if [ "$ACCEPT" != "true" ]; then
+              python3 area_pack/anchor_bans.py check anchor_bans.json.gz live.json.gz
+            fi
+          fi
+          aws s3 cp anchor_bans.json.gz "s3://$R2_BUCKET/$there" --only-show-errors \
+            --content-type application/octet-stream --cache-control "public, max-age=3600"
+          echo "### Anchoring bans published" >> "$GITHUB_STEP_SUMMARY"
