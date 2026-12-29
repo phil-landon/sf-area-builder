@@ -97,6 +97,22 @@ COAST = [(-3.4339, 54.7645), (-3.4357, 54.7607), (-3.4390, 54.7563),
          (-3.4718, 54.7362)]
 
 
+# "See French sailing directions" and the like, which say nothing of the area.
+ELSEWHERE = re.compile(
+    r"\s*\(?\s*(for [^.()]*,\s*)?"
+    r"(please )?(see|consult|refer to)( the)? french sailing directions?\s*\.?"
+    r"\s*\)?|\s*\(?\s*(pour [^.()]*,\s*)?(voir|consulter|se reporter aux|cf\.?)( les| aux)? "
+    r"instructions nautiques[^.()]*\.?\s*\)?", re.I)
+
+
+def words_of(note):
+    """What a list says of an area, without where else to look."""
+    text = " ".join(ELSEWHERE.sub(" ", " ".join(str(note or "").split()))
+                    .split())
+    text = re.sub(r"\s+([.,])", r"\1", text).strip(" ,;")
+    return text if len(text) > 2 else ""
+
+
 def polygons(geometry):
     """The parts of a geometry that have an area, mended if they cross
     themselves."""
@@ -134,7 +150,7 @@ def record(kind, source, polygon, dates=None, note="", local=""):
                        mapping(polygon)["coordinates"]]}
     if dates:
         out["dates"] = dates
-    note, local = (" ".join(str(t or "").split()) for t in (note, local))
+    note, local = words_of(note), words_of(local)
     if note:
         out["note"] = note
     if local and local != note:

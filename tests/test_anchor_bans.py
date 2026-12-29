@@ -46,6 +46,18 @@ class AnchorBansTest(unittest.TestCase):
         for bad in (("--0615", None), ("2026", "2027"), ("--1315", "--0101")):
             self.assertIsNone(bans.dates_of(*bad))
 
+    def test_words_without_where_else_to_look(self):
+        for note, left in (
+                ("See French sailing directions.", ""),
+                ("Buoyed", "Buoyed"),
+                ("Zone interdite (voir Instructions Nautiques).",
+                 "Zone interdite."),
+                ("In this area, anchoring is prohibited (see French sailing "
+                 "directions).", "In this area, anchoring is prohibited."),
+                ("No\n entry. For further details, see French sailing "
+                 "directions.", "No entry."), (None, "")):
+            self.assertEqual(bans.words_of(note), left)
+
     def test_volunteers_words(self):
         tag = bans.TAG
         got = bans.world([
