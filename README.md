@@ -60,6 +60,14 @@ top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
 coasts it lacks, into one small file an app can carry. The Shipping lanes workflow runs it by hand, about once a year,
 and keeps the file with the run; nothing is published.
 
+## Bridges
+
+`area_pack/bridges.py` collects the world's bridges and overhead cables over water boats use into one small file an app can
+carry: where they are and what they are called, never how high. They come from OpenStreetMap (its bridges by way of Overture
+Maps, and OpenSeaMap's sea marks) and, in US water, NOAA's charts. About once a year: run the Bridges workflow by hand, which
+collects the sea marks (about an hour), then on any computer the steps `lines`, `charts`, `water` (with `PACK_URL` set) and
+`merge`. The top of the script has each command. They take about ten minutes and need pyarrow, shapely and numpy.
+
 ## Chart images
 
 `chart_images/build.py` makes ready-drawn nautical charts of US waters for use
