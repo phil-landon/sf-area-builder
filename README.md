@@ -100,7 +100,8 @@ anemone, a seaweed or a sea bird in a photo with no signal: a recogniser
 `photo_model/kinds.csv` (under 1 KB each). The recogniser is the photo half
 of [BioCLIP 2](https://huggingface.co/imageomics/bioclip-2) (MIT licence),
 rounded to 4 bits. To add a kind, add a line to `kinds.csv` and run the
-"Photo model" workflow by hand; the recogniser doesn't change.
+"Photo model" workflow by hand; it keeps the published recogniser, so phones
+fetch the new list by themselves. Tick `new_model` only to change that too.
 
 The list covers the world: 1,664 kinds, the most often photographed in each of
 48 seas and some that are dangerous. `seas` says where each one lives, from

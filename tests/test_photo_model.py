@@ -151,7 +151,45 @@ class FilesTest(unittest.TestCase):
             self.assertEqual(gzip.open(path).read(), b"{}")
 
 
+class KeepTest(unittest.TestCase):
+    model = {"url": "life/model-a.onnx.gz", "version": "a", "size": 1,
+             "sha256": "b", "unpacked": 2}
+
+    def live(self, folder, **other):
+        path = os.path.join(folder, "live.json")
+        with open(path, "w") as f:
+            json.dump({"format": build.FORMAT, "size": build.SIZE,
+                       "mean": build.MEAN, "std": build.STD,
+                       "model": self.model} | other, f)
+        return path
+
+    def test_the_published_recogniser_is_kept_as_it_is(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(build.kept_model(self.live(d)), self.model)
+
+    def test_none_published_or_asked_for_builds_one(self):
+        self.assertIsNone(build.kept_model(None))
+        self.assertIsNone(build.kept_model("no/such/live.json"))
+
+    def test_one_for_other_photo_settings_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit):
+                build.kept_model(self.live(d, size=336))
+
+
 class WorkflowTest(unittest.TestCase):
+    def test_the_recogniser_only_changes_on_purpose(self):
+        with open(os.path.join(ROOT, ".github", "workflows",
+                               "photo-model.yml")) as f:
+            job = yaml.safe_load(f)
+        asked = job[True]["workflow_dispatch"]["inputs"]["new_model"]
+        self.assertIs(asked["default"], False)
+        steps = job["jobs"]["build"]["steps"]
+        get = next(s for s in steps if "live.json --only" in s.get("run", ""))
+        self.assertEqual(get["if"], "${{ !inputs.new_model }}")
+        self.assertTrue(any("--keep live.json" in s.get("run", "")
+                            for s in steps))
+
     def test_only_main_publishes_and_the_list_goes_last(self):
         with open(os.path.join(ROOT, ".github", "workflows",
                                "photo-model.yml")) as f:
