@@ -1,39 +1,35 @@
-"""Bridges and cables over the water, and how much room is under them.
+"""Bridges and overhead cables over the water boats use.
 
-Plain English: a route for a boat with a mast has to know how high the
-bridges on the way are. This script collects the whole world's into one small
-file an app can carry, so they show with no signal. Where the bridges are
-comes from OpenStreetMap (its bridges, already sorted out by Overture Maps).
-How high they are comes from NOAA's charts in US water (public domain), and
-elsewhere from the heights sailors have mapped as OpenSeaMap's sea marks.
-Most of the world's bridges have no height in either. They are in the file
-with none: a height is never guessed.
+Plain English: a boat with a mast has to know which bridges are on her way.
+This script collects the whole world's into one small file an app can carry,
+so it can name them with no signal. It says where they are and what they are
+called, and never how high: few heights are known, and a wrong one is worse
+than none.
+
+Where they are comes from OpenStreetMap (its bridges, already sorted out by
+Overture Maps, and the sea marks OpenSeaMap adds), and in US water from
+NOAA's charts too (public domain).
 
 Steps:
-  1. `filter` and `marks`: the heights in OpenStreetMap. The Bridge heights
+  1. `filter` and `marks`: the sea marks in OpenStreetMap. The Bridges
      workflow runs these two, as they read the whole planet;
   2. `lines`: every bridge in the world, from Overture Maps;
   3. `charts`: NOAA's bridges and overhead cables;
-  4. `water`: which of those cross water the published packs show, and
-     whether it is water a route can use. PACK_URL says where the packs are;
+  4. `water`: which of those cross water the published packs show and a route
+     can use. PACK_URL says where the packs are;
   5. `merge`: one file.
 
 Between the steps each thing is a record: `from` (map, mark or chart),
 `cable`, `line` ([[lon, lat], ...]), `area` (the line is an outline), `rail`,
-`foot`, `name`, `opens`, `clear` and `open` (metres), `scale` (0 for the most
-detailed charts), and after `water`, `wet` (the shares of the line where the
-water begins and ends) and `near` (whether a route can come here).
+`foot`, `name`, `scale` (0 for the most detailed charts), and after `water`,
+`wet` (the shares of the line where the water begins and ends).
 
 The file (gzip, JSON):
   {"format": 1, "built": "2026-12-29", "credit": "...",
-   "bridges": [[name, flags, [lon, lat, lon, lat, ...], [span, ...]], ...]}
-flags: 1 a cable, 2 opens, 4 from an official chart. The line's numbers are
-in hundred-thousandths of a degree (about a metre), each after the first pair
-the step from the pair before. A span is a part whose height is known:
-[lon, lat, half, clear, open, opens], its middle as the step from the line's
-first point, half its width in metres (0: all of the bridge), the room under
-it closed and open in tenths of a metre (0: not known), rounded down, and 1
-if it opens. Heights are above high water.
+   "bridges": [[name, cable, [lon, lat, lon, lat, ...]], ...]}
+cable is 1 for a cable or pipe, 0 for a bridge. The numbers are in
+ten-thousandths of a degree (about 10 m), each after the first pair the step
+from the pair before.
 
 Usage:
   python3 area_pack/bridges.py filter IN.osm.pbf OUT.geojsonseq
@@ -51,6 +47,7 @@ import json
 import math
 import os
 import re
+
 import struct
 import subprocess
 import sys
@@ -61,21 +58,11 @@ import urllib.request
 FORMAT = 1
 CREDIT = "© OpenStreetMap contributors, Overture Maps Foundation; NOAA (US)"
 METRES = 111195.0
-# Heights outside these are mistakes.
-LOWEST, HIGHEST = 0.5, 100.0
 FOOT = {"footway", "path", "steps", "pedestrian", "cycleway", "service",
         "corridor", "bridleway", "platform"}
-MOVABLE = {"bascule", "swing", "lift", "drawbridge", "retractable", "yes",
-           "transporter", "submersible", "opening", "movable"}
-# What osmium keeps: bridges and cables sailors have mapped as sea marks, and
-# any other height given for boats.
-FILTERS = ("nwr/seamark:type=bridge,cable_overhead,pipeline_overhead",
-           "nwr/seamark:bridge:clearance_height",
-           "nwr/seamark:bridge:clearance_height_closed",
-           "nwr/seamark:cable_overhead:clearance_height",
-           "nwr/maxheight:marine", "w/waterway=river,canal,fairway,tidal_channel")
-# Of the rivers and canals, only those with a height limit are kept.
-HEIGHTS = ("maxheight", "maxheight:marine", "maxheight:physical")
+# What osmium keeps: bridges and cables sailors have mapped as sea marks.
+MARKS = ("bridge", "cable_overhead", "pipeline_overhead")
+FILTERS = ("nwr/seamark:type=" + ",".join(MARKS),)
 
 
 def filter_pbf(src, out):
@@ -89,15 +76,8 @@ def filter_pbf(src, out):
     os.remove(kept)
 
 
-def wanted(tags):
-    if tags.get("seamark:type") in ("bridge", "cable_overhead",
-                                    "pipeline_overhead"):
-        return True
-    return any("clearance_height" in k or k in HEIGHTS for k in tags)
-
-
 def marks(src, out):
-    """The features with their heights, as one JSON list."""
+    """The sea marks as one JSON list."""
     found, seen = [], set()
     with open(src, encoding="utf-8") as f:
         for line in f:
@@ -106,7 +86,7 @@ def marks(src, out):
                 continue
             d = json.loads(line)
             tags = d.get("properties") or {}
-            if not wanted(tags):
+            if tags.get("seamark:type") not in MARKS:
                 continue
             g = d["geometry"]
             c = g["coordinates"]
@@ -122,57 +102,13 @@ def marks(src, out):
                 "id": d.get("id"), "type": g["type"],
                 "at": [[round(x, 6), round(y, 6)] for x, y in c],
                 "tags": {k: v for k, v in tags.items()
-                         if k.startswith(("seamark:", "bridge", "maxheight"))
-                         or k in ("name", "highway", "railway", "power",
-                                  "waterway")}})
+                         if k.startswith("seamark:") or k in (
+                             "name", "bridge:name")}})
     raw = json.dumps(found, ensure_ascii=False, separators=(",", ":"))
     with open(out, "wb") as f:
         f.write(gzip.compress(raw.encode(), 9, mtime=0))
     print(len(found), "features,", os.path.getsize(out), "bytes")
 
-
-
-def metres(text, imperial=False):
-    """A height as people type it ("17", "2,5 m", "8 ft"), or None."""
-    if text is None or isinstance(text, bool):
-        return None
-    if isinstance(text, (int, float)):
-        v = float(text)
-    else:
-        t = str(text).strip().lower().replace(",", ".")
-        feet = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(?:'|ft|feet)"
-                            r"\s*(?:(\d+(?:\.\d+)?)\s*(?:\"|in)?)?", t)
-        plain = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(?:m|metres|meters)?", t)
-        if feet:
-            v = (float(feet[1]) + float(feet[2] or 0) / 12) * 0.3048
-        elif plain:
-            v = float(plain[1])
-        else:
-            return None
-    return v if LOWEST <= v <= HIGHEST else None
-
-
-def from_tags(tags):
-    """What OpenStreetMap's tags say of a bridge or cable: `opens`, `clear`,
-    `open` and `cable`."""
-    kind = tags.get("seamark:type", "")
-    cable = kind in ("cable_overhead", "pipeline_overhead")
-    part = "seamark:%s:" % (kind if cable else "bridge")
-    clear = [metres(tags.get(k)) for k in (
-        part + "clearance_height", part + "clearance_height_closed",
-        "maxheight:marine")]
-    clear = [v for v in clear if v]
-    sort = tags.get("seamark:bridge:category", "")
-    movable = tags.get("bridge:movable", "no")
-    return {
-        "cable": cable,
-        "opens": sort in ("opening", "swing", "lifting", "bascule", "draw",
-                          "transporter") or movable != "no"
-        or tags.get("bridge") == "movable",
-        # Where two tags differ, the lower.
-        "clear": min(clear) if clear else None,
-        "open": metres(tags.get(part + "clearance_height_open")),
-    }
 
 
 def named(tags, name=None):
@@ -209,15 +145,13 @@ def read(paths):
 
 
 def from_mark(m):
-    t = m["tags"]
-    said = from_tags(t)
-    if not (said["cable"] or t.get("seamark:type") == "bridge"
-            or said["clear"] or said["open"]):
-        return None  # The height limit of a road.
-    at = m["at"]
+    t, at = m["tags"], m["at"]
+    if t.get("seamark:type") not in MARKS:
+        return None
     return {"from": "mark", "line": at,
+            "cable": t["seamark:type"] != "bridge",
             "area": len(at) > 3 and at[0] == at[-1],
-            "name": named(t, t.get("name")), **said}
+            "name": named(t, t.get("name"))}
 
 
 # ---- every bridge, from Overture Maps
@@ -260,9 +194,7 @@ def overture_record(g, kind, tags, name):
     if kind == "bridge_support" or g.geom_type not in ("LineString",
                                                        "Polygon"):
         return None
-    said = from_tags(tags)
-    if (g.length * METRES < 12 and not said["clear"] and not said["open"]
-            and not said["opens"]):
+    if g.length * METRES < 12:
         return None
     area = g.geom_type == "Polygon"
     way = tags.get("highway")
@@ -271,8 +203,7 @@ def overture_record(g, kind, tags, name):
                      (g.exterior if area else g).coords],
             "rail": "railway" in tags and not way,
             "foot": way in FOOT or (not way and "railway" not in tags),
-            "name": named(tags, name),
-            **said, "opens": said["opens"] or kind == "movable"}
+            "name": named(tags, name)}
 
 
 # ---- NOAA's charts
@@ -331,9 +262,6 @@ def noaa_records(feature, scale, cable):
     p, g = feature["properties"], feature.get("geometry")
     if not g:
         return
-    sort = (p.get("CATBRG") or "").strip()
-    closed = [metres(p.get(k)) for k in ("VERCLR", "VERCCL", "VERCSA")]
-    closed = [v for v in closed if v]
     parts = {"LineString": [g["coordinates"]],
              "MultiLineString": g["coordinates"],
              "Polygon": g["coordinates"][:1],
@@ -342,12 +270,7 @@ def noaa_records(feature, scale, cable):
         yield {"from": "chart", "scale": scale, "cable": cable, "line": line,
                "area": "Polygon" in g["type"],
                "name": (p.get("OBJNAM") or "").strip(),
-               "foot": sort == "footbridge",
-               "opens": any(w in sort for w in (
-                   "opening", "swing", "lifting", "bascule", "draw")),
-               # With the safe clearance under a live cable, the lower.
-               "clear": min(closed) if closed else None,
-               "open": metres(p.get("VERCOP"))}
+               "foot": (p.get("CATBRG") or "") == "footbridge"}
 
 
 # ---- which of them cross water
@@ -419,11 +342,16 @@ def chart_land(b):
 
 # Water narrower than this under a bridge is a ditch.
 NARROWEST = 14.0
+# Up rivers and in harbours the packs' depth squares are all land, though a
+# boat gets there: bridges this wide count too, within this of water a route
+# can use.
+WIDE = 40.0
+UPRIVER = 5 * 1852.0
 
 
 def wet_part(line, area, tree, bounds, land):
     """Where a line crosses water: the shares of it where that begins and
-    ends, and whether a route can come there. None when it crosses none."""
+    ends. None when it crosses none that a route can use."""
     import numpy as np
     import shapely
     g = shapely.LineString(line) if len(line) > 1 else shapely.Point(line[0])
@@ -443,17 +371,25 @@ def wet_part(line, area, tree, bounds, land):
         run = run + 1 if q else 0
         best = max(best, run)
     small = area or len(line) == 1
-    if best < (1 if small else 2) or (
-            not small and best * long / (count - 1) < NARROWEST):
+    across = best * long / (count - 1)
+    if best < (1 if small else 2) or not small and across < NARROWEST:
         return None
     rows, cols = land.shape
     r = ((xy[wet, 1] - s) / (n - s) * rows).astype(int).clip(0, rows - 1)
     c = ((xy[wet, 0] - w) / (e - w) * cols).astype(int).clip(0, cols - 1)
     near = any((land[max(0, a - 2):a + 3, max(0, b - 2):b + 3] == 0).any()
                for a, b in zip(r, c))
+    if not near:
+        if across < WIDE:
+            return None
+        a, b = r[len(r) // 2], c[len(c) // 2]
+        up = int(UPRIVER / ((n - s) * METRES / rows)) + 1
+        side = int(UPRIVER / ((e - w) * METRES * k / cols)) + 1
+        if not (land[max(0, a - up):a + up + 1,
+                     max(0, b - side):b + side + 1] == 0).any():
+            return None
     i = np.nonzero(wet)[0]
-    return ([round(float(share[i[0]]), 3), round(float(share[i[-1]]), 3)],
-            bool(near))
+    return [round(float(share[i[0]]), 3), round(float(share[i[-1]]), 3)]
 
 
 def wet_square(job):
@@ -468,7 +404,7 @@ def wet_square(job):
     for r in records:
         found = wet_part(r["line"], r.get("area"), tree, bounds, land)
         if found:
-            out.append({**r, "wet": found[0], "near": found[1]})
+            out.append({**r, "wet": found})
     return out
 
 
@@ -501,12 +437,9 @@ def over_water(out, paths):
 # Two lines this near each other, the same sort, are one bridge: the two
 # carriageways of a motorway.
 BESIDE = 45.0
-# How far from a bridge's line its shape on a chart may be drawn, by scale.
+# How far from the map's a chart may draw the same bridge, by scale.
 CHART_OFF = (35.0, 35.0, 100.0, 200.0, 300.0)
 MARK_OFF = 60.0
-# Where the charts show bridges this near, they are gone by alone: in US
-# water many of the map's heights are in feet.
-CHARTED = 1000.0
 
 
 class Plane:
@@ -528,51 +461,13 @@ class Plane:
         return self.lon + x / self.k, self.lat + y / METRES
 
 
-def span_of(record, shape, along):
-    """The part of the line [along] that [record]'s height is for."""
-    import shapely
-    at = [along.project(shapely.Point(p)) for p in shape.coords]
-    a, b = min(at), max(at)
-    return {"at": (a + b) / 2, "half": max(5.0, (b - a) / 2),
-            "clear": record.get("clear"), "open": record.get("open"),
-            "opens": bool(record.get("opens"))}
-
-
-def one_of(spans):
-    """Spans over the same water as one, with the least room of any."""
-    out = []
-    for s in sorted(spans, key=lambda s: s["at"]):
-        for o in out:
-            if abs(o["at"] - s["at"]) < max(o["half"], s["half"]):
-                for k in ("clear", "open"):
-                    both = [v for v in (o[k], s[k]) if v]
-                    o[k] = min(both) if both else None
-                o["opens"] = o["opens"] and s["opens"]
-                o["half"] = max(o["half"], s["half"])
-                break
-        else:
-            out.append(dict(s))
-    return out
-
-
 def join(records):
-    """The records of one square of the world, as bridges: `line`, `spans`,
-    `name`, `opens`, `cable`, `official`."""
+    """The records of one square of the world, as (name, cable, line)."""
     import shapely
     from shapely.ops import linemerge
-    records = [r for r in records if r["line"]]
-    if not records:
-        return []
     plane = Plane(*records[0]["line"][0])
     shapes = [plane.to(r["line"]) for r in records]
-    charts = [i for i, r in enumerate(records) if r["from"] == "chart"]
-    near_chart = shapely.STRtree([shapes[i] for i in charts])
-
-    def charted(g):
-        return len(near_chart.query(g, predicate="dwithin",
-                                    distance=CHARTED)) > 0
-
-    names = [(shapely.Polygon(shapes[i].coords), r["name"])
+    areas = [(shapely.Polygon(shapes[i].coords), r["name"])
              for i, r in enumerate(records)
              if r["from"] == "map" and r.get("area") and r.get("name")
              and len(r["line"]) > 3]
@@ -594,223 +489,111 @@ def join(records):
             mid = shapes[i].interpolate(0.5, normalized=True)
             pieces[int(tree.nearest(mid))].append(i)
         ends = shapely.STRtree([shapes[i] for i in mine])
-        kept = []
+        found = []
         for n, g in enumerate(lines):
             parts = pieces.get(n)
             if not parts or jetty(g, parts, records, shapes, ends):
                 continue
-            wet = wet_of(g, parts, records, shapes)
-            for b in kept:
-                if wet.intersection(b["buffer"]).length > 0.8 * wet.length:
-                    b["parts"] += parts
-                    break
-            else:
-                kept.append({"g": wet, "buffer": wet.buffer(BESIDE),
-                             "parts": list(parts), "spans": [],
-                             "cable": False, "official": False})
-        done += kept
-    for b in done:
-        rs = [records[i] for i in b["parts"]]
-        b["near"] = any(r.get("near") for r in rs)
-        b["name"] = next((r["name"] for r in rs if r.get("name")), "")
-        b["opens"] = any(r.get("opens") for r in rs)
-        mid = b["g"].interpolate(0.5, normalized=True)
-        for area, name in names:
-            if area.contains(mid):
-                b["name"] = name
-        b["map"] = [] if charted(b["g"]) else [
-            (records[i], shapes[i]) for i in b["parts"]
-            if records[i].get("clear") or records[i].get("open")
-            or records[i].get("opens")]
-    # The heights: the charts' most detailed first, then the sea marks.
-    lines = shapely.STRtree([b["g"] for b in done])
-    left = []
-    taken = []
-    for i in sorted(charts, key=lambda i: records[i]["scale"]):
-        r, g = records[i], shapes[i]
-        if r.get("cable"):
-            continue
-        off = CHART_OFF[r["scale"]]
-        mid = g.centroid
-        near = [int(k) for k in lines.query(g, predicate="dwithin",
-                                            distance=off)]
-        if near:
-            b = done[min(near, key=lambda k: done[k]["g"].distance(mid))]
-            detailed = b.setdefault("scale", r["scale"])
-            if detailed < r["scale"] and b["spans"]:
+            mid = g.interpolate(0.5, normalized=True)
+            name = best_name([records[i].get("name") for i in parts], rail)
+            name = next((n for a, n in areas if a.contains(mid)), name)
+            found.append((name, False, wet_of(g, parts, records, shapes)))
+        done += one_of(found, lambda _: BESIDE)
+    # Those only the charts or the sea marks have.
+    for cable in (False, True):
+        more = sorted(
+            (i for i, r in enumerate(records) if r["from"] != "map"
+             and bool(r.get("cable")) == cable
+             and not (cable and shapes[i].geom_type == "Point")),
+            key=lambda i: (records[i].get("scale", 9), -shapes[i].length))
+        has = [[k, n, g, BESIDE] for n, k, g in done if k == cable]
+        for i in more:
+            r, g = records[i], shapes[i]
+            off = CHART_OFF[r["scale"]] if "scale" in r else MARK_OFF
+            same = next((h for h in has if g.distance(h[2]) < off
+                         and (not cable or beside(g, h[2], off))), None)
+            if same:
+                same[1] = same[1] or r.get("name", "")
                 continue
-            b["official"] = True
-            b["name"] = r.get("name") or b["name"]
-            if r.get("clear") or r.get("open") or r.get("opens"):
-                b["spans"].append(span_of(r, g, b["g"]))
-        elif not any(t.distance(g) < off for t in taken):
-            left.append((r, g))
-        taken.append(g)
-    for i, r in enumerate(records):
-        if r["from"] != "mark" or r.get("cable") or charted(shapes[i]):
-            continue
-        g = shapes[i]
-        near = [int(k) for k in lines.query(g, predicate="dwithin",
-                                            distance=MARK_OFF)]
-        if near:
-            b = done[min(near, key=lambda k: done[k]["g"].distance(
-                g.centroid))]
-            b["name"] = r.get("name") or b["name"]
-            if r.get("clear") or r.get("open") or r.get("opens"):
-                b["map"].append((r, g))
-        else:
-            left.append((r, g))
-    for b in done:
-        for r, g in b.pop("map"):
-            s = span_of(r, g, b["g"])
             if g.geom_type == "Point":
-                s["half"] = 20.0
-            b["spans"].append(s)
-        b["spans"] = one_of(b["spans"])
-        # A bridge the map says opens somewhere, with no word of where.
-        if b["opens"] and b["spans"] and not any(s["opens"]
-                                                 for s in b["spans"]):
-            b["opens"] = False
-    done += alone(left)
-    done += cables([(r, g) for r, g in zip(records, shapes)
-                    if r.get("cable")], charted)
-    out = []
-    for b in done:
-        if not b["near"] and not any(s["clear"] for s in b["spans"]):
-            continue
-        out.append(finish(b, plane))
-    return out
+                g = g.buffer(20, quad_segs=2).exterior
+            has.append([cable, r.get("name", ""), g, off])
+        done = [d for d in done if d[1] != cable] + [
+            (n, k, g) for k, n, g, _ in has]
+    return [(name, cable, [plane.back(x, y) for x, y in g.simplify(8).coords])
+            for name, cable, g in done]
+
+
+# "Bridge" and "viaduct" in the languages with the most of them.
+BRIDGE_WORDS = re.compile(
+    r"bridge|viadu|causeway|br[uü](?:ck|gg|g\b)|br(?:u|o|ø)(?:en|a|n)?\b|pont"
+    r"|puente|k[oö]pr[uü]|\bmost\b|silta|jembatan|γέφυρα|мост|міст|橋|大桥|桥|대교|교$"
+    r"|جسر|גשר|สะพาน|cầu", re.IGNORECASE)
+
+
+def best_name(names, rail):
+    """A bridge's name from those of the roads or tracks on it: one that says
+    it is a bridge, or else the road's. A railway's own ("East Coast Line") is
+    no help at the bridge."""
+    names = [n for n in names if n]
+    sure = [n for n in names if BRIDGE_WORDS.search(n)]
+    return (sure or ([] if rail else names) or [""])[0]
+
+
+def beside(g, other, off):
+    return g.intersection(other.buffer(off)).length > 0.6 * g.length
+
+
+def one_of(lines, off):
+    """The longest of those that run beside each other."""
+    kept = []
+    for name, cable, g in sorted(lines, key=lambda x: -x[2].length):
+        for k in kept:
+            if g.intersection(k[3]).length > 0.8 * g.length:
+                k[0] = best_name([k[0], name], False)
+                break
+        else:
+            kept.append([name, cable, g, g.buffer(off(g))])
+    return [tuple(k[:3]) for k in kept]
 
 
 def jetty(g, parts, records, shapes, ends):
     """Whether a footbridge ends in the water: a jetty, not a bridge."""
     import shapely
-    if not all(records[i].get("foot") for i in parts) or any(
-            records[i].get("clear") or records[i].get("opens")
-            for i in parts):
+    if not all(records[i].get("foot") for i in parts):
         return False
     for f in (0, -1):
         end = shapely.Point(g.coords[f])
+        if len(ends.query(end, predicate="dwithin", distance=15)) > 1:
+            continue
         for i in parts:
+            first, last = (shapely.Point(shapes[i].coords[k])
+                           for k in (0, -1))
             wet = records[i]["wet"]
-            if (shapes[i].distance(end) < 1
-                    and ((shapely.Point(shapes[i].coords[0]).distance(end) < 1
-                          and wet[0] == 0)
-                         or (shapely.Point(shapes[i].coords[-1]).distance(end)
-                             < 1 and wet[1] == 1))
-                    and len(ends.query(end, predicate="dwithin",
-                                       distance=15)) < 2):
+            if (first.distance(end) < 1 and wet[0] == 0
+                    or last.distance(end) < 1 and wet[1] == 1):
                 return True
     return False
 
 
 def wet_of(g, parts, records, shapes):
     """The part of the line [g] over the water, and a little to each side."""
-    import shapely
     from shapely.ops import substring
-    at = []
-    for i in parts:
-        for f in records[i]["wet"]:
-            at.append(g.project(
-                shapes[i].interpolate(f, normalized=True)))
+    at = [g.project(shapes[i].interpolate(f, normalized=True))
+          for i in parts for f in records[i]["wet"]]
     a, b = max(0, min(at) - 60), min(g.length, max(at) + 60)
     return substring(g, a, b) if b - a > 1 else g
 
 
-def alone(left):
-    """Bridges on a chart, or sea marks, that the map has no line for: as
-    their own outlines."""
-    import shapely
-    out = []
-    shapes = [g.buffer(8) for _, g in left]
-    if not shapes:
-        return out
-    whole = shapely.unary_union(shapes)
-    tree = shapely.STRtree(shapes)
-    for part in getattr(whole, "geoms", [whole]):
-        inside = [left[int(i)] for i in tree.query(part, "intersects")]
-        rs = [r for r, _ in inside]
-        g = (inside[0][1] if len(inside) == 1
-             and not rs[0].get("area")
-             and inside[0][1].geom_type == "LineString" else part.exterior)
-        spans = []
-        for r, s in inside:
-            if r.get("clear") or r.get("open") or r.get("opens"):
-                span = span_of(r, s, g)
-                span["half"] = 0 if len(inside) == 1 else s.length / 2
-                span["place"] = s.centroid
-                spans.append(span)
-        out.append({"g": g, "spans": spans, "cable": False,
-                    "official": rs[0]["from"] == "chart",
-                    "opens": any(r.get("opens") for r in rs),
-                    "near": any(r.get("near") for r in rs),
-                    "name": next((r["name"] for r in rs if r.get("name")),
-                                 "")})
-    return out
-
-
-def cables(found, charted):
-    """Overhead cables; those side by side as one, with the least room."""
-    out = []
-    order = sorted(found, key=lambda x: (x[0].get("scale", 9),
-                                         -x[1].length))
-    for r, g in order:
-        chart = r["from"] == "chart"
-        if g.geom_type != "LineString" or (not chart and charted(g)):
-            continue
-        span = [{"at": g.length / 2, "half": 0, "clear": r.get("clear"),
-                 "open": None, "opens": False}] if r.get("clear") else []
-        for b in out:
-            if g.intersection(b["buffer"]).length > 0.6 * g.length:
-                if b["scale"] == r.get("scale", 9) and span:
-                    b["spans"] = [min(b["spans"] + span,
-                                      key=lambda s: s["clear"])]
-                    b["spans"][0]["at"] = b["g"].length / 2
-                b["near"] = b["near"] or r.get("near")
-                break
-        else:
-            out.append({"g": g, "spans": span, "cable": True, "opens": False,
-                        "official": chart, "near": r.get("near"),
-                        "scale": r.get("scale", 9),
-                        "buffer": g.buffer(CHART_OFF[r["scale"]] if chart
-                                           else BESIDE),
-                        "name": r.get("name", "")})
-    return out
-
-
-def finish(b, plane):
-    g = b["g"].simplify(4)
-    spans = []
-    for s in b["spans"]:
-        p = s.get("place") or b["g"].interpolate(s["at"])
-        spans.append({**s, "place": plane.back(p.x, p.y)})
-    return {"name": b["name"], "cable": b["cable"],
-            "opens": bool(b["opens"]) or any(s["opens"] for s in spans),
-            "official": b["official"],
-            "line": [plane.back(x, y) for x, y in g.coords],
-            "spans": spans}
-
-
-def pack(b):
-    def hundred(v):
-        return round(v * 100000)
-
-    def tenth(v):
-        return int(v * 10 + 1e-6) if v else 0
-
+def pack(name, cable, coords):
     line, x, y = [], 0, 0
-    for lon, lat in b["line"]:
-        a, c = hundred(lon), hundred(lat)
+    for lon, lat in coords:
+        a, c = round(lon * 10000), round(lat * 10000)
         if line and a == x and c == y:
             continue
         line += [a - x, c - y]
         x, y = a, c
-    x, y = line[:2]
-    spans = [[hundred(s["place"][0]) - x, hundred(s["place"][1]) - y,
-              round(s["half"]), tenth(s["clear"]), tenth(s["open"]),
-              1 if s["opens"] else 0] for s in b["spans"]]
-    flags = b["cable"] | b["opens"] << 1 | b["official"] << 2
-    return [b["name"], int(flags), line] + ([spans] if spans else [])
+    return [name, int(cable), line]
 
 
 def merge(out, paths):
@@ -820,20 +603,20 @@ def merge(out, paths):
         x, y = r["line"][len(r["line"]) // 2]
         squares[math.floor(x), math.floor(y)].append(r)
     with multiprocessing.Pool() as pool:
-        found = [b for some in pool.imap_unordered(
+        found = [pack(*b) for some in pool.imap_unordered(
             join, squares.values(), chunksize=8) for b in some]
-    # In order by place, so that the file is the same from the same input.
-    found.sort(key=lambda b: (b["line"][0][1], b["line"][0][0], b["name"]))
+    # One too short to have two ends can't be gone under. In order by place,
+    # so that the file is the same from the same input.
+    found = sorted((b for b in found if len(b[2]) > 3),
+                   key=lambda b: (b[2][1], b[2][0], b))
     raw = json.dumps({
         "format": FORMAT, "built": datetime.date.today().isoformat(),
-        "credit": CREDIT, "bridges": [pack(b) for b in found]},
+        "credit": CREDIT, "bridges": found},
         ensure_ascii=False, separators=(",", ":"))
     with open(out, "wb") as f:
         f.write(gzip.compress(raw.encode(), 9, mtime=0))
-    known = sum(any(s["clear"] for s in b["spans"]) for b in found)
-    print(len(found), "bridges and cables,", known, "with a height,",
-          sum(b["official"] for b in found), "from charts,",
-          os.path.getsize(out), "bytes")
+    print(sum(not b[1] for b in found), "bridges,",
+          sum(b[1] for b in found), "cables,", os.path.getsize(out), "bytes")
 
 
 STEPS = {"filter": filter_pbf, "marks": marks, "lines": from_overture,

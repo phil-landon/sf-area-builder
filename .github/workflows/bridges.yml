@@ -1,20 +1,16 @@
-# Collects the heights sailors have mapped for the world's bridges and the
-# cables over water (OpenSeaMap's seamark tags in OpenStreetMap) into one
-# small file, for area_pack/bridges.py. Run by hand, about once a year.
-# Nothing is published: the file is kept with the run, and printed in the log
-# as base64 between two marks, for places that can only read the log.
+# Collects the bridges and the overhead cables that sailors have mapped as sea
+# marks (OpenSeaMap's tags in OpenStreetMap) into one small file, for
+# area_pack/bridges.py. Run by hand, about once a year. Nothing is published:
+# the file is kept with the run, and printed in the log as base64 between two
+# marks, for places that can only read the log.
 #
 # About an hour, nearly all of it osmium reading the whole planet (about
 # 90 GB) from OpenStreetMap's own copy in AWS Open Data
 # (https://registry.opendata.aws/osm/, no account needed), as the Shipping
 # lanes workflow does.
-name: Bridge heights
+name: Bridges
 on:
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths:
-      - ".github/workflows/bridges.yml"
 permissions:
   contents: read
 jobs:
@@ -32,7 +28,7 @@ jobs:
           sudo docker image prune -af >/dev/null 2>&1 || true
           sudo apt-get update -q >/dev/null
           sudo apt-get install -y -q osmium-tool >/dev/null
-      - name: Download the planet and keep the heights
+      - name: Download the planet and keep the sea marks
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP"
@@ -53,5 +49,5 @@ jobs:
           echo "-----BEGIN BRIDGES-----"; base64 -w 1000 bridge_marks.json.gz; echo "-----END BRIDGES-----"
       - uses: actions/upload-artifact@v5
         with:
-          name: bridge-heights
+          name: bridges
           path: bridge_marks.json.gz
