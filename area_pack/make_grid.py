@@ -216,7 +216,14 @@ def country_key(props):
     return iso.lower()
 
 
+# Where the United Nations' list of regions differs from Natural Earth's:
+# the Chagos islands, and Wake, Midway and the like.
+CONTINENT_FIXES = {"io": "africa", "um": "oceania"}
+
+
 def continent_of(props, lon):
+    if country_key(props) in CONTINENT_FIXES:
+        return CONTINENT_FIXES[country_key(props)]
     c = props.get("CONTINENT", "")
     if c in CONTINENTS:
         return CONTINENTS[c]

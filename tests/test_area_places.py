@@ -64,6 +64,11 @@ class AreaPlacesTest(unittest.TestCase):
         for key in list(areas.COUNTRIES) + list(areas.CONTINENTS):
             self.assertIn(f"'{key}'", places, key)
 
+    def test_island_groups_follow_the_united_nations(self):
+        self.assertEqual(areas.COUNTRIES["um"][0], "oceania")
+        self.assertEqual(areas.COUNTRIES["io"][0], "africa")
+        self.assertEqual(areas.COUNTRIES["ru"][0], "europe")
+
     def test_the_list_carries_each_area_place(self):
         bap = _builder()
         with tempfile.TemporaryDirectory() as out:
