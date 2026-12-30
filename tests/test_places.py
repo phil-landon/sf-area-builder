@@ -35,6 +35,55 @@ class ClassifyTest(unittest.TestCase):
                                        seamark__harbour__category=cat),
                              "marina", cat)
 
+    def test_places_not_built_or_closed_by_their_tags(self):
+        for key in ("proposed", "construction", "disused", "abandoned"):
+            self.assertIsNone(self.kind(leisure="marina", **{key: "yes"}),
+                              key)
+            self.assertEqual(self.kind(leisure="marina", **{key: "no"}),
+                             "marina", key)
+        self.assertIsNone(self.kind(leisure="marina",
+                                    waterway="construction"))
+        for key, value in (("condition", "planned_construction"),
+                           ("condition", "under_construction"),
+                           ("status", "not_in_use")):
+            self.assertIsNone(self.kind(
+                seamark__type="harbour",
+                **{f"seamark__harbour__{key}": value}), value)
+            self.assertIsNone(self.kind(seamark__type="harbour",
+                                        **{f"seamark__{key}": value}), value)
+        self.assertEqual(self.kind(seamark__type="harbour",
+                                   seamark__harbour__status="private"),
+                         "harbour")
+
+    def test_places_not_built_or_closed_by_their_names(self):
+        for name in ("Proposed Marina (Victoria Quays Development)",
+                     "Ashton Marina (Abandoned)", "Slipway (disused)",
+                     "Disused Old Lifeboat Slipway", "Defunct Boat Ramp",
+                     "Ramp (Inactive)", "Muelle abandonado",
+                     "ehemalige Marina Liebenwalde",
+                     "ehemalige Liegestelle Sport 24h (bis 2022)",
+                     "Rastplatz Fuhlendorf (dauerhaft geschlossen)",
+                     "Заброшенная пристань", "Marina - planned 2030",
+                     "West Marina (closed)"):
+            self.assertIsNone(self.kind(leisure="marina", name=name), name)
+            self.assertIsNone(self.kind(seamark__type="harbour",
+                                        seamark__name=name), name)
+
+    def test_names_that_only_hold_such_a_word_stay(self):
+        for name in ("Strachan's Close Slipway", "Old Harbour",
+                     "New Project Site Jambu Village", "Projeto Grael",
+                     "Construction Navale Bordeaux",
+                     "Constructions Mécaniques de Normandie (CMN)",
+                     "Porto Arsenale La Maddalena (ex Arsenale Militare)",
+                     "Ehemaliger Fischereihafen", "Ancien Port",
+                     "Fuel by the abandoned pier", "Indelukket",
+                     "Bar (closed in winter)", "Plannedale Marina",
+                     "Судостроительный завод"):
+            self.assertEqual(self.kind(leisure="marina", name=name),
+                             "marina", name)
+        self.assertEqual(self.kind(seamark__type="anchorage",
+                                   name="Abandoned Village"), "anchorage")
+
     def test_harbours(self):
         self.assertEqual(self.kind(seamark__type="harbour"), "harbour")
         self.assertEqual(self.kind(seamark__type="harbour",

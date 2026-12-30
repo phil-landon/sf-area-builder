@@ -45,11 +45,16 @@ Section format (kind "places", format SFPLACE1, little-endian):
   (and those starting with KEEP_PREFIXES), as OpenStreetMap has them.
   Places are sorted by kind, name and id, so the same data always gives
   the same bytes.
+
+Left out: places not built yet and places closed for good (not_there()),
+by their tags or by a name such as "Proposed Marina" or "Slipway
+(disused)".
 """
 
 import datetime
 import json
 import math
+import re
 import struct
 
 MAGIC = b"SFPLACE1"
@@ -99,12 +104,69 @@ SAME_PLACE_METRES = 300
 NEVER_MERGED = {"mooring", "service"}
 
 
+# Tags that say a place isn't built yet, or isn't used any more. A prefix
+# instead (disused:leisure=marina) needs nothing here: such a place has no
+# leisure=marina.
+GONE_TAGS = ("proposed", "planned", "construction", "disused", "abandoned",
+             "demolished", "removed", "razed", "ruins")
+GONE_CONDITIONS = {"under_construction", "planned_construction", "ruined"}
+GONE_STATUSES = {"not_in_use"}
+
+# The same said in the name, in the languages found on the map. It counts
+# only where it describes the place itself: as the first words ("Proposed
+# Marina"), the last ("Muelle abandonado") or after a bracket or a dash
+# ("Slipway (disused)"). "Fuel by the abandoned pier" stays. So do
+# "former" and "old": many an old fishing harbour is in use today.
+GONE_WORDS = (
+    # English
+    r"proposed|planned|under construction|not yet built|disused|abandoned|"
+    r"defunct|demolished|inactive|no longer in use|permanently closed|"
+    # German, Dutch
+    r"geplante[rs]?|stillgelegte?[rs]?|dauerhaft geschlossen|in aanbouw|"
+    r"buiten gebruik|"
+    # French
+    r"abandonnée?|désaffectée?|en construction|définitivement fermée?|"
+    # Spanish, Portuguese, Italian
+    r"abandonad[oa]|en construcción|en desuso|em construção|"
+    r"desativad[oa]|abbandonat[oa]|in costruzione|dismess[oa]|"
+    # Russian
+    r"заброшенн(?:ый|ая|ое)|строящ(?:ий|ая|ее)ся")
+GONE_NAME = re.compile(
+    rf"(?:^|[(\[,:/–—]\s*|\s-\s*)(?:{GONE_WORDS})\b|"
+    rf"\b(?:{GONE_WORDS})\W*$|"
+    # "Closed" by itself only as all there is in the brackets: not "(closed
+    # in winter)".
+    r"\((?:closed|geschlossen|gesloten|fermée?|cerrad[oa]|chius[oa])\)|"
+    r"^(?:former|ehemalige) (?:marina|liegestelle)\b", re.I)
+
+
 def _split(value):
     return {v.strip() for v in (value or "").split(";") if v.strip()}
 
 
+def not_there(tags):
+    """Whether a place is not built yet, or closed for good."""
+    if any(tags.get(k, "no") != "no" for k in GONE_TAGS):
+        return True
+    if tags.get("waterway") == "construction":
+        return True
+    kind = tags.get("seamark:type", "")
+    for prefix in ("seamark", f"seamark:{kind}"):
+        if (_split(tags.get(f"{prefix}:condition")) & GONE_CONDITIONS
+                or _split(tags.get(f"{prefix}:status")) & GONE_STATUSES):
+            return True
+    # Nobody builds an anchorage: "Abandoned Village" is only its name.
+    return (kind not in ("anchorage", "anchor_berth")
+            and GONE_NAME.search(name_of(tags)) is not None)
+
+
 def classify(tags):
     """The place kind for an OpenStreetMap object's tags, or None."""
+    kind = _kind(tags)
+    return None if kind is None or not_there(tags) else kind
+
+
+def _kind(tags):
     get = tags.get
     seamark = get("seamark:type", "")
     if get("leisure") == "marina":

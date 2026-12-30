@@ -26,7 +26,8 @@ The middle of the continents is left out. Each square holds:
   names, buoys, beacons and lights (`area_pack/build_basemap.py`);
 - **places**: marinas, harbours, anchorages, fuel, slipways, visitor
   moorings and boating services, with names and details such as phone,
-  VHF and website (`area_pack/places.py`);
+  VHF and website (`area_pack/places.py`). Places not built yet, or closed
+  for good, are left out;
 - **finer depths** within a kilometre of each marina, harbour and
   anchorage, in squares of about 10 m, where a country gives its surveys
   away (`area_pack/harbour_depths.py`). Outside the US the surveys used are
