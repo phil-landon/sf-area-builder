@@ -33,7 +33,8 @@ CREDIT = ("Tides in rivers and harbours: Environment Agency flood and river "
           "(c) Scottish Environment Protection Agency and database right "
           "2026, all rights reserved; both under the Open Government "
           "Licence v3.0. TICON-4 (Hart-Davis et al., "
-          "doi.org/10.17882/109129) and Kartverket, both CC BY 4.0. "
+          "doi.org/10.17882/109129) and (c) Kartverket, the Norwegian "
+          "Mapping Authority, Hydrographic Service, both CC BY 4.0. "
           "Changed for this pack.")
 SPACING = 0.6  # km between circles along a river, or less for narrow ones
 TURN, SCALE, REST = 5.0, 0.06, 0.25  # how much the tide may change along a
