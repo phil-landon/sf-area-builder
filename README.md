@@ -53,8 +53,8 @@ surface so depths err shallow; check it each year as the sea falls).
 
 `area_pack/areas.py` reads the grid and works out each square's sources. Formats are described at the
 top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
-`chart_pack/build_chart_pack.py`, `tide_pack/build_tides.py` and
-`tide_pack/gauge_fix.py`.
+`chart_pack/build_chart_pack.py`, `tide_pack/build_tides.py`,
+`tide_pack/gauge_fix.py` and `tide_pack/harbour_tides.py`.
 
 ## Shipping lanes
 
