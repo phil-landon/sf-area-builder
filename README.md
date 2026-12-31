@@ -34,7 +34,8 @@ The middle of the continents is left out. Each square holds:
   listed in `area_pack/harbour_grids.json`, made by hand with
   `area_pack/make_harbour_grids.py`, which says what is left out and why;
 - **tide constants** for heights and streams, so tides can be worked out
-  offline for years ahead (`tide_pack/`), with NOAA tidal current stations
+  offline for years ahead (`tide_pack/`), put right from tide gauges round
+  the UK, Ireland and the North Sea, with NOAA tidal current stations
   in US bays.
 
 | | Europe | USA | Elsewhere |
@@ -43,7 +44,7 @@ The middle of the continents is left out. Each square holds:
 | Buoys, lights and places | OpenStreetMap and OpenSeaMap tags, from Geofabrik's monthly extract (`area_pack/osm_extract.py`) | same | same |
 | Depths | EMODnet + GEBCO | NOAA BlueTopo + GEBCO | GEBCO |
 | Finer depths by harbours | France: Shom and IGN Litto3D. Netherlands: Rijkswaterstaat. Elsewhere, where there is one: EMODnet's fine grids | NOAA BlueTopo | New Zealand: LINZ coastal LiDAR. Australia: New South Wales (LiDAR) and Victoria. French islands: Litto3D |
-| Tides | Copernicus Marine North West Shelf or Iberia-Biscay-Ireland | Copernicus Marine global tide + NOAA current stations | Copernicus Marine global tide |
+| Tides | Copernicus Marine North West Shelf, put right from tide gauges, or Iberia-Biscay-Ireland | Copernicus Marine global tide + NOAA current stations | Copernicus Marine global tide |
 
 In the Caspian Sea, whose surface is about 29 m below the ocean's, GEBCO
 depths are measured from the Caspian's own surface (`SEA_LEVELS` in
@@ -52,7 +53,8 @@ surface so depths err shallow; check it each year as the sea falls).
 
 `area_pack/areas.py` reads the grid and works out each square's sources. Formats are described at the
 top of `area_pack/build_area_pack.py`, `area_pack/build_basemap.py`,
-`chart_pack/build_chart_pack.py` and `tide_pack/build_tides.py`.
+`chart_pack/build_chart_pack.py`, `tide_pack/build_tides.py` and
+`tide_pack/gauge_fix.py`.
 
 ## Shipping lanes
 

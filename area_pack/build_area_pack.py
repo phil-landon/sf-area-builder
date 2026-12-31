@@ -13,7 +13,8 @@ or however the Download options allow) and keeps. It holds:
     source has them (harbour_depths.py);
   * the tide constants (heights and streams), so tides can be worked out
     on the phone for years ahead, when tide_pack/constants/KEY.sftide
-    exists (made by tide_pack/build_tides.py), with finer streams for
+    exists (made by tide_pack/build_tides.py), put right from tide gauges
+    where we have them (tide_pack/gauge_fix.py), with finer streams for
     narrow channels and harbours added from this pack's chart and map
     (tide_pack/narrow_streams.py).
 
@@ -87,6 +88,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "tide_pack"))
 import build_basemap  # noqa: E402
 import build_chart_pack  # noqa: E402
 import check_pack  # noqa: E402
+import gauge_fix  # noqa: E402
 import harbour_depths  # noqa: E402
 import narrow_streams  # noqa: E402
 import noaa_currents  # noqa: E402
@@ -166,7 +168,9 @@ def build(key, sources=None, chart_from=None):
                              f"{key}.sftide")
     tides = None
     if tide_key and os.path.exists(tide_path):
-        tides = open(tide_path, "rb").read()
+        # Put right from tide gauges round the UK, Ireland and the North
+        # Sea, before anything here uses the heights.
+        tides = gauge_fix.apply(open(tide_path, "rb").read())
     low_water = low_water_drop(tides) if tides else None
     if chart_from:
         chart = open(chart_from, "rb").read()
