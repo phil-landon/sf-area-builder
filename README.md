@@ -96,7 +96,8 @@ file format is at the top of that file.
 `.github/workflows/chart-images.yml` makes a 28th of the squares each night,
 so all are renewed every month, and `chart_images/publish.py` keeps the list,
 `charts/charts.json`. To fill it the first time, run it by hand with
-"missing", 40 squares a run, until none is left. It publishes from main only,
+"missing", 40 squares a run, until none is left. After a change to how they are
+drawn, "before:YYYY-MM-DD" makes the older ones again. It publishes from main only,
 and stops when the charts would come to more than 4 GB (all of them are about
 1.5 GB).
 

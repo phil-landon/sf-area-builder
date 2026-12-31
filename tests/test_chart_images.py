@@ -117,6 +117,13 @@ class TilesTest(unittest.TestCase):
         url = build.picture_url(14, 100, 100)
         self.assertIn(f"WIDTH={build.BLOCK * 512 + 128}", url)
 
+    def test_zoom_14_is_asked_for_with_its_depth_figures(self):
+        # Above 88 the service leaves them out at this zoom.
+        dpi = {z: int(build.picture_url(z, 1, 1).split("&DPI=")[1])
+               for z in (13, 14, 15)}
+        self.assertLessEqual(dpi[14], 88)
+        self.assertEqual((dpi[13], dpi[15]), (120, 120))
+
 
 class FileTest(unittest.TestCase):
     def test_round_trip(self):
@@ -188,6 +195,17 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(publish.plan("n41w072", live, 1), ["n41w072"])
         with self.assertRaises(SystemExit):
             publish.plan("n50w002", live, 1)
+
+    def test_made_before_a_day(self):
+        every = [{"key": k, "made": "2027-01-02"} for k in publish.squares()]
+        every[3]["made"] = "2026-12-31"
+        gone = every.pop(5)["key"]
+        self.assertEqual(publish.plan("before:2027-01-02", every, 1),
+                         [every[3]["key"], gone])
+        self.assertEqual(len(publish.plan("before:2027-01-03", every, 1)),
+                         publish.PER_RUN)
+        with self.assertRaises(ValueError):
+            publish.plan("before:tomorrow", every, 1)
 
     def test_list_keeps_squares_not_made(self):
         got = publish.merge([{"key": "b", "v": 1}, {"key": "a", "v": 1}],

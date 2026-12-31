@@ -6,7 +6,8 @@
 # half an hour to an hour a square.
 #
 # By hand ("Run workflow"): the squares named, or "missing" for ones not
-# published yet (40 a run). A run on a working branch publishes nothing.
+# published yet, or "before:2027-01-01" for those made before that day too (40
+# a run). A run on a working branch publishes nothing.
 #
 # Repository settings: the same as area-packs.yml.
 
@@ -16,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       areas:
-        description: 'Squares, comma-separated, or "missing". Empty: today''s share'
+        description: 'Squares, comma-separated, "missing" or "before:YYYY-MM-DD". Empty: today''s share'
         required: false
         default: ""
   schedule:
