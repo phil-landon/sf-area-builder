@@ -5,7 +5,7 @@ which of them the tide is known, from a gauge (make_river_gauges.py), from
 the sea beside it, or from a river like it. Between two of those the tide
 goes gradually from one to the other, by distance. The line is then cut into
 stretches short enough that the tide is much the same along each, and every
-stretch becomes a "harbour" in gauges/harbours.json with circles that cover
+stretch becomes a "harbour" in gauges/rivers_and_harbours.json with circles that cover
 it.
 
 Usage: python3 tide_pack/make_harbour_tides.py SFTIDE_DIR
@@ -142,7 +142,7 @@ def main():
     with open(river.GAUGES) as f:
         gauges = json.load(f)["gauges"]
     done = make(Tides(river.sea_table(sys.argv[1]), gauges))
-    with open(harbour_tides.HARBOURS, "w") as f:
+    with open(harbour_tides.ALL, "w") as f:
         f.write('{"credit": ' + json.dumps(CREDIT) + ',\n"harbours": [\n'
                 + ",\n".join(json.dumps(h) for h in done) + "\n]}\n")
     print(f"{len(rivers.RIVERS)} rivers and harbours in {len(done)} "

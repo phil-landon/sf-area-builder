@@ -14,9 +14,10 @@ or however the Download options allow) and keeps. It holds:
   * the tide constants (heights and streams), so tides can be worked out
     on the phone for years ahead, when tide_pack/constants/KEY.sftide
     exists (made by tide_pack/build_tides.py), put right from tide gauges
-    where we have them (tide_pack/gauge_fix.py), with a few river harbours'
-    own tides (tide_pack/harbour_tides.py) and finer streams for
-    narrow channels and harbours added from this pack's chart and map
+    where we have them (tide_pack/gauge_fix.py) and by half an hour
+    elsewhere (tide_pack/half_hour.py), with rivers' and harbours' own
+    tides (tide_pack/harbour_tides.py) and finer streams for narrow
+    channels and harbours added from this pack's chart and map
     (tide_pack/narrow_streams.py).
 
 Which depth sources and tide model an area gets is worked out from where it
@@ -90,6 +91,7 @@ import build_basemap  # noqa: E402
 import build_chart_pack  # noqa: E402
 import check_pack  # noqa: E402
 import gauge_fix  # noqa: E402
+import half_hour  # noqa: E402
 import harbour_depths  # noqa: E402
 import harbour_tides  # noqa: E402
 import narrow_streams  # noqa: E402
@@ -170,9 +172,11 @@ def build(key, sources=None, chart_from=None):
                              f"{key}.sftide")
     tides = None
     if tide_key and os.path.exists(tide_path):
-        # Put right from tide gauges round the UK, Ireland and the North
-        # Sea, before anything here uses the heights.
+        # Put right before anything here uses the heights: from tide gauges
+        # round the UK, Ireland and the North Sea, and by half an hour
+        # everywhere else.
         tides = gauge_fix.apply(open(tide_path, "rb").read())
+        tides = half_hour.apply(tides)
     low_water = low_water_drop(tides) if tides else None
     if chart_from:
         chart = open(chart_from, "rb").read()
