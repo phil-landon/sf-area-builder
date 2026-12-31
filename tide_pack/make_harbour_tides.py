@@ -1,12 +1,12 @@
 """Work out the harbours' own tides along each river, for harbour_tides.py.
 
-Plain English: rivers.py draws each river as a line of points and says at
-which of them the tide is known, from a gauge (make_river_gauges.py), from
-the sea beside it, or from a river like it. Between two of those the tide
-goes gradually from one to the other, by distance. The line is then cut into
-stretches short enough that the tide is much the same along each, and every
-stretch becomes a "harbour" in gauges/rivers_and_harbours.json with circles that cover
-it.
+Plain English: rivers.py and rivers_europe.py draw each river as a line of
+points and say at which of them the tide is known, from a gauge
+(make_river_gauges.py), from the sea beside it, or from a river like it.
+Between two of those the tide goes gradually from one to the other, by
+distance. The line is then cut into stretches short enough that the tide is
+much the same along each, and every stretch becomes a "harbour" in
+gauges/rivers_and_harbours.json with circles that cover it.
 
 Usage: python3 tide_pack/make_harbour_tides.py SFTIDE_DIR
 where SFTIDE_DIR holds the squares' corrected tides (gauge_fix.py's output).
@@ -25,12 +25,16 @@ import gauge_fix  # noqa: E402
 import harbour_tides  # noqa: E402
 import make_river_gauges as river  # noqa: E402
 import rivers  # noqa: E402
+import rivers_europe  # noqa: E402
 
+RIVERS = rivers.RIVERS + rivers_europe.RIVERS
 CREDIT = ("Tides in rivers and harbours: Environment Agency flood and river "
           "level data from the real-time data API (Beta), and SEPA data, "
           "(c) Scottish Environment Protection Agency and database right "
           "2026, all rights reserved; both under the Open Government "
-          "Licence v3.0, changed for this pack.")
+          "Licence v3.0. TICON-4 (Hart-Davis et al., "
+          "doi.org/10.17882/109129) and Kartverket, both CC BY 4.0. "
+          "Changed for this pack.")
 SPACING = 0.6  # km between circles along a river, or less for narrow ones
 TURN, SCALE, REST = 5.0, 0.06, 0.25  # how much the tide may change along a
 # stretch: the main wave's degrees (2 minutes each) and size, and the sum of
@@ -118,7 +122,7 @@ def stretches(steps, m2):
 
 def make(tides):
     m2 = tides.names.index("M2")
-    parts = [(metres, part) for _, metres, points in rivers.RIVERS
+    parts = [(metres, part) for _, metres, points in RIVERS
              for part in stretches(along(points, metres, tides), m2)]
     middle = [part[len(part) // 2] for _, part in parts]
     lat = np.array([m[0] for m in middle])
@@ -141,11 +145,13 @@ def make(tides):
 def main():
     with open(river.GAUGES) as f:
         gauges = json.load(f)["gauges"]
+    with open(river.PUBLISHED) as f:
+        gauges += json.load(f)["gauges"]
     done = make(Tides(river.sea_table(sys.argv[1]), gauges))
     with open(harbour_tides.ALL, "w") as f:
         f.write('{"credit": ' + json.dumps(CREDIT) + ',\n"harbours": [\n'
                 + ",\n".join(json.dumps(h) for h in done) + "\n]}\n")
-    print(f"{len(rivers.RIVERS)} rivers and harbours in {len(done)} "
+    print(f"{len(RIVERS)} rivers and harbours in {len(done)} "
           f"stretches, {sum(len(h['area']) for h in done)} circles")
 
 

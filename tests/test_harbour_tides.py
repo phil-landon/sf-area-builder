@@ -18,6 +18,7 @@ import harbour_tides as own  # noqa: E402
 import make_harbour_tides as maker  # noqa: E402
 import make_river_gauges as river  # noqa: E402
 import rivers  # noqa: E402
+import rivers_europe  # noqa: E402
 
 NAMES = ["O1", "M2", "S2", "M4", "M6"]
 
@@ -75,7 +76,7 @@ class Apply(unittest.TestCase):
             self.assertLess(h["z0"], sum(size.values()), h["name"])
             self.assertTrue(h["area"], h["name"])
             for lat, lon, metres in h["area"]:
-                self.assertTrue(49 < lat < 61 and -8 < lon < 2, h["name"])
+                self.assertTrue(43 < lat < 71 and -8 < lon < 20, h["name"])
                 self.assertLessEqual(metres, 3000)
 
 
@@ -83,11 +84,38 @@ class Rivers(unittest.TestCase):
     """The hand-drawn lines, and the tide between two known points."""
 
     def test_every_river_has_a_known_tide_at_both_ends(self):
-        for name, metres, points in rivers.RIVERS:
+        for name, metres, points in maker.RIVERS:
             self.assertIsNotNone(points[0][3], name)
             self.assertIsNotNone(points[-1][3], name)
             for a, b in zip(points, points[1:]):  # no slipped digit
-                self.assertLess(river.km(*a[:2], *b[:2]), 16, (name, b[2]))
+                self.assertLess(river.km(*a[:2], *b[:2]), 24, (name, b[2]))
+
+    def test_every_published_gauge_asked_for_is_there(self):
+        with open(river.PUBLISHED) as f:
+            gauges = json.load(f)["gauges"]
+        self.assertEqual({tuple(g["place"]) for g in gauges}, {
+            p[3][1:] for _, _, points in rivers_europe.RIVERS
+            for p in points if p[3]})
+
+    def test_a_gauge_left_out_is_told_by_its_neighbours(self):
+        with open(river.PUBLISHED) as f:
+            gauges = json.load(f)["gauges"]
+        t = maker.Tides((build_tides.CONSTITUENTS, None, None, None, None),
+                        gauges)
+        m2 = t.names.index("M2")
+        for name, metres, points in rivers_europe.RIVERS:
+            if name not in ("Elbe", "Weser", "Loire", "Garonne"):
+                continue
+            for i in range(1, len(points) - 1):
+                lat, lon, place, tide = points[i]
+                if not tide or tide in (points[i - 1][3], points[i + 1][3]):
+                    continue
+                steps = maker.along((*points[:i], (lat, lon, place, None),
+                                     *points[i + 1:]), metres, t)
+                near = min(steps, key=lambda s: river.km(lat, lon, *s[:2]))
+                r = near[3][m2] / t.gauge(*tide)[m2]
+                self.assertLess(abs(np.degrees(np.angle(r))) * 2.07, 12, place)
+                self.assertLess(abs(abs(r) - 1), .12, place)
 
     def test_every_gauge_asked_for_is_there_and_better_than_the_sea(self):
         with open(river.GAUGES) as f:
@@ -171,6 +199,15 @@ class Fit(unittest.TestCase):
         ours, sea = ((self.e @ w).real for w in (got, self.sea))
         self.assertLess(river.minutes_out(self.true, ok, ours), 8)
         self.assertGreater(river.minutes_out(self.true, ok, sea), 25)
+
+
+class Dammed(unittest.TestCase):
+    def test_a_gauge_from_before_the_dams_is_not_used(self):
+        import make_gauge_fix
+        old = {"lat": 51.738, "lon": 3.903, "to": 1970}  # a lake since 1971
+        self.assertTrue(make_gauge_fix.gone(old))
+        self.assertFalse(make_gauge_fix.gone({**old, "to": 2022}))
+        self.assertFalse(make_gauge_fix.gone({**old, "lat": 51.35}))
 
 
 if __name__ == "__main__":

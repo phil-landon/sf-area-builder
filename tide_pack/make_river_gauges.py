@@ -18,6 +18,10 @@ READINGS_DIR keeps one small file a day, so "read" can be stopped and run
 again; a year is some 20 GB to download. SFTIDE_DIR holds the squares'
 corrected tides (gauge_fix.py's output), named like n52e001.sftide.
 Writes gauges/river_gauges.json.
+
+  python3 tide_pack/make_river_gauges.py published GAUGES.json
+GAUGES.json is list_gauges.mjs's (see make_gauge_fix.py). Writes the published
+waves of the gauges that rivers_europe.py names to gauges/published_gauges.json.
 """
 
 import glob
@@ -34,10 +38,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_tides  # noqa: E402
+import make_gauge_fix  # noqa: E402
 import narrow_streams  # noqa: E402
 import rivers  # noqa: E402
+import rivers_europe  # noqa: E402
 
 GAUGES = os.path.join(HERE, "gauges", "river_gauges.json")
+PUBLISHED = os.path.join(HERE, "gauges", "published_gauges.json")
 EA = "https://environment.data.gov.uk/flood-monitoring"
 SEPA = ("https://timeseries.sepa.org.uk/KiWIS/KiWIS?service=kisters"
         "&type=queryServices&datasource=0&format=json&request=")
@@ -296,6 +303,30 @@ def sea_table(folder):
             np.concatenate(waves))
 
 
+def published(listed):
+    """Keep the published waves of the gauges that rivers_europe.py asks for:
+    the nearest within NEAR whose owner allows it, the latest read first."""
+    with open(listed) as f:
+        gauges = [g for g in json.load(f)
+                  if g["commercial"] and not make_gauge_fix.gone(g)]
+    names = build_tides.CONSTITUENTS
+    out = []
+    for place in sorted({p[3][1:] for _, _, points in rivers_europe.RIVERS
+                         for p in points if p[3]}):
+        near = [g for g in gauges
+                if km(*place, g["lat"], g["lon"]) < NEAR and "M2" in g["waves"]]
+        if not near:
+            raise ValueError(f"no gauge at {place}")
+        g = max(near, key=lambda g: (g["to"] or 0, len(g["waves"])))
+        out.append({"id": g["id"], "place": place, "kind": "T", "waves": {
+            n: [round(x, 4) for x in g["waves"].get(n, (0, 0))]
+            for n in names}})
+    with open(PUBLISHED, "w") as f:
+        f.write('{"gauges": [\n' + ",\n".join(map(json.dumps, out))
+                + "\n]}\n")
+    print(f"{len(out)} published gauges")
+
+
 def fit(sea, want, gauge):
     """One gauge's entry, with how far out its high waters are."""
     names, speeds, lats, lons, waves = sea
@@ -352,7 +383,9 @@ def make(readings, folder):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "read":
+    if sys.argv[1] == "published":
+        published(sys.argv[2])
+    elif sys.argv[1] == "read":
         read(sys.argv[2], *map(int, sys.argv[3:4]))
     else:
         make(sys.argv[2], sys.argv[3])

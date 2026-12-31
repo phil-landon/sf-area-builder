@@ -8,7 +8,7 @@ down how far apart they are.
 The gauges are TICON-4 (https://doi.org/10.17882/109129, CC BY 4.0), read
 from the npm package @neaps/tide-database, which marks the gauges whose
 owners don't allow commercial use: those are LEFT OUT here. To get GAUGES.json
-(a list of {id, lat, lon, commercial, waves: {name: [metres, degrees]}}):
+(a list of {id, lat, lon, commercial, to, waves: {name: [metres, degrees]}}):
 
   npm install --ignore-scripts @neaps/tide-database
   node tide_pack/list_gauges.mjs > GAUGES.json
@@ -19,6 +19,7 @@ bucket's build/tides/), for every "nws" square.
 A gauge is left out when it is over 6 km from the model's sea, within 2 km
 of a better one, or so different from the model (M2 over 35 % or 30 degrees
 out) that it stands somewhere the model doesn't know, such as up a river.
+One read before dams changed the tide there is left out too (DAMMED).
 
 Usage:
   python3 tide_pack/make_gauge_fix.py make GAUGES.json MODEL_DIR
@@ -44,6 +45,10 @@ from areas import AREAS, tide_source  # noqa: E402
 FARTHEST_KM, SAME_KM = 6, 2
 # Where two gauges stand together, the owner whose copy is taken first.
 FIRST = {"bodc": 0, "cco": 1, "mi_c": 1, "refmar": 1, "rws": 1, "nhs": 1}
+# Dutch waters that dams and the Eastern Scheldt's storm barrier changed: a
+# gauge read there before that shows a tide that is gone.
+# (south, west, north, east, last year of the old tide)
+DAMMED = ((51.42, 3.66, 51.9, 4.8, 1992), (53.3, 6.1, 53.4, 6.3, 1969))
 COPIED = ("Mean sea level, seasons and weather are not taken from the gauges.")
 
 
@@ -103,10 +108,18 @@ def sea_of(lat, lon, size):
     return sea
 
 
+def gone(g):
+    """Whether a gauge was read before the sea was dammed off there."""
+    return g.get("to") is not None and any(
+        s <= g["lat"] <= n and w <= g["lon"] <= e and g["to"] <= year
+        for s, w, n, e, year in DAMMED)
+
+
 def choose(listed, lat, lon, names, heights):
     """The gauges to use, each with its "fix" for every wave."""
     kept = []
-    order = sorted((g for g in listed if g["commercial"]), key=lambda g: (
+    order = sorted((g for g in listed
+                    if g["commercial"] and "/" not in g["id"] and not gone(g)), key=lambda g: (
         FIRST.get(g["id"].split("-")[-1], 2), -g.get("years", 0)))
     for g in order:
         d = km(g["lat"], g["lon"], lat, lon)
