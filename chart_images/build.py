@@ -77,7 +77,11 @@ TILE = 512                  # pixels a tile: twice a web map's 256, for phones
 BLOCK = 8                   # tiles a side fetched in one picture: the service
                             # takes about as long for 4
 GUTTER = 64                 # extra pixels round it, so symbols aren't cut
-DPI = 120                   # at 120 harbour charts show from zoom 14
+# The service picks what to draw from the scale, and the scale from this. At
+# 120 harbour charts show from zoom 14, but there without their depth figures:
+# those need 88 or less (tried from Puerto Rico to Alaska), so 84.
+DPI = 120
+NEAR_DPI = 84               # for NEAR_ZOOM
 MIN_ZOOM = 8
 ALL_ZOOM = 13
 NEAR_ZOOM, NEAR_KM = 14, 5.0
@@ -176,7 +180,8 @@ def picture_url(zoom, bx, by):
         "LAYERS": LAYERS, "STYLES": "", "CRS": "EPSG:3857",
         "BBOX": ",".join(f"{v:.4f}" for v in box),
         "WIDTH": size, "HEIGHT": size, "FORMAT": "image/png",
-        "TRANSPARENT": "TRUE", "DPI": DPI})
+        "TRANSPARENT": "TRUE",
+        "DPI": NEAR_DPI if zoom == NEAR_ZOOM else DPI})
 
 
 def fetch(url):

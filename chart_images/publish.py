@@ -1,7 +1,8 @@
 """Which squares' chart images to make, and the list of those published.
 
   plan     prints a JSON list of squares: those in AREAS (comma separated, or
-           "missing": the ones not published yet, PER_RUN at a time), else
+           "missing": the ones not published yet, or "before:2027-01-01":
+           those and the ones made before that day; PER_RUN at a time), else
            today's share, so each square is made again once every DAYS days
   list     writes charts.json: the published list with this run's squares in
            place of their old entries
@@ -55,6 +56,10 @@ def plan(wanted, live, day):
     known = squares()
     if wanted == "missing":
         have = {e["key"] for e in live}
+        return [k for k in known if k not in have][:PER_RUN]
+    if wanted.startswith("before:"):
+        day = datetime.date.fromisoformat(wanted[7:].strip()).isoformat()
+        have = {e["key"] for e in live if e["made"][:10] >= day}
         return [k for k in known if k not in have][:PER_RUN]
     if wanted:
         keys = [k.strip() for k in wanted.split(",") if k.strip()]
