@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.join(ROOT, "tide_pack"))
 import build_tides  # noqa: E402
 import harbour_tides as own  # noqa: E402
 import make_harbour_tides as maker  # noqa: E402
+import make_river_gauges as river  # noqa: E402
+import rivers  # noqa: E402
 
 NAMES = ["O1", "M2", "S2", "M4", "M6"]
 
@@ -66,35 +68,109 @@ class Apply(unittest.TestCase):
         with open(own.HARBOURS) as f:
             table = json.load(f)
         self.assertIn("Open Government Licence", table["credit"])
-        self.assertEqual([h["name"] for h in table["harbours"]],
-                         [h[0] for h in maker.HARBOURS])
+        self.assertGreater(len(table["harbours"]), 300)
         for h in table["harbours"]:
             size = {n: a for n, (a, _) in h["waves"].items()}
-            self.assertEqual(max(size, key=size.get), "M2", h["name"])
-            # The mean is above the lowest tide by about the big waves' sum.
-            self.assertGreater(h["z0"], size["M2"] + size["S2"])
-            self.assertLess(h["z0"], sum(size.values()))
+            self.assertGreater(h["z0"], .9 * size["M2"], h["name"])
+            self.assertLess(h["z0"], sum(size.values()), h["name"])
+            self.assertTrue(h["area"], h["name"])
             for lat, lon, metres in h["area"]:
-                self.assertLess(np.hypot(lat - h["gauge"][0],
-                                         lon - h["gauge"][1]), 0.05)
-                self.assertLessEqual(metres, 2000)
+                self.assertTrue(49 < lat < 61 and -8 < lon < 2, h["name"])
+                self.assertLessEqual(metres, 3000)
+
+
+class Rivers(unittest.TestCase):
+    """The hand-drawn lines, and the tide between two known points."""
+
+    def test_every_river_has_a_known_tide_at_both_ends(self):
+        for name, metres, points in rivers.RIVERS:
+            self.assertIsNotNone(points[0][3], name)
+            self.assertIsNotNone(points[-1][3], name)
+            for a, b in zip(points, points[1:]):  # no slipped digit
+                self.assertLess(river.km(*a[:2], *b[:2]), 16, (name, b[2]))
+
+    def test_every_gauge_asked_for_is_there_and_better_than_the_sea(self):
+        with open(river.GAUGES) as f:
+            gauges = json.load(f)["gauges"]
+        self.assertEqual({(g["kind"], *g["place"]) for g in gauges},
+                         set(river.wanted()))
+        better = [g["minutesOut"]["own"] < g["minutesOut"]["sea"] + 1
+                  for g in gauges]
+        self.assertGreater(np.mean(better), .85)
+
+    def tides(self):
+        t = maker.Tides.__new__(maker.Tides)
+        t.names, t.lats, t.lons = NAMES, np.array([52.0]), np.array([1.0])
+        t.waves = np.array([[.05, 1.0, .3, .1, .02]], complex)
+        w = {n: [a, 0.0] for n, a in zip(NAMES, (.05, .5, .15, .1, .02))}
+        w["M2"] = [.5, 40.0]
+        t.gauges = {("F", 52.0, 1.2): w}
+        return t
+
+    LINE = ((52.0, 1.0, "Mouth", ("sea",)), (52.0, 1.1, "Reach", None),
+            (52.0, 1.2, "Quay", ("F", 52.0, 1.2)))
+
+    def test_the_tide_goes_gradually_from_the_sea_to_the_gauge(self):
+        steps = maker.along(self.LINE, 1000, self.tides())
+        m2 = np.array([s[3][1] for s in steps])
+        self.assertAlmostEqual(m2[0], 1.0)
+        self.assertAlmostEqual(abs(m2[-1]), .5)
+        late = -np.degrees(np.angle(m2))
+        self.assertTrue((np.diff(late) > 0).all())
+        self.assertAlmostEqual(late[-1], 40)
+        self.assertEqual([steps[0][2], steps[-1][2]], ["Mouth", "Quay"])
+
+    def test_cuts_where_the_tide_has_changed_and_leaves_no_gap(self):
+        steps = maker.along(self.LINE, 1000, self.tides())
+        parts = maker.stretches(steps, 1)
+        self.assertGreater(len(parts), 5)
+        self.assertEqual(sum(parts, []), steps)
+        for a, b in zip(steps, steps[1:]):
+            self.assertLess(river.km(*a[:2], *b[:2]), 1)
+
+    def test_a_river_like_another_changes_as_much(self):
+        t = self.tides()
+        whole = t.like(52.0, 1.0, (52.0, 1.0), ("F", 52.0, 1.2), 1.0)
+        half = t.like(52.0, 1.0, (52.0, 1.0), ("F", 52.0, 1.2), .5)
+        self.assertAlmostEqual(abs(whole[1]), .5)
+        self.assertAlmostEqual(np.degrees(np.angle(half[1])), -20)
+
+    def test_an_end_that_is_not_known_is_refused(self):
+        with self.assertRaises(ValueError):
+            maker.along(self.LINE[:2], 1000, self.tides())
 
 
 class Fit(unittest.TestCase):
-    def test_finds_how_the_tide_changes_on_its_way_in(self):
-        times = np.datetime64("2026-12-01T00:00") + np.arange(
-            0, 28 * 1440, 15).astype("timedelta64[m]")
-        speeds = build_tides.speeds(NAMES)
-        sea = np.array([.05, 1.0, .3, .1, .02], complex)
-        river = sea * np.array([1, .8 * np.exp(-1j), .8 * np.exp(-1j), 1.5, 1])
-        e = maker.turning(times, NAMES, 52.0)
-        noise = np.random.default_rng(1).normal(0, .1, len(times))
-        got = maker.fit(e, 4.2 + (e @ river).real + noise, speeds, sea)
-        np.testing.assert_allclose(got, river, atol=.02)
-        # And its high waters are where they should be, not at sea's times.
-        levels = (e @ river).real
-        self.assertLess(maker.minutes_out(times, levels, e, got), 5)
-        self.assertGreater(maker.minutes_out(times, levels, e, sea), 40)
+    """A gauge's own waves, found again from made-up readings."""
+
+    def setUp(self):
+        self.times = np.datetime64("2026-01-01T00:00") + np.arange(
+            0, 200 * 1440, 15).astype("timedelta64[m]")
+        self.speeds = build_tides.speeds(NAMES)
+        self.sea = np.array([.05, 1.0, .3, .1, .02], complex)
+        self.own = self.sea * np.array(
+            [1, .9 * np.exp(-.6j), .9 * np.exp(-.6j), 1.5, 1])
+        self.e = river.turning(self.times, NAMES, 52.0)
+        self.true = (self.e @ self.own).real
+        self.levels = 4.2 + self.true + np.random.default_rng(1).normal(
+            0, .1, len(self.times))
+
+    def test_all_the_readings(self):
+        self.levels[500:900] = np.nan
+        self.levels[2000] = 80  # a spike
+        ok = river.usable(self.levels)
+        mean, got = river.fit_full(self.e, self.levels, ok, NAMES, self.sea)
+        self.assertAlmostEqual(mean, 4.2, 1)
+        np.testing.assert_allclose(got, self.own, atol=.02)
+
+    def test_a_gauge_that_dries_still_gives_the_whole_tide(self):
+        dry = np.maximum(self.levels, 4.0)  # it stands on mud
+        ok = river.usable(dry)
+        _, got = river.fit_upper(self.e, dry, ok, self.speeds, self.sea)
+        np.testing.assert_allclose(got[1], self.own[1], atol=.08)
+        ours, sea = ((self.e @ w).real for w in (got, self.sea))
+        self.assertLess(river.minutes_out(self.true, ok, ours), 8)
+        self.assertGreater(river.minutes_out(self.true, ok, sea), 25)
 
 
 if __name__ == "__main__":

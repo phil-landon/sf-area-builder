@@ -1,209 +1,152 @@
-"""Work out a harbour's own tide from its gauge, for harbour_tides.py.
+"""Work out the harbours' own tides along each river, for harbour_tides.py.
 
-Plain English: the Environment Agency's gauges can be read for the last four
-weeks. That is too short to find every wave by itself, but long enough to
-say how the sea's tide changes on its way in: how much later and smaller the
-twice-a-day waves are, and the same for the once-a-day, four- and six-times-
-a-day ones. The sea's waves come from the packs' corrected tides
-(gauge_fix.py); each kind is turned and scaled to fit the readings best.
+Plain English: rivers.py draws each river as a line of points and says at
+which of them the tide is known, from a gauge (make_river_gauges.py), from
+the sea beside it, or from a river like it. Between two of those the tide
+goes gradually from one to the other, by distance. The line is then cut into
+stretches short enough that the tide is much the same along each, and every
+stretch becomes a "harbour" in gauges/harbours.json with circles that cover
+it.
 
-A harbour is only worth it if this makes a time it has NOT seen better, so
-"check" fits each half of the readings and tests it on the other half.
-
-Usage:
-  python3 tide_pack/make_harbour_tides.py make SFTIDE_DIR
-  python3 tide_pack/make_harbour_tides.py check SFTIDE_DIR
-where SFTIDE_DIR holds the squares' corrected tides (gauge_fix.py's output),
-named like n52e001.sftide.
+Usage: python3 tide_pack/make_harbour_tides.py SFTIDE_DIR
+where SFTIDE_DIR holds the squares' corrected tides (gauge_fix.py's output).
 """
 
 import json
 import os
 import sys
-import urllib.request
-from concurrent.futures import ProcessPoolExecutor
-from functools import partial
 
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_tides  # noqa: E402
+import gauge_fix  # noqa: E402
 import harbour_tides  # noqa: E402
-import narrow_streams  # noqa: E402
+import make_river_gauges as river  # noqa: E402
+import rivers  # noqa: E402
 
-API = "https://environment.data.gov.uk/flood-monitoring/id"
-CREDIT = ("Tides of some harbours: this uses Environment Agency flood and "
-          "river level data from the real-time data API (Beta), Open "
-          "Government Licence v3.0, changed for this pack.")
-
-# name, the gauge (its place, to find it by), the square whose sea tide it
-# starts from, and the circles that cover the harbour but not the open sea.
-HARBOURS = (
-    ("Southwold Harbour", (52.3158, 1.6701), "n52e001",
-     [[52.3158, 1.6701, 650], [52.318, 1.660, 700]]),
-    ("Orford", (52.0895, 1.5407), "n52e001", [[52.0895, 1.5407, 1500]]),
-    ("Great Yarmouth, Haven Bridge", (52.6067, 1.7234), "n52e001",
-     [[52.6067, 1.7234, 700]]),
-    ("Christchurch Harbour", (50.7303, -1.7734), "n50w003",
-     [[50.7303, -1.7734, 700], [50.727, -1.760, 900]]),
-    ("Boston, Hobhole", (52.9391, 0.0297), "n52e000",
-     [[52.9391, 0.0297, 1500]]),
-)
-STEP = 15  # minutes between readings
+CREDIT = ("Tides in rivers and harbours: Environment Agency flood and river "
+          "level data from the real-time data API (Beta), and SEPA data, "
+          "(c) Scottish Environment Protection Agency and database right "
+          "2026, all rights reserved; both under the Open Government "
+          "Licence v3.0, changed for this pack.")
+SPACING = 0.6  # km between circles along a river, or less for narrow ones
+TURN, SCALE, REST = 5.0, 0.06, 0.25  # how much the tide may change along a
+# stretch: the main wave's degrees (2 minutes each) and size, and the sum of
+# all the waves' changes in metres
+SEA_WITHIN = 30  # km
 
 
-def kind(speed):
-    """How many times a day, near enough, a wave of this speed comes."""
-    return int(round(speed / 14.5))
+class Tides:
+    """What rivers.py's points can ask for."""
+
+    def __init__(self, sea, gauges):
+        self.names, _, self.lats, self.lons, self.waves = sea
+        self.gauges = {(g["kind"], *g["place"]): g["waves"] for g in gauges}
+
+    def sea(self, lat, lon):
+        d = river.km(lat, lon, self.lats, self.lons)
+        if d.min() > SEA_WITHIN:
+            raise ValueError(f"no sea near {lat}, {lon}")
+        return self.waves[d.argmin()].astype(complex)
+
+    def gauge(self, *which):
+        w = self.gauges[which]
+        return np.array([w[n][0] * np.exp(-1j * np.radians(w[n][1]))
+                         for n in self.names])
+
+    def like(self, lat, lon, mouth, which, part):
+        """The sea's here, changed as much as from [mouth] to the gauge."""
+        sea = self.sea(*mouth)
+        big = np.abs(sea) > .004
+        r = np.where(big, self.gauge(*which) / np.where(big, sea, 1), 1)
+        r = np.where(r == 0, 1, r)
+        return self.sea(lat, lon) * np.exp(
+            part * (np.log(np.clip(np.abs(r), .3, 3)) + 1j * np.angle(r)))
+
+    def at(self, lat, lon, tide):
+        if tide is None:
+            return None
+        if tide[0] == "sea":
+            return self.sea(*(tide[1:] or (lat, lon)))
+        if tide[0] == "waves":
+            waves = self.sea(lat, lon)  # for any it doesn't have
+            for n, (metres, late) in tide[1].items():
+                waves[self.names.index(n)] = metres * np.exp(
+                    -1j * np.radians(late))
+            return waves
+        if tide[0] == "like":
+            return self.like(lat, lon, tide[1:3], tide[3:6], tide[6])
+        return self.gauge(*tide)
 
 
-def fetch(url, tries=3):
-    for left in range(tries - 1, -1, -1):
-        try:
-            with urllib.request.urlopen(url, timeout=25) as r:
-                return json.load(r)["items"]
-        except OSError:  # slow now and then: ask again
-            if not left:
-                raise
-
-
-def readings(place):
-    """(times, levels) of the gauge at a place, over the last four weeks."""
-    lat, lon = place
-    found = fetch(f"{API}/stations?parameter=level&lat={lat}&long={lon}"
-                  "&dist=1")
-    best = []
-    for s in found:
-        near = np.hypot(float(s["lat"]) - lat, float(s["long"]) - lon)
-        ms = s["measures"]
-        for m in ms if isinstance(ms, list) else [ms]:
-            if near < 0.002 and m.get("qualifier") == "Tidal Level":
-                url = m["@id"].replace("http:", "https:")
-                got = [(r["dateTime"][:16], r["value"])
-                       for r in fetch(url + "/readings?_limit=5000&since="
-                                      + since())
-                       if isinstance(r["value"], (int, float))]
-                if len(got) > len(best):
-                    best = got
-    best.sort()
-    return (np.array([t for t, _ in best], "datetime64[m]"),
-            np.array([v for _, v in best], float))
-
-
-def since():
-    return str(np.datetime64("now", "s") - np.timedelta64(28, "D")) + "Z"
-
-
-def sea_waves(path, place):
-    """(names, speeds, complex waves) of the sea square nearest a place."""
-    with open(path, "rb") as f:
-        meta, _, z0, per = narrow_streams.read_tides(f.read())
-    rows, cols = z0.shape
-    r, c = np.nonzero(~np.isnan(z0))
-    lat = meta["south"] + (r + .5) * (meta["north"] - meta["south"]) / rows
-    lon = meta["west"] + (c + .5) * (meta["east"] - meta["west"]) / cols
-    i = np.hypot(lat - place[0],
-                 (lon - place[1]) * np.cos(np.radians(place[0]))).argmin()
-    if np.hypot(lat[i] - place[0], lon[i] - place[1]) > 0.06:
-        raise ValueError(f"{path} has no sea near {place}")
-    w = per[r[i], c[i]]
-    return ([k["name"] for k in meta["constituents"]],
-            np.array([k["speed"] for k in meta["constituents"]]),
-            w[:, 0] * np.exp(-1j * np.radians(w[:, 1])))
-
-
-def turning(times, names, lat):
-    """Each wave's turning at each time: level = real(turning @ waves)."""
-    f, vu = build_tides.fuv(times, names, lat)
-    return f * np.exp(1j * np.radians(vu))
-
-
-def fit(e, levels, speeds, waves, kinds=(1, 2, 4, 6)):
-    """The sea's waves, each kind turned and scaled to fit the levels."""
-    of = np.array([kind(s) for s in speeds])
-    sums = [e[:, of == k] @ waves[of == k] for k in kinds]
-    x = np.column_stack([np.ones(len(levels))]
-                        + [p for s in sums for p in (s.real, -s.imag)])
-    rest = levels - (e[:, ~np.isin(of, kinds)]
-                     @ waves[~np.isin(of, kinds)]).real
-    b = np.linalg.lstsq(x, rest, rcond=None)[0]
-    out = waves.copy()
-    for i, k in enumerate(kinds):
-        out[of == k] *= b[1 + 2 * i] + 1j * b[2 + 2 * i]
+def along(points, metres, tides):
+    """[(lat, lon, name, waves)] every few hundred metres up the line."""
+    place = np.array([p[:2] for p in points], float)
+    known = [tides.at(*p[:2], p[3]) for p in points]
+    if known[0] is None or known[-1] is None:
+        raise ValueError(f"{points[0][2]}: the ends must be known")
+    if len(points) == 1:
+        return [(*place[0], points[0][2], known[0])]
+    leg = [river.km(*a, *b) for a, b in zip(place, place[1:])]
+    dist = np.r_[0, np.cumsum(leg)]
+    at = [i for i, k in enumerate(known) if k is not None]
+    step = min(SPACING, metres / 1000 * .8)
+    out = []
+    for x in np.linspace(0, dist[-1],
+                         max(2, int(np.ceil(dist[-1] / step)) + 1)):
+        here = [np.interp(x, dist, place[:, i]) for i in (0, 1)]
+        waves = sum(np.interp(x, dist[at], np.eye(len(at))[i]) * known[a]
+                    for i, a in enumerate(at))
+        out.append((*here, points[np.abs(dist - x).argmin()][2], waves))
     return out
 
 
-def tops(times, levels, sign=1):
-    """High waters (low with sign -1): minutes since the first time."""
-    from scipy.signal import find_peaks, savgol_filter
-    t = (times - times[0]) / np.timedelta64(1, "m")
-    grid = np.arange(0, t[-1], STEP)
-    h = savgol_filter(sign * np.interp(grid, t, levels), 7, 2)
-    return grid[find_peaks(h, distance=32, prominence=.25)[0]]
+def stretches(steps, m2):
+    """The line cut where the tide has changed enough to matter."""
+    out = [[steps[0]]]
+    for s in steps[1:]:
+        first = out[-1][0][3]
+        r = s[3][m2] / first[m2]
+        if (abs(np.degrees(np.angle(r))) > TURN or abs(abs(r) - 1) > SCALE
+                or np.abs(s[3] - first).sum() > REST):
+            out.append([])
+        out[-1].append(s)
+    return out
 
 
-def minutes_out(times, levels, e, waves, sign=1):
-    """How far out our high (or low) waters are, on average."""
-    real = tops(times, levels, sign)
-    ours = tops(times, (e @ waves).real, sign)
-    d = np.array([abs(ours - t).min() for t in real])
-    return d[d < 180].mean()
-
-
-def check(folder, harbour):
-    """One harbour's line of the check."""
-    name, place, square, _ = harbour
-    times, levels = readings(place)
-    names, speeds, sea = sea_waves(
-        os.path.join(folder, square + ".sftide"), place)
-    e = turning(times, names, place[0])
-    half = len(times) // 2
-    row = []
-    for train, test in ((np.s_[:half], np.s_[half:]),
-                        (np.s_[half:], np.s_[:half])):
-        own = fit(e[train], levels[train], speeds, sea)
-        for sign in (1, -1):
-            row.append("%s %.0f -> %.0f" % (
-                "high" if sign == 1 else "low",
-                *(minutes_out(times[test], levels[test], e[test], w, sign)
-                  for w in (sea, own))))
-    return f"{name:30} {' | '.join(row)} ({len(times)} readings)"
-
-
-def make(folder, harbour):
-    """One harbour's entry in harbours.json."""
-    name, place, square, area = harbour
-    times, levels = readings(place)
-    if len(times) < 2000:
-        raise ValueError(f"{name}: only {len(times)} readings")
-    names, speeds, sea = sea_waves(
-        os.path.join(folder, square + ".sftide"), place)
-    own = fit(turning(times, names, place[0]), levels, speeds, sea)
-    amp, g = np.abs(own), np.mod(-np.degrees(np.angle(own)), 360)
-    low = build_tides.lowest_astronomical_tide(
-        np.zeros(1), amp[:, None], g[:, None], names, place[0])[0]
-    return {"name": name, "gauge": list(place), "area": area,
-            "from": str(times[0]), "to": str(times[-1]),
-            "z0": round(float(-low), 3),
-            "waves": {n: [round(float(a), 4), round(float(p), 1)]
-                      for n, a, p in zip(names, amp, g)}}
+def make(tides):
+    m2 = tides.names.index("M2")
+    parts = [(metres, part) for _, metres, points in rivers.RIVERS
+             for part in stretches(along(points, metres, tides), m2)]
+    middle = [part[len(part) // 2] for _, part in parts]
+    lat = np.array([m[0] for m in middle])
+    waves = np.array([m[3] for m in middle])
+    amp, g = np.abs(waves), np.mod(-np.degrees(np.angle(waves)), 360)
+    low = np.zeros(len(parts))
+    for degree in np.unique(lat.round()):  # it hardly changes with latitude
+        at = lat.round() == degree
+        low[at] = build_tides.lowest_astronomical_tide(
+            np.zeros(at.sum()), amp[at].T, g[at].T, tides.names, degree)
+    return [{"name": middle[i][2],
+             "area": [[round(float(a), 4), round(float(b), 4), metres]
+                      for a, b, _, _ in part],
+             "z0": round(float(-low[i]), 3),
+             "waves": {n: [round(float(a), 4), round(float(p), 1)]
+                       for n, a, p in zip(tides.names, amp[i], g[i])}}
+            for i, (metres, part) in enumerate(parts)]
 
 
 def main():
-    work = {"make": make, "check": check}[sys.argv[1]]
-    with ProcessPoolExecutor() as pool:  # one harbour each: they are slow
-        done = list(pool.map(partial(work, sys.argv[2]), HARBOURS))
-    if work is check:
-        print("minutes out, sea's tide -> own tide, each half of the readings"
-              " tested on the other's fit", *done, sep="\n")
-        return
+    with open(river.GAUGES) as f:
+        gauges = json.load(f)["gauges"]
+    done = make(Tides(river.sea_table(sys.argv[1]), gauges))
     with open(harbour_tides.HARBOURS, "w") as f:
-        json.dump({"credit": CREDIT, "harbours": done}, f, indent=1)
-        f.write("\n")
-    for h in done:
-        print(f"{h['name']}: main tide {h['waves']['M2'][0]:.2f} m, mean "
-              f"level {h['z0']:.2f} m above the lowest tide")
+        f.write('{"credit": ' + json.dumps(CREDIT) + ',\n"harbours": [\n'
+                + ",\n".join(json.dumps(h) for h in done) + "\n]}\n")
+    print(f"{len(rivers.RIVERS)} rivers and harbours in {len(done)} "
+          f"stretches, {sum(len(h['area']) for h in done)} circles")
 
 
 if __name__ == "__main__":

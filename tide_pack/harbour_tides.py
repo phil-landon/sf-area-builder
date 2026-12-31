@@ -1,15 +1,17 @@
-"""Give a few harbours up a river a tide of their own.
+"""Give rivers and harbours a tide of their own.
 
-Plain English: the tide model knows the sea outside a harbour, not the river
-behind the mouth, where the tide comes later and is often smaller. For most
-harbours that makes no odds. For a few it is an hour or more, so there the
-harbour's own tide gauge is used instead: make_harbour_tides.py works out
-each wave from its readings and writes gauges/harbours.json. This puts the
-ones in or beside a pack's area into the header of its tides ("harbours"),
-where an older reader takes no notice of them.
+Plain English: the tide model knows the sea outside, not the river behind the
+mouth, where the tide comes later and changes size: at London Bridge it is an
+hour and a half after the sea's. So there the tide comes from the gauges along
+the river instead. rivers.py draws the rivers, make_river_gauges.py works out
+the tide at their gauges, and make_harbour_tides.py what it is along each
+stretch, in gauges/harbours.json. This puts the ones in or beside a pack's
+area into the header of its tides ("harbours"), where an older reader takes
+no notice of them.
 
 Each harbour has a name, the circles that cover it ([latitude, longitude,
-metres], drawn so as not to reach the open sea), how far its mean level is
+metres];
+where two overlap, the one a point is deepest inside counts), how far its mean level is
 above its lowest astronomical tide ("z0"), and its waves: amplitude in
 metres and phase in degrees for each of the pack's constituents, in order.
 

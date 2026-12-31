@@ -32,7 +32,7 @@ worked out from where it is:
 | | Europe | USA | Elsewhere |
 |---|---|---|---|
 | Depths | EMODnet (~115 m) + GEBCO | NOAA BlueTopo (resampled to ~115 m) + GEBCO | GEBCO (~460 m) |
-| Tides | Copernicus North West Shelf (1.5 km), put right from tide gauges as each pack is built (`../tide_pack/gauge_fix.py`), with a few river harbours' own tides (`../tide_pack/harbour_tides.py`), or Iberia-Biscay-Ireland (2.5 km) | Copernicus global FES2014 tide (9 km), with NOAA tidal current stations for streams in the bays | Copernicus global tide (9 km) |
+| Tides | Copernicus North West Shelf (1.5 km), put right from tide gauges as each pack is built (`../tide_pack/gauge_fix.py`), with rivers' and harbours' own tides (`../tide_pack/harbour_tides.py`, drawn in `../tide_pack/rivers.py`), or Iberia-Biscay-Ireland (2.5 km) | Copernicus global FES2014 tide (9 km), with NOAA tidal current stations for streams in the bays | Copernicus global tide (9 km) |
 
 `python3 areas.py` lists every area with the sources it gets. An area can
 say tides "none" in `grid.csv` (the Baltic), and routes there say "No
