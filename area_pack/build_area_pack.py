@@ -14,7 +14,8 @@ or however the Download options allow) and keeps. It holds:
   * the tide constants (heights and streams), so tides can be worked out
     on the phone for years ahead, when tide_pack/constants/KEY.sftide
     exists (made by tide_pack/build_tides.py), put right from tide gauges
-    where we have them (tide_pack/gauge_fix.py), with finer streams for
+    where we have them (tide_pack/gauge_fix.py), with a few river harbours'
+    own tides (tide_pack/harbour_tides.py) and finer streams for
     narrow channels and harbours added from this pack's chart and map
     (tide_pack/narrow_streams.py).
 
@@ -90,6 +91,7 @@ import build_chart_pack  # noqa: E402
 import check_pack  # noqa: E402
 import gauge_fix  # noqa: E402
 import harbour_depths  # noqa: E402
+import harbour_tides  # noqa: E402
 import narrow_streams  # noqa: E402
 import noaa_currents  # noqa: E402
 import osm_extract  # noqa: E402
@@ -219,6 +221,8 @@ def build(key, sources=None, chart_from=None):
                   "yet; pack built with the model's streams only")
         if stations:
             tides = noaa_currents.add_stations(tides, parsed, stations)
+        # A few harbours up a river have their own tide.
+        tides = harbour_tides.apply(tides)
         sections.append(("tides", "SFTIDE01", tides))
         n, = struct.unpack_from("<I", tides, 8)
         tmeta = json.loads(tides[12:12 + n])
