@@ -48,7 +48,8 @@ class Tides:
 
     def __init__(self, sea, gauges):
         self.names, _, self.lats, self.lons, self.waves = sea
-        self.gauges = {(g["kind"], *g["place"]): g["waves"] for g in gauges}
+        self.gauges = {(g["kind"], *g["place"]): g for g in gauges}
+        self.lowest = {}
 
     def sea(self, lat, lon):
         d = river.km(lat, lon, self.lats, self.lons)
@@ -57,7 +58,7 @@ class Tides:
         return self.waves[d.argmin()].astype(complex)
 
     def gauge(self, *which):
-        w = self.gauges[which]
+        w = self.gauges[which]["waves"]
         return np.array([w[n][0] * np.exp(-1j * np.radians(w[n][1]))
                          for n in self.names])
 
@@ -71,7 +72,7 @@ class Tides:
             part * (np.log(np.clip(np.abs(r), .3, 3)) + 1j * np.angle(r)))
 
     def at(self, lat, lon, tide):
-        if tide is None:
+        if tide is None or tide[0] == "low":
             return None
         if tide[0] == "sea":
             return self.sea(*(tide[1:] or (lat, lon)))
@@ -83,20 +84,56 @@ class Tides:
             return waves
         if tide[0] == "like":
             return self.like(lat, lon, tide[1:3], tide[3:6], tide[6])
-        return self.gauge(*tide)
+        return self.gauge("U" if tide[0] == "D" else tide[0], *tide[1:3])
+
+
+    def mean(self, lat, lon, tide):
+        """How far the mean level is above what heights count from there."""
+        if tide[0] not in "FUD":
+            return self.lowest[(lat, lon)]
+        kind = "U" if tide[0] == "D" else tide[0]
+        sea, lowest = self.gauges[(kind, *tide[1:3])]["mean"]
+        if tide[0] == "U" or "sea" in tide:
+            return sea
+        if len(tide) > 3:  # a second gauge says how low the river falls
+            its_sea, its_lowest = self.gauges[("F", *tide[3:])]["mean"]
+            return sea - its_sea + its_lowest
+        return lowest
+
+    def find_lowest(self, rivers):
+        """How far the lowest tide is below the mean, at each point of the
+        [rivers] that has no gauge of ours."""
+        points = [p for _, _, line in rivers for p in line
+                  if p[3] and p[3][0] not in "FUD"]
+        # A river "like" another may not empty as that one does, so its
+        # heights count from the lowest tide of the sea beside it.
+        waves = np.array([self.sea(*p[:2]) if p[3][0] in ("like", "low")
+                          else self.at(*p[:2], p[3]) for p in points])
+        lat = np.array([p[0] for p in points])
+        for degree in np.unique(lat.round()):  # it hardly changes with this
+            at = np.flatnonzero(lat.round() == degree)
+            low = build_tides.lowest_astronomical_tide(
+                np.zeros(len(at)), np.abs(waves[at]).T,
+                np.mod(-np.degrees(np.angle(waves[at])), 360).T,
+                self.names, degree)
+            self.lowest.update({points[i][:2]: float(-z)
+                                for i, z in zip(at, low)})
 
 
 def along(points, metres, tides):
-    """[(lat, lon, name, waves)] every few hundred metres up the line."""
+    """[(lat, lon, name, waves, mean level)] every few hundred metres."""
     place = np.array([p[:2] for p in points], float)
     known = [tides.at(*p[:2], p[3]) for p in points]
     if known[0] is None or known[-1] is None:
         raise ValueError(f"{points[0][2]}: the ends must be known")
     if len(points) == 1:
-        return [(*place[0], points[0][2], known[0])]
+        return [(*place[0], points[0][2], known[0], tides.mean(
+            *points[0][:2], points[0][3]))]
     leg = [river.km(*a, *b) for a, b in zip(place, place[1:])]
     dist = np.r_[0, np.cumsum(leg)]
     at = [i for i, k in enumerate(known) if k is not None]
+    low = [i for i, p in enumerate(points) if p[3]]
+    means = [tides.mean(*points[i][:2], points[i][3]) for i in low]
     step = min(SPACING, metres / 1000 * .8)
     out = []
     for x in np.linspace(0, dist[-1],
@@ -104,7 +141,8 @@ def along(points, metres, tides):
         here = [np.interp(x, dist, place[:, i]) for i in (0, 1)]
         waves = sum(np.interp(x, dist[at], np.eye(len(at))[i]) * known[a]
                     for i, a in enumerate(at))
-        out.append((*here, points[np.abs(dist - x).argmin()][2], waves))
+        out.append((*here, points[np.abs(dist - x).argmin()][2], waves,
+                    float(np.interp(x, dist[low], means))))
     return out
 
 
@@ -115,7 +153,8 @@ def stretches(steps, m2):
         first = out[-1][0][3]
         r = s[3][m2] / first[m2]
         if (abs(np.degrees(np.angle(r))) > TURN or abs(abs(r) - 1) > SCALE
-                or np.abs(s[3] - first).sum() > REST):
+                or np.abs(s[3] - first).sum() > REST
+                or abs(s[4] - out[-1][0][4]) > REST):
             out.append([])
         out[-1].append(s)
     return out
@@ -123,21 +162,16 @@ def stretches(steps, m2):
 
 def make(tides):
     m2 = tides.names.index("M2")
+    tides.find_lowest(RIVERS)
     parts = [(metres, part) for _, metres, points in RIVERS
              for part in stretches(along(points, metres, tides), m2)]
     middle = [part[len(part) // 2] for _, part in parts]
-    lat = np.array([m[0] for m in middle])
     waves = np.array([m[3] for m in middle])
     amp, g = np.abs(waves), np.mod(-np.degrees(np.angle(waves)), 360)
-    low = np.zeros(len(parts))
-    for degree in np.unique(lat.round()):  # it hardly changes with latitude
-        at = lat.round() == degree
-        low[at] = build_tides.lowest_astronomical_tide(
-            np.zeros(at.sum()), amp[at].T, g[at].T, tides.names, degree)
     return [{"name": middle[i][2],
              "area": [[round(float(a), 4), round(float(b), 4), metres]
-                      for a, b, _, _ in part],
-             "z0": round(float(-low[i]), 3),
+                      for a, b, *_ in part],
+             "z0": round(middle[i][4], 3),
              "waves": {n: [round(float(a), 4), round(float(p), 1)]
                        for n, a, p in zip(tides.names, amp[i], g[i])}}
             for i, (metres, part) in enumerate(parts)]
@@ -149,7 +183,7 @@ def main():
     with open(river.PUBLISHED) as f:
         gauges += json.load(f)["gauges"]
     done = make(Tides(river.sea_table(sys.argv[1]), gauges))
-    with open(harbour_tides.ALL, "w") as f:
+    with open(harbour_tides.HARBOURS, "w") as f:
         f.write('{"credit": ' + json.dumps(CREDIT) + ',\n"harbours": [\n'
                 + ",\n".join(json.dumps(h) for h in done) + "\n]}\n")
     print(f"{len(RIVERS)} rivers and harbours in {len(done)} "
