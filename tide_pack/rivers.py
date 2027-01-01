@@ -3,13 +3,22 @@
 Each is a line of points up the water: (latitude, longitude, name, tide).
 "tide" says what is known there:
   ("F", lat, lon)  the gauge at that place, from all its readings;
+  ("F", lat, lon, "sea")  the same, and heights are from the sea's lowest tide,
+                   though the gauge inside doesn't fall as low;
   ("U", lat, lon)  the same for a gauge that dries out: only its readings
-                   above the mud count;
+                   above the mud count, and heights are from the sea's lowest
+                   tide;
+  ("D", lat, lon)  the same gauge, where the river's bed is well above the
+                   sea's lowest tide: heights are from the bed;
+  ("D", lat, lon, lat, lon)  the same, but heights are from the lowest tide at
+                   a second gauge ("F"), near by, that doesn't dry;
   ("sea",) or ("sea", lat, lon)  the sea's own tide beside the point, or there;
   ("like", mouth lat, lon, gauge kind, lat, lon, part)  no gauge here: the
                    sea's, changed as much as at the gauge of a river like it
                    (part 0 to 1);
   ("waves", {...})  a gauge's waves as published: metres, and degrees late;
+  ("low",)         between its neighbours like None, but heights are still
+                   from the sea's lowest tide;
   None             between its neighbours, by distance along the line.
 Rivers with no gauge we may use and none like them near by (the Ribble, the
 Nith) are left out: no tide is better there than a wrong one.
@@ -18,7 +27,7 @@ The number after a river's name is how far each side of the line it reaches,
 in metres.
 """
 
-F, U = "F", "U"
+F, U, D = "F", "U", "D"
 # The sound east of Islay hardly rises and falls, so the model's small error
 # makes it over an hour wrong there. TICON-4's gauge (port_ellen_islay-isl-
 # gbr-bodc; its credit is with gauge_fix.py's).
@@ -67,10 +76,10 @@ RIVERS = (
         (51.408, 0.610, "Medway, Darnet Ness", None),
         (51.405, 0.565, "Gillingham", None),
         (51.402, 0.537, "Chatham", None),
-        (51.390, 0.503, "Rochester", None),
+        (51.390, 0.503, "Rochester", ("low",)),
         (51.375, 0.470, "Cuxton", None),
         (51.355, 0.455, "Halling", None),
-        (51.329, 0.452, "Snodland", (U, 51.329, 0.452)))),
+        (51.329, 0.452, "Snodland", (D, 51.329, 0.452)))),
     ("Swale", 2000, (
         (51.416, 0.742, "Queenborough", (U, 51.416, 0.742)),
         (51.388, 0.755, "Kingsferry", None),
@@ -98,14 +107,14 @@ RIVERS = (
         (51.745, 0.945, "Blackwater entrance", ("sea", 51.735, 1.0)),
         (51.738, 0.885, "Bradwell", None),
         (51.715, 0.800, "Thirslet Creek", None),
-        (51.695, 0.755, "Mayland", None),
+        (51.695, 0.755, "Mayland", ("low",)),
         (51.722, 0.735, "Osea Island", None),
-        (51.732, 0.705, "Heybridge Basin", (F, 51.729, 0.709)))),
+        (51.732, 0.705, "Heybridge Basin", (D, 51.729, 0.709)))),
     ("Colne", 1000, (
         (51.790, 1.010, "Colne entrance", ("sea", 51.78, 1.03)),
         (51.808, 1.015, "Brightlingsea", None),
         (51.852, 0.963, "Wivenhoe", (U, 51.852, 0.963)),
-        (51.880, 0.930, "Colchester, the Hythe", (U, 51.852, 0.963)))),
+        (51.880, 0.930, "Colchester, the Hythe", (D, 51.852, 0.963)))),
     ("Orwell and Stour", 1200, (
         (51.948, 1.292, "Harwich", (F, 51.948, 1.292)),
         (51.990, 1.262, "Levington", None),
@@ -116,8 +125,8 @@ RIVERS = (
         (52.000, 1.385, "Felixstowe Ferry", ("sea", 51.98, 1.42)),
         (52.040, 1.340, "Waldringfield", None),
         (52.090, 1.320, "Woodbridge", (U, 52.087, 1.317)))),
-    ("Alde and Ore", 1500, (
-        (52.090, 1.541, "Orford", (F, 52.090, 1.541)),
+    ("Alde and Ore", 700, (  # the beach at Aldeburgh has the sea's tide
+        (52.090, 1.541, "Orford", (F, 52.090, 1.541, "sea")),
         (52.143, 1.598, "Aldeburgh", None),
         (52.160, 1.530, "Iken", None),
         (52.165, 1.495, "Snape", (F, 52.165, 1.495)))),
@@ -128,7 +137,7 @@ RIVERS = (
         (52.572, 1.738, "Great Yarmouth, harbour mouth",
          (F, 52.572, 1.738)),
         (52.607, 1.723, "Great Yarmouth, Haven Bridge",
-         (F, 52.607, 1.723)),
+         (F, 52.607, 1.723, "sea")),
         (52.612, 1.710, "Breydon Bridge", (F, 52.612, 1.715)),
         (52.596, 1.670, "Breydon Water", None),
         (52.578, 1.650, "Burgh Castle", (F, 52.578, 1.650)),
@@ -146,8 +155,8 @@ RIVERS = (
         (52.482, 1.670, "Burgh St Peter", (F, 52.482, 1.671)),
         (52.468, 1.600, "Aldeby", None),
         (52.460, 1.562, "Beccles", (F, 52.465, 1.564)))),
-    ("Oulton Broad", 900, (
-        (52.475, 1.713, "Oulton Broad", (F, 52.475, 1.710)),
+    ("Oulton Broad", 500, (  # not past the lock, where the sea's tide is
+        (52.474, 1.704, "Oulton Broad", (F, 52.475, 1.710)),
         (52.482, 1.690, "Oulton Dyke", (F, 52.475, 1.710)))),
     ("Bure", 700, (
         (52.613, 1.723, "Great Yarmouth Yacht Station",
@@ -175,9 +184,11 @@ RIVERS = (
         (53.635, -0.170, "Immingham", (F, 53.630, -0.188)),
         (53.690, -0.230, "Humber, Paull", None),
         (53.735, -0.325, "Hull", (U, 53.740, -0.331)),
-        (53.715, -0.440, "Humber Bridge", (U, 53.719, -0.434)),
+        (53.715, -0.440, "Humber Bridge",
+         (D, 53.719, -0.434, 53.677, -0.525)),
         (53.695, -0.535, "South Ferriby", (F, 53.677, -0.525)),
-        (53.705, -0.600, "Brough", (U, 53.727, -0.586)))),
+        (53.705, -0.600, "Brough",
+         (D, 53.727, -0.586, 53.677, -0.525)))),
     ("Trent", 1000, (
         (53.690, -0.680, "Trent Falls", (F, 53.677, -0.525)),
         (53.592, -0.738, "Keadby", (F, 53.592, -0.738)))),
@@ -254,7 +265,7 @@ RIVERS = (
         (53.222, -4.163, "Menai Bridge", None),
         (53.262, -4.085, "Beaumaris", ("sea", 53.29, -4.05)))),
     ("Mawddach", 1500, (
-        (52.720, -4.050, "Barmouth", (F, 52.719, -4.045)),)),
+        (52.720, -4.050, "Barmouth", (F, 52.719, -4.045, "sea")),)),
     ("Pensarn", 1200, (
         (52.829, -4.118, "Pensarn", ("sea", 52.81, -4.17)),)),
     ("Aberystwyth", 700, (
@@ -274,22 +285,24 @@ RIVERS = (
     ("Cardiff", 1200, (
         (51.449, -3.180, "Penarth and Cardiff", ("sea", 51.44, -3.15)),)),
     ("Severn", 1200, (
-        (51.631, -2.590, "Oldbury", (U, 51.631, -2.575)),
+        (51.631, -2.590, "Oldbury", (D, 51.631, -2.575)),
         (51.711, -2.500, "Lydney", None),
         (51.717, -2.483, "Sharpness", (F, 51.717, -2.483)))),
     ("Avon, Bristol", 900, (
         (51.503, -2.715, "Avonmouth", (F, 51.503, -2.699)),
         (51.481, -2.680, "Pill", None),
-        (51.447, -2.622, "Bristol", (U, 51.446, -2.617)))),
+        (51.447, -2.622, "Bristol", (D, 51.446, -2.617)))),
     ("Parrett", 1000, (
         (51.215, -3.010, "Burnham-on-Sea", ("sea", 51.23, -3.04)),
-        (51.162, -2.990, "Dunball", (U, 51.162, -2.990)),
+        (51.162, -2.990, "Dunball", (D, 51.162, -2.990)),
         (51.130, -3.003, "Bridgwater", (F, 51.130, -3.002)))),
     ("Taw and Torridge", 1200, (
-        (51.065, -4.180, "Appledore", ("sea", 51.07, -4.30)),
+        (51.070, -4.225, "Bideford Bar", ("sea", 51.07, -4.30)),
+        (51.055, -4.190, "Appledore", None),
         (51.021, -4.203, "Bideford", (F, 51.021, -4.203)))),
     ("Taw", 1000, (
-        (51.080, -4.140, "River Taw", ("sea", 51.07, -4.30)),
+        (51.070, -4.225, "Bideford Bar", ("sea", 51.07, -4.30)),
+        (51.080, -4.140, "River Taw", None),
         (51.080, -4.065, "Barnstaple", (F, 51.080, -4.065)))),
     ("Camel", 1000, (
         (50.545, -4.937, "Padstow", (U, 50.542, -4.937)),
@@ -329,7 +342,7 @@ RIVERS = (
         (50.430, -3.540, "Paignton", (F, 50.458, -3.525)),
         (50.402, -3.510, "Brixham", (F, 50.458, -3.525)))),
     ("Teign", 800, (
-        (50.544, -3.499, "Teignmouth", (F, 50.544, -3.499)),
+        (50.544, -3.499, "Teignmouth", (F, 50.544, -3.499, "sea")),
         (50.541, -3.551, "Coombe Cellars", (U, 50.541, -3.551)))),
     ("Exe", 1200, (
         (50.617, -3.424, "Exmouth", (F, 50.617, -3.424)),
@@ -339,13 +352,13 @@ RIVERS = (
         (50.690, -1.950, "Poole Harbour, Sandbanks",
          ("sea", 50.67, -1.92)),
         (50.700, -1.980, "Poole Harbour", None),
-        (50.717, -1.990, "Poole", (F, 50.717, -1.990)),
-        (50.725, -2.010, "Holes Bay", (F, 50.717, -1.990)))),
+        (50.717, -1.990, "Poole", (F, 50.717, -1.99, "sea")),
+        (50.725, -2.010, "Holes Bay", (F, 50.717, -1.99, "sea")))),
     ("Poole, Parkstone", 1500, (
-        (50.707, -1.957, "Poole, Parkstone", (F, 50.717, -1.990)),)),
+        (50.707, -1.957, "Poole, Parkstone", (F, 50.717, -1.99, "sea")),)),
     ("Poole Harbour, west", 1500, (
-        (50.695, -2.020, "Poole Harbour, west", (F, 50.717, -1.990)),
-        (50.690, -2.060, "Wareham Channel", (F, 50.717, -1.990)))),
+        (50.695, -2.020, "Poole Harbour, west", (F, 50.717, -1.99, "sea")),
+        (50.690, -2.060, "Wareham Channel", (F, 50.717, -1.99, "sea")))),
     ("Wareham", 900, (
         (50.684, -2.095, "Wareham", (F, 50.684, -2.109)),)),
     ("Christchurch Harbour", 800, (

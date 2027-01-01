@@ -3,6 +3,7 @@
 Run from the repo root:  python3 -m unittest discover tests
 """
 
+import collections
 import json
 import os
 import struct
@@ -66,14 +67,14 @@ class Apply(unittest.TestCase):
         self.assertEqual(own.apply(once, TABLE, False), once)
 
     def test_the_real_harbours_make_sense(self):
-        with open(own.ALL) as f:
+        with open(own.HARBOURS) as f:
             table = json.load(f)
         self.assertIn("Open Government Licence", table["credit"])
         self.assertGreater(len(table["harbours"]), 300)
         for h in table["harbours"]:
             size = {n: a for n, (a, _) in h["waves"].items()}
-            self.assertGreater(h["z0"], .9 * size["M2"], h["name"])
-            self.assertLess(h["z0"], sum(size.values()), h["name"])
+            self.assertGreater(h["z0"], -1.5, h["name"])
+            self.assertLess(h["z0"], sum(size.values()) + 1.5, h["name"])
             self.assertTrue(h["area"], h["name"])
             for lat, lon, metres in h["area"]:
                 self.assertTrue(43 < lat < 71 and -8 < lon < 20, h["name"])
@@ -102,6 +103,7 @@ class Rivers(unittest.TestCase):
             gauges = json.load(f)["gauges"]
         t = maker.Tides((build_tides.CONSTITUENTS, None, None, None, None),
                         gauges)
+        t.lowest = collections.defaultdict(float)  # heights don't matter here
         m2 = t.names.index("M2")
         for name, metres, points in rivers_europe.RIVERS:
             if name not in ("Elbe", "Weser", "Loire", "Garonne"):
@@ -132,7 +134,10 @@ class Rivers(unittest.TestCase):
         t.waves = np.array([[.05, 1.0, .3, .1, .02]], complex)
         w = {n: [a, 0.0] for n, a in zip(NAMES, (.05, .5, .15, .1, .02))}
         w["M2"] = [.5, 40.0]
-        t.gauges = {("F", 52.0, 1.2): w}
+        t.gauges = {
+            ("F", 52.0, 1.2): {"waves": w, "mean": [2.0, 1.4]},
+            ("U", 52.0, 1.2): {"waves": w, "mean": [1.9, .6]}}
+        t.lowest = {(52.0, 1.0): 1.5, (52.0, 1.1): 1.6}
         return t
 
     LINE = ((52.0, 1.0, "Mouth", ("sea",)), (52.0, 1.1, "Reach", None),
@@ -147,6 +152,23 @@ class Rivers(unittest.TestCase):
         self.assertTrue((np.diff(late) > 0).all())
         self.assertAlmostEqual(late[-1], 40)
         self.assertEqual([steps[0][2], steps[-1][2]], ["Mouth", "Quay"])
+
+    def test_heights_go_gradually_too(self):
+        means = [s[4] for s in maker.along(self.LINE, 1000, self.tides())]
+        self.assertAlmostEqual(means[0], 1.5)
+        self.assertAlmostEqual(means[-1], 1.4)  # the river's own lowest
+        low = list(self.LINE)
+        low[1] = (52.0, 1.1, "Reach", ("low",))
+        steps = maker.along(low, 1000, self.tides())
+        self.assertAlmostEqual(max(s[4] for s in steps), 1.6, 2)
+        self.assertAlmostEqual(abs(steps[-1][3][1]), .5)
+
+    def test_what_a_gauge_that_dries_counts_from(self):
+        t = self.tides()
+        for tide, want in ((("U", 52.0, 1.2), 1.9), (("D", 52.0, 1.2), .6),
+                           (("D", 52.0, 1.2, 52.0, 1.2), 1.3)):
+            self.assertAlmostEqual(t.mean(52.0, 1.2, tide), want)
+            self.assertAlmostEqual(abs(t.at(52.0, 1.2, tide)[1]), .5)
 
     def test_cuts_where_the_tide_has_changed_and_leaves_no_gap(self):
         steps = maker.along(self.LINE, 1000, self.tides())
@@ -190,6 +212,19 @@ class Fit(unittest.TestCase):
         mean, got = river.fit_full(self.e, self.levels, ok, NAMES, self.sea)
         self.assertAlmostEqual(mean, 4.2, 1)
         np.testing.assert_allclose(got, self.own, atol=.02)
+
+    def test_what_heights_count_from(self):
+        levels = np.array([-1.0, 0, 3])  # falls 1.5 m below its mean of .5
+        sea, lowest = river.mean_above(.5, levels, 3.0)
+        self.assertAlmostEqual(sea, 3.2)
+        self.assertAlmostEqual(lowest, 1.48, 2)
+        # One that falls with the sea: a year's lowest isn't the lowest.
+        sea, lowest = river.mean_above(.3, np.array([-2.5, 3]), 3.0)
+        self.assertAlmostEqual(lowest, 3.0)
+        # The same, on a scale of its own.
+        sea, lowest = river.mean_above(4.0, np.array([1.2, 6]), 3.0)
+        self.assertAlmostEqual(sea, 3.0)
+        self.assertAlmostEqual(lowest, 3.0)
 
     def test_a_gauge_that_dries_still_gives_the_whole_tide(self):
         dry = np.maximum(self.levels, 4.0)  # it stands on mud

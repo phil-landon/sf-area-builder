@@ -52,6 +52,9 @@ STEP = 15  # minutes between readings
 NEAR = 0.35  # km: a gauge this near the place in rivers.py is the one meant
 # Slow waves: a year of weather hides them, so they stay the sea's.
 SLOW = ("SA", "SSA", "MM", "MSF", "MF")
+MEAN_SEA = .3  # metres the mean sea stands above Ordnance Datum round Britain
+FALLS_WITH_SEA = .27  # part of the sea's fall that may be missing
+LOCAL = .8  # a mean level this far off MEAN_SEA is on a scale of its own
 # How much each kind of wave (so many times a day) may change from the sea's
 # at a gauge that dries: shallow-water waves differ most.
 FREE = {1: .3, 2: .25, 4: 1.5, 6: 1.5}
@@ -67,8 +70,8 @@ def wanted():
     out = set()
     for _, _, points in rivers.RIVERS:
         for *_, tide in points:
-            if tide and tide[0] in "FU":
-                out.add(tuple(tide))
+            if tide and tide[0] in "FUD":
+                out.add(("F" if tide[0] == "F" else "U", *tide[1:3]))
             elif tide and tide[0] == "like":
                 out.add(tuple(tide[3:6]))
     return sorted(out)
@@ -227,6 +230,25 @@ def fit_full(e, v, ok, names, sea):
     return b[0], h
 
 
+def mean_above(mean, levels, sea_low):
+    """How far a gauge's mean level is above what heights may count from:
+    (the sea's lowest tide, the lowest the river falls to).
+
+    [mean] and [levels] are on the gauge's own scale; [sea_low] is how far the
+    sea's mean is above its own lowest tide. A river that never empties falls
+    less than the sea, so there heights count from the lowest the gauge reads,
+    or water is shown that isn't there. (Not its one lowest reading, which may
+    be a fault.) One that falls with the sea is another matter: what it often
+    reads at springs is above the lowest tide of 19 years.
+    """
+    own_scale = abs(mean - MEAN_SEA) > LOCAL  # not on Ordnance Datum
+    sea = sea_low if own_scale else mean - (MEAN_SEA - sea_low)
+    falls = mean - float(np.percentile(levels, 1))
+    if falls > sea_low * (1 - FALLS_WITH_SEA):
+        return float(sea), float(sea)
+    return float(sea), float(min(sea, falls))
+
+
 def above_floor(v, ok):
     """The readings well above the mud a gauge stands on."""
     low, high = np.percentile(v[ok], [1, 99])
@@ -343,7 +365,10 @@ def fit(sea, want, gauge):
     for seen in (ten_days, ~ten_days):
         _, h = how(e, v, ok & seen, sea=sea_here)
         out.append(minutes_out(v, ok, (e @ h).real, ~seen))
-    _, h = how(e, v, ok, sea=sea_here)
+    mean, h = how(e, v, ok, sea=sea_here)
+    amp, late = np.abs(sea_here), np.mod(-np.degrees(np.angle(sea_here)), 360)
+    sea_low = -build_tides.lowest_astronomical_tide(
+        np.zeros(1), amp[:, None], late[:, None], names, lat)[0]
     return {"name": name, "place": list(want[1:]), "kind": want[0],
             "owner": owner, "readings": int(ok.sum()),
             "from": str(times[np.isfinite(v)][0])[:10],
@@ -351,6 +376,7 @@ def fit(sea, want, gauge):
             "minutesOut": {"sea": round(minutes_out(
                 v, ok, (e @ sea_here).real), 1),
                 "own": round(float(np.mean(out)), 1)},
+            "mean": [round(m, 3) for m in mean_above(mean, v[ok], sea_low)],
             "waves": {n: [round(abs(w), 4),
                           round(float(np.degrees(-np.angle(w)) % 360), 1)]
                       for n, w in zip(names, h)}}
