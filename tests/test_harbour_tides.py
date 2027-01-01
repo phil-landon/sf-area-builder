@@ -66,7 +66,7 @@ class Apply(unittest.TestCase):
         self.assertEqual(own.apply(once, TABLE, False), once)
 
     def test_the_real_harbours_make_sense(self):
-        with open(own.HARBOURS) as f:
+        with open(own.ALL) as f:
             table = json.load(f)
         self.assertIn("Open Government Licence", table["credit"])
         self.assertGreater(len(table["harbours"]), 300)

@@ -5,15 +5,15 @@ mouth, where the tide comes later and changes size: at London Bridge it is an
 hour and a half after the sea's. So there the tide comes from the gauges along
 the river instead. rivers.py draws the rivers, make_river_gauges.py works out
 the tide at their gauges, and make_harbour_tides.py what it is along each
-stretch, in gauges/rivers_and_harbours.json. This puts the ones in or beside
-a pack's area into the header of its tides ("harbours"), where an older
-reader takes no notice of them.
+stretch, in gauges/rivers_and_harbours.json. This puts the ones in or beside a pack's
+area into the header of its tides ("harbours"), where an older reader takes
+no notice of them.
 
 Each harbour has a name, the circles that cover it ([latitude, longitude,
-metres]; where two overlap, the one a point is deepest inside counts), how far
-its mean level is above its lowest astronomical tide ("z0"), and its waves:
-amplitude in metres and phase in degrees for each of the pack's constituents,
-in order.
+metres];
+where two overlap, the one a point is deepest inside counts), how far its mean level is
+above its lowest astronomical tide ("z0"), and its waves: amplitude in
+metres and phase in degrees for each of the pack's constituents, in order.
 
 Usage: python3 tide_pack/harbour_tides.py IN.sftide OUT.sftide
 """
@@ -25,8 +25,12 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# From make_harbour_tides.py.
-HARBOURS = os.path.join(HERE, "gauges", "rivers_and_harbours.json")
+# All of them, from make_harbour_tides.py, and the five that packs have had from
+# the start. Packs get the five until the readers in use look a harbour up by
+# place: an older one tries every circle for every point of a route.
+ALL = os.path.join(HERE, "gauges", "rivers_and_harbours.json")
+FIVE = os.path.join(HERE, "gauges", "harbours.json")
+HARBOURS = FIVE
 KM = 111.2  # in a degree of latitude
 
 
