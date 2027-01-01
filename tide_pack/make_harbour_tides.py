@@ -149,7 +149,7 @@ def main():
     with open(river.PUBLISHED) as f:
         gauges += json.load(f)["gauges"]
     done = make(Tides(river.sea_table(sys.argv[1]), gauges))
-    with open(harbour_tides.ALL, "w") as f:
+    with open(harbour_tides.HARBOURS, "w") as f:
         f.write('{"credit": ' + json.dumps(CREDIT) + ',\n"harbours": [\n'
                 + ",\n".join(json.dumps(h) for h in done) + "\n]}\n")
     print(f"{len(RIVERS)} rivers and harbours in {len(done)} "
